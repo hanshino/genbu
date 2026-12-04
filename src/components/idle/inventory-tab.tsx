@@ -30,12 +30,18 @@ export function InventoryTab({
   state,
   data,
   busy,
+  status,
+  error,
   onRefine,
   onTake,
 }: {
   state: IdleState;
   data: IdleData;
   busy: boolean;
+  /** 最近一次煉化或兌換的結果，給螢幕閱讀器念（也直接顯示在煉化值下面）。 */
+  status: string | null;
+  /** 操作失敗的訊息：放在煉化值旁邊，手機上也就在按鈕附近看得到。 */
+  error: string | null;
   /** null = 整個背包。 */
   onRefine: (itemId: number | null) => void;
   onTake: (weapon: IdleWeaponInfo) => void;
@@ -92,7 +98,7 @@ export function InventoryTab({
                     <span className="font-mono tabular-nums">{formatNumber(selected.value * selected.count)}</span>
                   </div>
                 </div>
-                <Button variant="outline" size="sm" disabled={busy} onClick={() => onRefine(selected.itemId)}>
+                <Button variant="outline" size="sm" className="max-sm:h-10 max-sm:px-3" disabled={busy} onClick={() => onRefine(selected.itemId)}>
                   <FlameIcon aria-hidden />
                   煉化這一格
                 </Button>
@@ -123,6 +129,15 @@ export function InventoryTab({
             <span className="text-muted-foreground text-[13px]">煉化值</span>
             <b className="font-mono text-2xl font-semibold tabular-nums">{formatNumber(state.refine ?? 0)}</b>
           </span>
+          {/* 這一格一直都在（空的時候沒有高度），內容變了才會被念出來。 */}
+          <p role="status" className="text-muted-foreground basis-full text-right text-[13px]">
+            {error ? null : status}
+          </p>
+          {error && (
+            <p role="alert" className="text-destructive basis-full text-sm">
+              {error}
+            </p>
+          )}
         </div>
 
         {worn && (
@@ -211,9 +226,10 @@ function WeaponRow({
   const dim = status === "locked" || status === "needs-prev";
   return (
     <li className="flex min-h-14 items-center gap-3 py-2.5">
-      <ItemIcon image={icon(weapon.iconUrl)} alt="" className={cn("size-9 border-0 bg-transparent", dim && "opacity-55")} pixelated />
-      <div className={cn("min-w-0 flex-1", dim && "opacity-60")}>
-        <div className={cn("text-sm", dim ? "font-normal" : "font-medium")}>{weapon.name}</div>
+      {/* 還不能換的只把圖示調淡；文字維持原本的對比，才讀得清楚。 */}
+      <ItemIcon image={icon(weapon.iconUrl)} alt="" className={cn("size-9 border-0 bg-transparent", dim && "opacity-45 grayscale")} pixelated />
+      <div className="min-w-0 flex-1">
+        <div className={cn("text-sm", dim ? "text-muted-foreground font-normal" : "font-medium")}>{weapon.name}</div>
         <div className="text-muted-foreground text-xs">
           <span className="tabular-nums">Lv{weapon.level}</span> · 傷害 <span className="font-mono tabular-nums">{range(weapon)}</span>
           {!dim && delta !== 0 && (
@@ -253,13 +269,13 @@ function WeaponAction({
       );
     case "owned":
       return (
-        <Button variant="outline" size="sm" disabled={busy} onClick={onTake}>
+        <Button variant="outline" size="sm" className="max-sm:h-10 max-sm:px-3" disabled={busy} onClick={onTake}>
           裝備
         </Button>
       );
     case "buyable":
       return (
-        <Button variant="outline" size="sm" disabled={busy} onClick={onTake}>
+        <Button variant="outline" size="sm" className="max-sm:h-10 max-sm:px-3" disabled={busy} onClick={onTake}>
           <FlameIcon aria-hidden />
           兌換 <span className="font-mono tabular-nums">{formatNumber(weapon.value)}</span>
         </Button>

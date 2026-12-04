@@ -7,7 +7,7 @@ import type { IdleState, IdleSummary } from "@/lib/idle/types";
 import type { IdleCreateAssets } from "@/lib/queries/idle";
 import { getCreateAssets, getIdleData, getSave, type IdleBoot, type IdleView } from "./api";
 import { CharacterCreate } from "./character-create";
-import { IdlePlayer } from "./idle-player";
+import { IdlePlayer, type TabKey } from "./idle-player";
 import { IdleLoginPrompt } from "./login-prompt";
 
 type Phase =
@@ -15,7 +15,14 @@ type Phase =
   | { kind: "login" }
   | { kind: "no-save"; assets: IdleCreateAssets }
   | { kind: "error"; message: string }
-  | { kind: "ready"; state: IdleState; offline: IdleSummary | null; boot: IdleBoot; notice: string | null };
+  | {
+      kind: "ready";
+      state: IdleState;
+      offline: IdleSummary | null;
+      boot: IdleBoot;
+      notice: string | null;
+      tab: TabKey | undefined;
+    };
 
 /** 載入存檔與引擎資料，再交給 IdlePlayer。 */
 export function IdleGame() {
@@ -23,6 +30,8 @@ export function IdleGame() {
   const [attempt, setAttempt] = useState(0);
   // 轉職後重新載入時，要放進戰鬥紀錄的第一行。
   const pendingNotice = useRef<string | null>(null);
+  // 重新載入前停在哪個分頁，載入後回到同一頁。
+  const pendingTab = useRef<TabKey | undefined>(undefined);
 
   /** 有存檔（讀到的或剛建立的）：載入引擎與場景資料後開始遊戲。 */
   const enter = useCallback(async (view: IdleView) => {
@@ -33,7 +42,9 @@ export function IdleGame() {
     }
     const notice = pendingNotice.current;
     pendingNotice.current = null;
-    setPhase({ kind: "ready", state: view.state, offline: view.offlineSummary ?? null, boot: boot.body, notice });
+    const tab = pendingTab.current;
+    pendingTab.current = undefined;
+    setPhase({ kind: "ready", state: view.state, offline: view.offlineSummary ?? null, boot: boot.body, notice, tab });
   }, []);
 
   const load = useCallback(async () => {
@@ -50,8 +61,9 @@ export function IdleGame() {
     await enter(saved.body as IdleView);
   }, [enter]);
 
-  const reload = useCallback((notice: string | null) => {
+  const reload = useCallback((notice: string | null, tab?: TabKey) => {
     pendingNotice.current = notice;
+    pendingTab.current = tab;
     setPhase({ kind: "loading" });
     setAttempt((n) => n + 1);
   }, []);
@@ -107,7 +119,14 @@ export function IdleGame() {
       );
     case "ready":
       return (
-        <IdlePlayer initial={phase.state} offline={phase.offline} boot={phase.boot} notice={phase.notice} onReload={reload} />
+        <IdlePlayer
+          initial={phase.state}
+          offline={phase.offline}
+          boot={phase.boot}
+          notice={phase.notice}
+          initialTab={phase.tab}
+          onReload={reload}
+        />
       );
   }
 }

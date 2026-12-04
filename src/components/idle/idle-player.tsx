@@ -42,7 +42,7 @@ import type { LogEntry, Runtime } from "./runtime";
 import { SkillsTab } from "./skills-tab";
 import { TrialBadge } from "./trial-label";
 
-type TabKey = "character" | "skills" | "inventory" | "log";
+export type TabKey = "character" | "skills" | "inventory" | "log";
 type SaveStatus = { kind: "saved"; at: number } | { kind: "syncing"; at: number } | { kind: "error"; at: number };
 
 const SNAPSHOT_MS = 250;
@@ -98,6 +98,7 @@ export function IdlePlayer({
   offline,
   boot,
   notice,
+  initialTab = "character",
   onReload,
 }: {
   initial: IdleState;
@@ -105,8 +106,10 @@ export function IdlePlayer({
   boot: IdleBoot;
   /** 重新載入後要先放進戰鬥紀錄的一行（例如拜入門派）。 */
   notice: string | null;
+  /** 重新載入前停在哪個分頁（例如在行囊換了武器，回來還是行囊）。 */
+  initialTab?: TabKey;
   /** 角色換了預設角色（轉職）：整個重新載入，場景與資料才會換成新的。 */
-  onReload: (notice: string | null) => void;
+  onReload: (notice: string | null, tab?: TabKey) => void;
 }) {
   const { data, scene } = boot;
   const reducedMotion = useSyncExternalStore(subscribeMotion, reducedMotionNow, () => false);
@@ -118,7 +121,15 @@ export function IdlePlayer({
   const [snap, setSnap] = useState<IdleState>(initial);
   const [vitals, setVitals] = useState<Vitals>({ rate: seed.lastRate, sessionMs: 0, sessionKills: 0 });
   const [log, setLog] = useState<LogEntry[]>(() => seed.log.slice());
-  const [tab, setTab] = useState<TabKey>("character");
+  const [tab, setTab] = useState<TabKey>(initialTab);
+  /** 行囊分頁的結果訊息（煉化了多少、換上了什麼）。 */
+  const [inventoryStatus, setInventoryStatus] = useState<string | null>(null);
+  // 在行囊換了武器後重新載入：等狀態區塊先掛上，再放結果，螢幕閱讀器才會念。
+  useEffect(() => {
+    if (initialTab !== "inventory" || !notice) return;
+    const t = setTimeout(() => setInventoryStatus(notice), 150);
+    return () => clearTimeout(t);
+  }, [initialTab, notice]);
   const [draft, setDraft] = useState<Draft>({});
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -287,9 +298,13 @@ export function IdlePlayer({
       const entries = bagEntries(rt.current.state, data).filter((e) => itemId == null || e.itemId === itemId);
       const pieces = entries.reduce((n, e) => n + e.count, 0);
       const label = itemId == null ? `煉化 ${formatNumber(pieces)} 件道具` : `煉化 ${entries[0]?.name ?? "道具"} ×${formatNumber(pieces)}`;
-      return act("/api/idle/refine", { itemId }, (next) =>
-        pushLog(label, `煉化值 ${formatNumber(next.refine ?? 0)}`),
-      );
+      setInventoryStatus(null);
+      const before = rt.current.state.refine ?? 0;
+      return act("/api/idle/refine", { itemId }, (next) => {
+        const after = next.refine ?? 0;
+        pushLog(label, `煉化值 ${formatNumber(after)}`);
+        setInventoryStatus(`${label}，煉化值 +${formatNumber(after - before)}`);
+      });
     },
     [act, data, pushLog],
   );
@@ -299,13 +314,14 @@ export function IdlePlayer({
     (weapon: IdleWeaponInfo) => {
       setBusy(true);
       setActionError(null);
+      setInventoryStatus(null);
       return enqueue(async () => {
         const r = rt.current;
         const buying = weaponStatus(weapon, r.state, data) === "buyable";
         const res = await postJson<IdleView>("/api/idle/armory", { saveCounter: r.state.saveCounter, itemId: weapon.id });
         if (res.ok) {
           reloading.current = true;
-          onReload(buying ? `兌換${weapon.name}並換上` : `換上${weapon.name}`);
+          onReload(buying ? `兌換${weapon.name}並換上` : `換上${weapon.name}`, "inventory");
           return;
         }
         setBusy(false);
@@ -671,14 +687,11 @@ export function IdlePlayer({
             state={snap}
             data={data}
             busy={busy}
+            status={inventoryStatus}
+            error={actionError}
             onRefine={(itemId) => void refine(itemId)}
             onTake={(weapon) => void takeWeapon(weapon)}
           />
-          {actionError && (
-            <p role="alert" className="text-destructive mt-2 text-sm">
-              {actionError}
-            </p>
-          )}
         </TabsContent>
         <TabsContent value="log">
           <LogTab entries={log} />
