@@ -8,10 +8,10 @@ import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GAME_SPEED, SYNC_INTERVAL_MS, TICK_MS } from "@/configs/idle";
-import { buildCombatant } from "@/lib/idle/character";
+import { buildCombatant, wornAwakenLevel } from "@/lib/idle/character";
 import { advance, expToNext } from "@/lib/idle/engine";
 import { canChangeJob, stylesFor, type JobChoice } from "@/lib/idle/job";
-import { bagEntries, weaponStatus } from "@/lib/idle/armory";
+import { awakenLevel, bagEntries, nextAwakenStep, weaponStatus } from "@/lib/idle/armory";
 import { activeSkill } from "@/lib/idle/skills";
 import type { IdleData, IdleEvent, IdleState, IdleSummary, IdleWeaponInfo } from "@/lib/idle/types";
 import {
@@ -295,7 +295,7 @@ export function IdlePlayer({
 
   const refine = useCallback(
     (itemId: number | null) => {
-      const entries = bagEntries(rt.current.state, data).filter((e) => itemId == null || e.itemId === itemId);
+      const entries = bagEntries(rt.current.state, data).filter((e) => !e.kept && (itemId == null || e.itemId === itemId));
       const pieces = entries.reduce((n, e) => n + e.count, 0);
       const label = itemId == null ? `煉化 ${formatNumber(pieces)} 件道具` : `煉化 ${entries[0]?.name ?? "道具"} ×${formatNumber(pieces)}`;
       setInventoryStatus(null);
@@ -307,6 +307,28 @@ export function IdlePlayer({
       });
     },
     [act, data, pushLog],
+  );
+
+  // 覺醒身上的武器：伺服器擲成敗，回來的存檔裡等級升了就是成功。面板跟著存檔重算，不用重新載入。
+  const awaken = useCallback(
+    (weapon: IdleWeaponInfo) => {
+      setInventoryStatus(null);
+      const from = awakenLevel(rt.current.state, weapon.id);
+      const step = nextAwakenStep(weapon, from);
+      return act("/api/idle/awaken", { itemId: weapon.id }, (next) => {
+        const to = awakenLevel(next, weapon.id);
+        const target = `${weapon.name} +${from + 1}`;
+        if (to > from) {
+          pushLog(`覺醒 ${target} 成功`, step?.help ?? "");
+          setInventoryStatus(`覺醒 ${target} 成功${step?.help ? `，${step.help}` : ""}`);
+        } else {
+          const result = to < from ? `退回 +${to}` : "等級不變";
+          pushLog(`覺醒 ${target} 失敗，${result}`, "");
+          setInventoryStatus(`覺醒 ${target} 失敗，${result}`);
+        }
+      });
+    },
+    [act, pushLog],
   );
 
   // 兌換或換上武器：武器一換，面板與招式都要用新武器的資料，和換流派一樣整個重新載入。
@@ -462,11 +484,12 @@ export function IdlePlayer({
 
   // 目前實際使用的招式（引擎同一套規則）；換招或升級後預先載入它的演出資料。
   const attrKey = ATTRIBUTE_KEYS.map((k) => snap.attributes[k]).join(",");
+  const awakenKey = wornAwakenLevel(snap, data);
   const active = useMemo(
     () => activeSkill(data, snap.level, buildCombatant(snap, data), snap.skillId),
-    // snap 每次快照都是新物件；只有等級、六圍、技能設定會改變結果。
+    // snap 每次快照都是新物件；只有等級、六圍、技能設定、武器覺醒會改變結果。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, snap.level, attrKey, snap.skillId],
+    [data, snap.level, attrKey, snap.skillId, awakenKey],
   );
   useEffect(() => {
     if (active) prefetchBundle(active.skillId, active.level);
@@ -478,7 +501,7 @@ export function IdlePlayer({
     () => (phase.kind === "blocked" ? buildCombatant(snap, data).attacker.hit : null),
     // 同上：只在命中不足、等級或六圍變動時重算。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, phase.kind, snap.level, attrKey],
+    [data, phase.kind, snap.level, attrKey, awakenKey],
   );
 
   // 到 9 級的入門弟子自動持有轉職證書；進頁面或剛升到 9 級時自動跳出一次（歡迎回來的視窗關掉之後）。
@@ -690,6 +713,7 @@ export function IdlePlayer({
             status={inventoryStatus}
             error={actionError}
             onRefine={(itemId) => void refine(itemId)}
+            onAwaken={(weapon) => void awaken(weapon)}
             onTake={(weapon) => void takeWeapon(weapon)}
           />
         </TabsContent>

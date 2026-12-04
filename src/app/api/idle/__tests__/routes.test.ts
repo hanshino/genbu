@@ -33,6 +33,7 @@ import { POST as weapon } from "../weapon/route";
 import { GET as idleData } from "../data/route";
 import { POST as refine } from "../refine/route";
 import { POST as armory } from "../armory/route";
+import { POST as awaken } from "../awaken/route";
 
 const dir = mkdtempSync(join(tmpdir(), "genbu-idle-routes-"));
 const file = join(dir, "user.sqlite");
@@ -689,6 +690,15 @@ describe("POST /api/idle/refine", () => {
     expect((await read(res)).state).toMatchObject({ bag: {}, refine: 5 + 2 * 147 + 3 * 67, saveCounter: 1 });
   });
 
+  it("魂石先收著：全部煉化跳過它，指定它會被拒絕", async () => {
+    putState(flower({ bag: { "24527": 2, "26861": 1 } }));
+    const body = await read(await post(refine, { saveCounter: 0 }));
+    expect(body.state).toMatchObject({ bag: { "26861": 1 }, refine: 2 * 147 });
+    const res = await post(refine, { saveCounter: 1, itemId: 26861 });
+    expect(res.status).toBe(400);
+    expect((await read(res)).error).toBe("魂石不能煉化，先收著。");
+  });
+
   it("只煉一格", async () => {
     putState(flower({ bag: { "24527": 2, "26069": 3 } }));
     const body = await read(await post(refine, { saveCounter: 0, itemId: 26069 }));
@@ -703,6 +713,81 @@ describe("POST /api/idle/refine", () => {
     expect((await post(refine, { saveCounter: 3 })).status).toBe(409);
     putState(flower());
     expect((await read(await post(refine, { saveCounter: 0 }))).error).toBe("背包是空的。");
+  });
+});
+
+describe("POST /api/idle/awaken", () => {
+  // 拿著精工秋水劍（Lv10，可覺醒）的移花宮。
+  const holding = (over: Partial<IdleState> = {}) =>
+    makeState({
+      presetId: 304,
+      weaponItemId: 20121,
+      weapons: [20102, 20121],
+      sectId: 4,
+      gender: "m",
+      level: 12,
+      lastSettledAt: T0,
+      ...over,
+    });
+
+  it("+1 到 +3 必定成功：扣煉化值、等級記在這把；回傳的面板資料不用換", async () => {
+    putState(holding({ refine: 7000 }));
+    let counter = 0;
+    for (const [level, left] of [[1, 6500], [2, 5500], [3, 500]] as const) {
+      const res = await post(awaken, { saveCounter: counter, itemId: 20121 });
+      expect(res.status).toBe(200);
+      const body = await read(res);
+      expect(body.state).toMatchObject({ awaken: { "20121": level }, refine: left, saveCounter: counter + 1 });
+      counter += 1;
+    }
+  });
+
+  it("+4 起有失敗：不論成敗都扣費用；成功升一級，失敗等級不變（+5 以內）", async () => {
+    const seen = new Set<number>();
+    for (let i = 0; i < 40 && seen.size < 2; i++) {
+      putState(holding({ refine: 10_000, awaken: { "20121": 3 } }));
+      const body = await read(await post(awaken, { saveCounter: 0, itemId: 20121 }));
+      expect(body.state.refine).toBe(0);
+      seen.add(body.state.awaken["20121"]);
+    }
+    // 90% 成功：40 次裡幾乎一定兩種結果都看得到；不會出現 3、4 以外的等級。
+    expect([...seen].every((l) => l === 3 || l === 4)).toBe(true);
+  });
+
+  it("+6 失敗退一階：+5 擲到失敗時變成 +4（擲 60 次，至少一次退階、沒有其他結果）", async () => {
+    const seen = new Set<number>();
+    for (let i = 0; i < 60 && !seen.has(4); i++) {
+      putState(holding({ refine: 30_000, awaken: { "20121": 5 } }));
+      const body = await read(await post(awaken, { saveCounter: 0, itemId: 20121 }));
+      seen.add(body.state.awaken["20121"]);
+    }
+    expect(seen.has(4)).toBe(true);
+    expect([...seen].every((l) => l === 4 || l === 6)).toBe(true);
+  });
+
+  it("拒絕且不寫入：不是身上的、不能覺醒的、到頂、煉化值不夠、格式錯誤；舊的 saveCounter 回 409", async () => {
+    putState(holding({ refine: 100_000, awaken: { "20121": 7 } }));
+    const cases: [number, string][] = [
+      [20102, "只能覺醒身上的兵器。"],
+      [20121, "精工秋水劍已經覺醒到頂了。"],
+    ];
+    for (const [itemId, error] of cases) {
+      const res = await post(awaken, { saveCounter: 0, itemId });
+      expect(res.status).toBe(400);
+      expect((await read(res)).error).toBe(error);
+    }
+    putState(holding({ weaponItemId: 20102, refine: 100_000 }));
+    expect((await read(await post(awaken, { saveCounter: 0, itemId: 20102 }))).error).toBe("只有精工兵器能覺醒。");
+    putState(holding({ refine: 400 }));
+    expect((await read(await post(awaken, { saveCounter: 0, itemId: 20121 }))).error).toBe("煉化值不夠，還差 100。");
+    expect((await post(awaken, { saveCounter: 0 })).status).toBe(400);
+    expect((await post(awaken, { itemId: 20121 })).status).toBe(400);
+    expect((await post(awaken, { saveCounter: 5, itemId: 20121 })).status).toBe(409);
+    const stored = JSON.parse(
+      (getUserDb().prepare("SELECT state FROM idle_saves WHERE sub = ?").get(sub) as { state: string }).state,
+    ) as IdleState;
+    expect(stored).toMatchObject({ refine: 400, saveCounter: 0 });
+    expect(stored.awaken).toBeUndefined();
   });
 });
 

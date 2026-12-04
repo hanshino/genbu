@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioOption } from "@/components/ui/radio-group";
-import { buildCombatant } from "@/lib/idle/character";
+import { buildCombatant, wornAwakenLevel } from "@/lib/idle/character";
 import { lockedSkills, skillOptions } from "@/lib/idle/skills";
 import type { IdleData, IdleState } from "@/lib/idle/types";
 import { NORMAL_ATTACK_NAME, killEstimate } from "@/lib/idle/view";
@@ -33,6 +33,7 @@ export function SkillsTab({
   onPick: (skillId: number | null) => void;
 }) {
   const attrKey = ATTRIBUTE_KEYS.map((k) => state.attributes[k]).join(",");
+  const awakenKey = wornAwakenLevel(state, data);
   const view = useMemo(() => {
     const combatant = buildCombatant(state, data);
     const choice = skillOptions(data, state.level, combatant);
@@ -60,7 +61,7 @@ export function SkillsTab({
     return { choice, locked, rows, ref, normal, attacker: combatant.attacker };
     // state 的內容只在等級、六圍、技能改變時才影響結果；每幀都會是新物件，所以用這幾個值當依賴。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, state.level, attrKey, state.skillId]);
+  }, [data, state.level, attrKey, state.skillId, awakenKey]);
 
   const { choice, locked, rows, ref, normal } = view;
   const hasSkills = choice.options.length > 0;

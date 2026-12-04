@@ -1,6 +1,12 @@
 // 背包、煉化與兌換武器：純函式，伺服器（驗證與寫入）與瀏覽器（顯示）共用，不碰 DB。
-import { IDLE_WEAPON_LADDERS, type IdleWeaponType } from "@/configs/idle";
-import type { IdleData, IdleState, IdleWeaponInfo } from "./types";
+import {
+  AWAKEN_PROB_TOTAL,
+  AWAKEN_SAFE_UNTIL,
+  IDLE_KEPT_ITEM_MARK,
+  IDLE_WEAPON_LADDERS,
+  type IdleWeaponType,
+} from "@/configs/idle";
+import type { IdleAwakenStep, IdleData, IdleState, IdleWeaponInfo } from "./types";
 
 export interface BagEntry {
   itemId: number;
@@ -9,6 +15,13 @@ export interface BagEntry {
   /** 單件煉化值（items.value）。 */
   value: number;
   iconUrl: string | null;
+  /** 不能煉化、先收著的道具（魂石）。 */
+  kept: boolean;
+}
+
+/** 不能煉化、留在背包的道具（IDLE_KEPT_ITEM_MARK）。 */
+export function isKeptItem(name: string): boolean {
+  return name.includes(IDLE_KEPT_ITEM_MARK);
 }
 
 /** 背包內容，依單件煉化值由高到低（稀有的在前），同值依 id。資料裡查不到的道具照樣列出，煉化值當 0。 */
@@ -18,19 +31,20 @@ export function bagEntries(state: Pick<IdleState, "bag">, data: Pick<IdleData, "
     .map(([key, count]) => {
       const itemId = Number(key);
       const info = data.items[itemId];
-      return { itemId, count, name: info?.name || `道具 ${itemId}`, value: info?.value ?? 0, iconUrl: info?.iconUrl ?? null };
+      const name = info?.name || `道具 ${itemId}`;
+      return { itemId, count, name, value: info?.value ?? 0, iconUrl: info?.iconUrl ?? null, kept: isKeptItem(name) };
     })
     .sort((a, b) => b.value - a.value || a.itemId - b.itemId);
 }
 
-/** 背包全部煉化可以得到的煉化值。 */
+/** 背包全部煉化可以得到的煉化值（先收著的道具不算）。 */
 export function bagValue(entries: readonly BagEntry[]): number {
-  return entries.reduce((sum, e) => sum + e.value * e.count, 0);
+  return entries.reduce((sum, e) => (e.kept ? sum : sum + e.value * e.count), 0);
 }
 
 /**
- * 煉化：itemId 為 null = 整個背包，否則只煉那一格（整格）。
- * 回傳要寫進存檔的欄位與得到的煉化值；背包沒有東西回傳錯誤訊息。
+ * 煉化：itemId 為 null = 整個背包（跳過先收著的道具），否則只煉那一格（整格）。
+ * 回傳要寫進存檔的欄位與得到的煉化值；沒有可以煉化的東西回傳錯誤訊息。
  */
 export function refineItems(
   state: Pick<IdleState, "bag" | "refine">,
@@ -38,8 +52,12 @@ export function refineItems(
   itemId: number | null,
 ): { changes: Pick<IdleState, "bag" | "refine">; gained: number } | string {
   const entries = bagEntries(state, data);
-  const picked = itemId == null ? entries : entries.filter((e) => e.itemId === itemId);
-  if (picked.length === 0) return itemId == null ? "背包是空的。" : "背包裡沒有這個道具。";
+  if (itemId != null && entries.some((e) => e.itemId === itemId && e.kept)) return "魂石不能煉化，先收著。";
+  const picked = entries.filter((e) => !e.kept && (itemId == null || e.itemId === itemId));
+  if (picked.length === 0) {
+    if (itemId != null) return "背包裡沒有這個道具。";
+    return entries.length === 0 ? "背包是空的。" : "背包裡沒有可以煉化的道具。";
+  }
   const gained = bagValue(picked);
   const bag = { ...state.bag };
   for (const e of picked) delete bag[String(e.itemId)];
@@ -119,4 +137,60 @@ export function bestOwnedWeapon(weapons: readonly number[] | undefined, type: Id
   const ladder = IDLE_WEAPON_LADDERS[type];
   for (let i = ladder.length - 1; i >= 0; i--) if (weapons?.includes(ladder[i])) return ladder[i];
   return defaultId;
+}
+
+// ---------------------------------------------------------------------------
+// 覺醒
+// ---------------------------------------------------------------------------
+
+/** 這把武器目前的覺醒等級（沒覺醒過 = 0）。 */
+export function awakenLevel(state: Pick<IdleState, "awaken">, weaponId: number): number {
+  const level = state.awaken?.[String(weaponId)] ?? 0;
+  return Number.isSafeInteger(level) && level > 0 ? level : 0;
+}
+
+/** 下一級的覺醒資料；不能覺醒或已經到頂回傳 null。 */
+export function nextAwakenStep(weapon: Pick<IdleWeaponInfo, "awaken">, level: number): IdleAwakenStep | null {
+  return weapon.awaken?.[level] ?? null;
+}
+
+/** 覺醒失敗後的等級：升到 AWAKEN_SAFE_UNTIL 以內保留，之後退一階。 */
+export function levelAfterFailure(level: number): number {
+  return level + 1 <= AWAKEN_SAFE_UNTIL ? level : Math.max(0, level - 1);
+}
+
+export interface AwakenResult {
+  changes: Pick<IdleState, "awaken" | "refine">;
+  weapon: IdleWeaponInfo;
+  step: IdleAwakenStep;
+  success: boolean;
+  from: number;
+  to: number;
+}
+
+/**
+ * 覺醒身上的武器一級。roll 是 [0, AWAKEN_PROB_TOTAL) 的亂數（伺服器擲），小於成功率就成功。
+ * 不論成敗都扣費用；失敗照 levelAfterFailure。不能覺醒、已到頂、煉化值不夠回傳錯誤訊息。
+ */
+export function awakenWeapon(
+  state: Pick<IdleState, "weaponItemId" | "awaken" | "refine">,
+  data: Pick<IdleData, "armory" | "weapon">,
+  weaponId: number,
+  roll: number,
+): AwakenResult | string {
+  const weapon = data.armory.find((w) => w.id === weaponId);
+  if (!weapon || weaponId !== wornWeaponId(state, data)) return "只能覺醒身上的兵器。";
+  if (!weapon.awaken) return "只有精工兵器能覺醒。";
+  const from = awakenLevel(state, weaponId);
+  const step = nextAwakenStep(weapon, from);
+  if (!step) return `${weapon.name}已經覺醒到頂了。`;
+  const refine = state.refine ?? 0;
+  if (refine < step.fee) return `煉化值不夠，還差 ${step.fee - refine}。`;
+  if (!Number.isSafeInteger(roll) || roll < 0 || roll >= AWAKEN_PROB_TOTAL) throw new RangeError("roll 超出範圍");
+  const success = roll < step.success;
+  const to = success ? from + 1 : levelAfterFailure(from);
+  const awaken = { ...state.awaken };
+  if (to > 0) awaken[String(weaponId)] = to;
+  else delete awaken[String(weaponId)];
+  return { changes: { awaken, refine: refine - step.fee }, weapon, step, success, from, to };
 }

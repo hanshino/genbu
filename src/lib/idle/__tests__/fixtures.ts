@@ -1,7 +1,7 @@
 import { SEARCH_TICKS } from "@/configs/idle";
 import { levelPoints } from "@/lib/stat-sim";
 import type { SimItem } from "@/lib/types/stat-sim";
-import type { IdleData, IdleMonster, IdleSkill, IdleState, IdleWeaponInfo } from "../types";
+import type { IdleAwakenStep, IdleData, IdleMonster, IdleSkill, IdleState, IdleWeaponInfo } from "../types";
 
 export const SWORD: SimItem = {
   id: 20101,
@@ -51,12 +51,23 @@ export const LATE_HIT_SKILL: IdleSkill = {
   ],
 };
 
-/** 劍的武器線（移花宮劍法）：長劍是預設武器。 */
+/** 原作 1~39 單手武器的覺醒表（strong_formula 30011…30017，+5、+7 接上 bonus 配方的說明）。 */
+export const AWAKEN_STEPS: IdleAwakenStep[] = [
+  { level: 1, fee: 500, success: 1_000_000, help: "物攻+1" },
+  { level: 2, fee: 1000, success: 1_000_000, help: "物攻+2" },
+  { level: 3, fee: 5000, success: 1_000_000, help: "物攻+4" },
+  { level: 4, fee: 10000, success: 900_000, help: "物攻+6" },
+  { level: 5, fee: 20000, success: 750_000, help: "物攻+9、命中+2" },
+  { level: 6, fee: 30000, success: 600_000, help: "物攻+12" },
+  { level: 7, fee: 50000, success: 450_000, help: "物攻+16、體力上限+50" },
+];
+
+/** 劍的武器線（移花宮劍法）：長劍是預設武器；只有精工秋水劍能覺醒。 */
 export const SWORD_ARMORY: IdleWeaponInfo[] = [
-  { id: 20101, name: "長劍", value: 216, iconUrl: null, level: 5, damage: [18, 20], free: true },
-  { id: 20102, name: "秋水劍", value: 1470, iconUrl: null, level: 10, damage: [31, 35], free: false },
-  { id: 20121, name: "精工秋水劍", value: 3720, iconUrl: null, level: 10, damage: [40, 44], free: false },
-  { id: 20103, name: "避邪劍", value: 5220, iconUrl: null, level: 15, damage: [46, 50], free: false },
+  { id: 20101, name: "長劍", value: 216, iconUrl: null, level: 5, damage: [18, 20], free: true, awaken: null },
+  { id: 20102, name: "秋水劍", value: 1470, iconUrl: null, level: 10, damage: [31, 35], free: false, awaken: null },
+  { id: 20121, name: "精工秋水劍", value: 3720, iconUrl: null, level: 10, damage: [40, 44], free: false, awaken: AWAKEN_STEPS },
+  { id: 20103, name: "避邪劍", value: 5220, iconUrl: null, level: 15, damage: [46, 50], free: false, awaken: null },
 ];
 
 /** 移花宮（sect 4）拿長劍；兩隻怪，閃躲 0 所以一定命中。 */
@@ -84,6 +95,7 @@ export function makeData(over: Partial<IdleData> = {}): IdleData {
       26861: { id: 26861, name: "碎拆招紫魂石", value: 31800, iconUrl: null },
     },
     armory: SWORD_ARMORY,
+    weaponEnhancement: null,
     ...over,
   };
 }

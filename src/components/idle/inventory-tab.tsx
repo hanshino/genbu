@@ -1,14 +1,18 @@
 "use client";
 
-import { CheckIcon, FlameIcon, LockIcon } from "lucide-react";
+import { CheckIcon, FlameIcon, GemIcon, LockIcon, ShieldCheckIcon, SparklesIcon, TriangleAlertIcon } from "lucide-react";
 import { useState } from "react";
 import { ItemIcon } from "@/components/common/item-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { AWAKEN_PROB_TOTAL } from "@/configs/idle";
 import {
+  awakenLevel,
   bagEntries,
   bagValue,
+  levelAfterFailure,
+  nextAwakenStep,
   previousWeapon,
   weaponStatus,
   wornWeaponId,
@@ -34,6 +38,7 @@ export function InventoryTab({
   error,
   onRefine,
   onTake,
+  onAwaken,
 }: {
   state: IdleState;
   data: IdleData;
@@ -45,20 +50,24 @@ export function InventoryTab({
   /** null = 整個背包。 */
   onRefine: (itemId: number | null) => void;
   onTake: (weapon: IdleWeaponInfo) => void;
+  /** 覺醒身上的武器一級。 */
+  onAwaken: (weapon: IdleWeaponInfo) => void;
 }) {
   const entries = bagEntries(state, data);
   const [picked, setPicked] = useState<number | null>(null);
   const selected = entries.find((e) => e.itemId === picked) ?? entries[0] ?? null;
   const total = bagValue(entries);
   const count = entries.reduce((n, e) => n + e.count, 0);
+  const kept = entries.reduce((n, e) => (e.kept ? n + e.count : n), 0);
 
   const wornId = wornWeaponId(state, data);
   const worn = data.armory.find((w) => w.id === wornId);
-  // 比身上這把弱、已擁有的不列（不會想換回去）；太遠的等級先藏起來。
+  // 比身上這把弱、已擁有的不列（不會想換回去），但覺醒過的照樣列（可能比較強，也可能想換回去繼續練）；
+  // 太遠的等級先藏起來。
   const listed = data.armory.filter((w) => {
     if (w.id === wornId) return false;
     const status = weaponStatus(w, state, data);
-    if (status === "owned" && avg(w) <= avg(worn)) return false;
+    if (status === "owned" && avg(w) <= avg(worn) && awakenLevel(state, w.id) === 0) return false;
     return w.level <= state.level + LEVEL_AHEAD;
   });
   const hidden = data.armory.some((w) => w.level > state.level + LEVEL_AHEAD);
@@ -94,19 +103,33 @@ export function InventoryTab({
                     {selected.name} <span className="text-muted-foreground tabular-nums">×{formatNumber(selected.count)}</span>
                   </div>
                   <div className="text-muted-foreground text-xs">
-                    每個 <span className="font-mono tabular-nums">{formatNumber(selected.value)}</span> · 小計{" "}
-                    <span className="font-mono tabular-nums">{formatNumber(selected.value * selected.count)}</span>
+                    {selected.kept ? (
+                      "稀有材料，之後鑲嵌用得到"
+                    ) : (
+                      <>
+                        每個 <span className="font-mono tabular-nums">{formatNumber(selected.value)}</span> · 小計{" "}
+                        <span className="font-mono tabular-nums">{formatNumber(selected.value * selected.count)}</span>
+                      </>
+                    )}
                   </div>
                 </div>
-                <Button variant="outline" size="sm" className="max-sm:h-10 max-sm:px-3" disabled={busy} onClick={() => onRefine(selected.itemId)}>
-                  <FlameIcon aria-hidden />
-                  煉化這一格
-                </Button>
+                {selected.kept ? (
+                  <span className="text-muted-foreground inline-flex items-center gap-1.5 text-xs">
+                    <GemIcon className="size-3.5" aria-hidden />
+                    先收著，不能煉化
+                  </span>
+                ) : (
+                  <Button variant="outline" size="sm" className="max-sm:h-10 max-sm:px-3" disabled={busy} onClick={() => onRefine(selected.itemId)}>
+                    <FlameIcon aria-hidden />
+                    煉化這一格
+                  </Button>
+                )}
               </div>
             )}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="text-muted-foreground text-[13px]">
                 全部可煉 <b className="text-foreground font-mono tabular-nums">{formatNumber(total)}</b>
+                {kept > 0 && <span className="block text-xs">魂石 {formatNumber(kept)} 件先收著，不算</span>}
               </span>
               <Button className="h-10 px-4" disabled={busy || total === 0} onClick={() => onRefine(null)}>
                 <FlameIcon aria-hidden />
@@ -141,16 +164,13 @@ export function InventoryTab({
         </div>
 
         {worn && (
-          <div className="border-border/60 bg-muted/50 flex items-center gap-3.5 rounded-lg border p-3.5">
-            <ItemIcon image={icon(worn.iconUrl)} alt="" className="bg-card size-14" pixelated />
-            <div className="min-w-0">
-              <div className="text-muted-foreground text-xs">右手</div>
-              <div className="text-base font-bold">{worn.name}</div>
-              <div className="text-muted-foreground text-xs">
-                傷害 <span className="font-mono tabular-nums">{range(worn)}</span>
-              </div>
-            </div>
-          </div>
+          <WornWeapon
+            weapon={worn}
+            level={awakenLevel(state, worn.id)}
+            refine={state.refine ?? 0}
+            busy={busy}
+            onAwaken={() => onAwaken(worn)}
+          />
         )}
 
         {data.armory.length === 0 ? (
@@ -163,6 +183,7 @@ export function InventoryTab({
                 weapon={w}
                 status={weaponStatus(w, state, data)}
                 prevName={previousWeapon(w, data)?.name ?? null}
+                awakened={awakenLevel(state, w.id)}
                 refine={state.refine ?? 0}
                 delta={Math.round(avg(w) - avg(worn))}
                 busy={busy}
@@ -184,7 +205,7 @@ function BagSlot({ entry, active, onPick }: { entry: BagEntry; active: boolean; 
     <button
       type="button"
       aria-pressed={active}
-      aria-label={`${entry.name} ${entry.count} 個`}
+      aria-label={`${entry.name} ${entry.count} 個${entry.kept ? "，先收著不能煉化" : ""}`}
       title={entry.name}
       onClick={onPick}
       className={cn(
@@ -193,6 +214,7 @@ function BagSlot({ entry, active, onPick }: { entry: BagEntry; active: boolean; 
         active && "border-foreground bg-card hover:bg-card",
       )}
     >
+      {entry.kept && <GemIcon className="text-muted-foreground absolute top-1 left-1 size-3.5" aria-hidden />}
       {entry.iconUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- hotlink 直連 img.hanshino.dev（同 ItemIcon）
         <img src={entry.iconUrl} alt="" loading="lazy" className="size-8 [image-rendering:pixelated]" />
@@ -206,10 +228,123 @@ function BagSlot({ entry, active, onPick }: { entry: BagEntry; active: boolean; 
   );
 }
 
+/** 身上的武器：名稱、覺醒等級與下一級覺醒。 */
+function WornWeapon({
+  weapon,
+  level,
+  refine,
+  busy,
+  onAwaken,
+}: {
+  weapon: IdleWeaponInfo;
+  level: number;
+  refine: number;
+  busy: boolean;
+  onAwaken: () => void;
+}) {
+  const steps = weapon.awaken;
+  const current = level > 0 ? steps?.[level - 1] : undefined;
+  const next = nextAwakenStep(weapon, level);
+  return (
+    <div className="border-border/60 bg-muted/50 overflow-hidden rounded-lg border">
+      <div className="flex items-center gap-3.5 p-3.5">
+        <ItemIcon image={icon(weapon.iconUrl)} alt="" className="bg-card size-14" pixelated />
+        <div className="min-w-0">
+          <div className="text-muted-foreground text-xs">右手</div>
+          <div className="flex items-baseline gap-1.5 text-base font-bold">
+            {weapon.name}
+            {level > 0 && <span className="text-celadon-ink font-mono text-sm font-semibold tabular-nums">+{level}</span>}
+          </div>
+          <div className="text-muted-foreground text-xs">
+            傷害 <span className="font-mono tabular-nums">{range(weapon)}</span>
+            {current && <> · {current.help}</>}
+          </div>
+          {steps && (
+            <div className="mt-1.5 flex gap-1" aria-hidden>
+              {steps.map((s) => (
+                <i key={s.level} className={cn("h-1 w-3.5 rounded-full", s.level <= level ? "bg-celadon-ink" : "bg-border")} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+      {!steps ? (
+        <p className="border-border/70 bg-card text-muted-foreground border-t px-3.5 py-3 text-[13px]">只有精工兵器能覺醒。</p>
+      ) : !next ? (
+        <p className="border-border/70 bg-card text-muted-foreground border-t px-3.5 py-3 text-[13px]">
+          已經覺醒到 +{level}，這把練到頂了。
+        </p>
+      ) : (
+        <AwakenNext level={level} step={next} current={current?.help ?? null} refine={refine} busy={busy} onAwaken={onAwaken} />
+      )}
+    </div>
+  );
+}
+
+function AwakenNext({
+  level,
+  step,
+  current,
+  refine,
+  busy,
+  onAwaken,
+}: {
+  level: number;
+  step: NonNullable<ReturnType<typeof nextAwakenStep>>;
+  current: string | null;
+  refine: number;
+  busy: boolean;
+  onAwaken: () => void;
+}) {
+  const percent = Math.round((step.success / AWAKEN_PROB_TOTAL) * 1000) / 10;
+  const after = levelAfterFailure(level);
+  const short = step.fee - refine;
+  return (
+    <div className="border-border/70 bg-card grid gap-x-3 gap-y-1 border-t px-3.5 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+      <div className="flex items-center gap-1.5 text-sm font-medium">
+        <SparklesIcon className="size-4" aria-hidden />
+        覺醒到 +{step.level}
+      </div>
+      <div className="text-muted-foreground flex flex-wrap gap-x-3 gap-y-0.5 text-xs sm:col-start-1">
+        <span>
+          成功率 <b className="text-foreground font-mono font-medium tabular-nums">{percent}%</b>
+        </span>
+        <span>
+          {current ? `${current} → ` : ""}
+          <b className="text-foreground font-medium">{step.help}</b>
+        </span>
+        {short > 0 && <span className="tabular-nums">煉化值還差 {formatNumber(short)}</span>}
+      </div>
+      {step.success < AWAKEN_PROB_TOTAL &&
+        (after < level ? (
+          <p className="text-destructive flex items-center gap-1.5 text-xs sm:col-start-1">
+            <TriangleAlertIcon className="size-3.5" aria-hidden />
+            失敗會退回 +{after}
+          </p>
+        ) : (
+          <p className="text-muted-foreground flex items-center gap-1.5 text-xs sm:col-start-1">
+            <ShieldCheckIcon className="size-3.5" aria-hidden />
+            失敗等級不變，只扣煉化值
+          </p>
+        ))}
+      <Button
+        variant="outline"
+        className="mt-2 h-10 px-4 sm:col-start-2 sm:row-span-3 sm:row-start-1 sm:mt-0"
+        disabled={busy || short > 0}
+        onClick={onAwaken}
+      >
+        <SparklesIcon aria-hidden />
+        覺醒 <span className="font-mono tabular-nums">{formatNumber(step.fee)}</span>
+      </Button>
+    </div>
+  );
+}
+
 function WeaponRow({
   weapon,
   status,
   prevName,
+  awakened,
   refine,
   delta,
   busy,
@@ -218,6 +353,8 @@ function WeaponRow({
   weapon: IdleWeaponInfo;
   status: WeaponStatus;
   prevName: string | null;
+  /** 這把的覺醒等級（沒覺醒過 = 0）。 */
+  awakened: number;
   refine: number;
   delta: number;
   busy: boolean;
@@ -229,7 +366,13 @@ function WeaponRow({
       {/* 還不能換的只把圖示調淡；文字維持原本的對比，才讀得清楚。 */}
       <ItemIcon image={icon(weapon.iconUrl)} alt="" className={cn("size-9 border-0 bg-transparent", dim && "opacity-45 grayscale")} pixelated />
       <div className="min-w-0 flex-1">
-        <div className={cn("text-sm", dim ? "text-muted-foreground font-normal" : "font-medium")}>{weapon.name}</div>
+        <div className={cn("flex flex-wrap items-baseline gap-x-1.5 text-sm", dim ? "text-muted-foreground font-normal" : "font-medium")}>
+          {weapon.name}
+          {awakened > 0 && <span className="text-celadon-ink font-mono text-xs font-semibold tabular-nums">+{awakened}</span>}
+          {weapon.awaken && awakened === 0 && (
+            <span className="text-celadon-ink border-celadon-ink/40 rounded border px-1 text-[11px] leading-4 font-normal">可覺醒</span>
+          )}
+        </div>
         <div className="text-muted-foreground text-xs">
           <span className="tabular-nums">Lv{weapon.level}</span> · 傷害 <span className="font-mono tabular-nums">{range(weapon)}</span>
           {!dim && delta !== 0 && (

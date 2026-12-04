@@ -9,7 +9,7 @@ import { labelToKey } from "@/lib/scoring/attribute-alias";
 import { getItemIconMap } from "@/lib/queries/images";
 import {
   EQUIP_SLOTS, STAT_KEYS, SUB_SECT_CLANS,
-  type DamageData, type DamageMonster, type DamageSkillDef, type EquipSlot, type GameData, type PanelBonus, type PassiveDef, type SubSectClan,
+  type DamageData, type DamageMonster, type DamageSkillDef, type EnhancementPath, type EquipSlot, type GameData, type PanelBonus, type PassiveDef, type SubSectClan,
   type SimItem, type StatKey, type UiControl, type UiEquipSlot, type UiWindowLayout, type ValueRange,
 } from "@/lib/types/stat-sim";
 
@@ -118,6 +118,39 @@ function isStatKey(key: string | null | undefined): key is StatKey {
   return (STAT_KEYS as readonly (string | null | undefined)[]).includes(key);
 }
 
+/** strong_equipment 的路徑（+1 … +max）：每級是該級 common 加上所有 ≤ 該級的 bonus 的總加成。少任何一條就拋錯。 */
+export function loadEnhancementPaths(pathIds: ReadonlySet<number>): Record<number, EnhancementPath> {
+  const out: Record<number, EnhancementPath> = {};
+  if (pathIds.size === 0) return out;
+  const db = getDb();
+  const formulas = new Map((db.prepare("SELECT id, bonus_type, bonus_value FROM strong_formula")
+    .all() as FormulaRow[]).map((row) => [row.id, row]));
+  for (const row of db.prepare("SELECT id, list FROM strong_equipment ORDER BY id").all() as PathRow[]) {
+    if (!pathIds.has(row.id)) continue;
+    const path = parsePath(row);
+    const levels: PanelBonus[] = [{}];
+    const bonuses: PanelBonus = {};
+    for (const entry of path.data) {
+      if (entry.bonus !== undefined) addBonus(bonuses, formulaBonus(formulas.get(entry.bonus), entry.bonus));
+      const total = { ...bonuses };
+      addBonus(total, formulaBonus(formulas.get(entry.common), entry.common));
+      levels.push(total);
+    }
+    out[row.id] = { maxLevel: path.max, levels };
+  }
+  for (const id of pathIds) {
+    if (!out[id]) throw new Error(`道具引用了不存在的強化路徑 ${id}`);
+  }
+  return out;
+}
+
+/** 強化路徑每一級用的 common / bonus 配方 id（+1 起，依等級排序）。 */
+export function enhancementPathEntries(pathId: number): { level: number; common: number; bonus?: number }[] {
+  const row = getDb().prepare("SELECT id, list FROM strong_equipment WHERE id = ?").get(pathId) as PathRow | undefined;
+  if (!row) throw new Error(`道具引用了不存在的強化路徑 ${pathId}`);
+  return parsePath(row).data;
+}
+
 /** 一次載入 client 引擎所需的純 JSON；圖片與技能均為批次查詢，沒有逐道具查 DB。 */
 export function getStatSimData(): GameData {
   const db = getDb();
@@ -221,25 +254,7 @@ export function getStatSimData(): GameData {
     for (const category of categories) (socketRecipeIdsByCategory[category] ??= []).push(row.id);
   }
 
-  const formulas = new Map((db.prepare("SELECT id, bonus_type, bonus_value FROM strong_formula")
-    .all() as FormulaRow[]).map((row) => [row.id, row]));
-  const enhancementsByPath: GameData["enhancementsByPath"] = {};
-  for (const row of db.prepare("SELECT id, list FROM strong_equipment ORDER BY id").all() as PathRow[]) {
-    if (!pathIds.has(row.id)) continue;
-    const path = parsePath(row);
-    const levels: PanelBonus[] = [{}];
-    const bonuses: PanelBonus = {};
-    for (const entry of path.data) {
-      if (entry.bonus !== undefined) addBonus(bonuses, formulaBonus(formulas.get(entry.bonus), entry.bonus));
-      const total = { ...bonuses };
-      addBonus(total, formulaBonus(formulas.get(entry.common), entry.common));
-      levels.push(total);
-    }
-    enhancementsByPath[row.id] = { maxLevel: path.max, levels };
-  }
-  for (const id of pathIds) {
-    if (!enhancementsByPath[id]) throw new Error(`道具引用了不存在的強化路徑 ${id}`);
-  }
+  const enhancementsByPath = loadEnhancementPaths(pathIds);
 
   const helpIds = Object.keys(HELP_PASSIVES).map(Number);
   const skillRows = db.prepare(`

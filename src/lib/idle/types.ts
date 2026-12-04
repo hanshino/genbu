@@ -1,5 +1,5 @@
 import type { SkillLike } from "@/lib/combat/damage";
-import type { Attributes, SectId, SimItem } from "@/lib/types/stat-sim";
+import type { Attributes, EnhancementPath, SectId, SimItem } from "@/lib/types/stat-sim";
 
 /** 放置角色的門派：stat-sim 的主門派，加上入門弟子 1。 */
 export type IdleSectId = SectId | 1;
@@ -88,6 +88,8 @@ export interface IdleState {
   refine?: number;
   /** 兌換過的武器（items.id）。流派的預設武器不必兌換，不放在這裡。 */
   weapons?: number[];
+  /** 覺醒等級：武器 items.id（字串）→ +N。每把各記各的；沒有 = +0。 */
+  awaken?: Record<string, number>;
 }
 
 // ---------------------------------------------------------------------------
@@ -179,6 +181,8 @@ export interface IdleData {
   items: Record<number, IdleItemInfo>;
   /** 目前武器類型可兌換的武器線（依等級排列），加上流派的預設武器（free）。 */
   armory: IdleWeaponInfo[];
+  /** 身上武器的覺醒路徑（weapon.strongPathId 那一條）；不能覺醒的武器為 null。面板計算用。 */
+  weaponEnhancement: EnhancementPath | null;
 }
 
 export interface IdleItemInfo {
@@ -194,6 +198,19 @@ export interface IdleWeaponInfo extends IdleItemInfo {
   damage: [number, number] | null;
   /** 流派的預設武器：不用兌換就能裝備。 */
   free: boolean;
+  /** 覺醒的每一級（索引 0 = +1）；原作只有精工武器能覺醒，其他為 null。 */
+  awaken: IdleAwakenStep[] | null;
+}
+
+/** 覺醒到某一級：strong_formula 該級 common 那一列。 */
+export interface IdleAwakenStep {
+  level: number;
+  /** 花費的煉化值（原作的 money）。 */
+  fee: number;
+  /** 成功率，分母 AWAKEN_PROB_TOTAL。 */
+  success: number;
+  /** 這一級的加成說明（strong_formula.help，例如「物攻+4」；有 bonus 列時接在後面）。 */
+  help: string;
 }
 
 export interface AdvanceOptions {

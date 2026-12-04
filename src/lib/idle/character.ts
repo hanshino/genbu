@@ -16,11 +16,20 @@ import {
 } from "@/lib/types/stat-sim";
 import type { IdleData, IdleSectId } from "./types";
 
-/** 存檔裡只有門派、等級與六圍會影響角色面板。 */
+/** 存檔裡只有門派、等級、六圍與身上武器的覺醒等級會影響角色面板。 */
 export interface IdleCharacterInput {
   sectId: IdleSectId;
   level: number;
   attributes: Attributes;
+  /** 存檔的覺醒表（武器 id → +N）；只看身上那把。 */
+  awaken?: Record<string, number>;
+}
+
+/** 身上武器的覺醒等級：武器能覺醒（有路徑）才算，超出路徑的等級截到上限。 */
+export function wornAwakenLevel(input: Pick<IdleCharacterInput, "awaken">, data: IdleData): number {
+  if (!data.weapon || !data.weaponEnhancement) return 0;
+  const level = input.awaken?.[String(data.weapon.id)] ?? 0;
+  return Number.isSafeInteger(level) && level > 0 ? Math.min(level, data.weaponEnhancement.maxLevel) : 0;
 }
 
 /** 普通攻擊：攻速等級（1..14）與一次揮擊的 ticks / 命中時刻（見 src/lib/attack-speed.ts）。 */
@@ -73,7 +82,10 @@ export function gameDataFor(data: IdleData): GameData {
   if (!gameData) {
     gameData = {
       itemsById: data.weapon ? { [data.weapon.id]: data.weapon } : {},
-      enhancementsByPath: {},
+      enhancementsByPath:
+        data.weapon?.strongPathId != null && data.weaponEnhancement
+          ? { [data.weapon.strongPathId]: data.weaponEnhancement }
+          : {},
       passives: [],
       meridianIds: [],
     };
@@ -89,7 +101,7 @@ export function buildCharacter(input: IdleCharacterInput, data: IdleData): Chara
     EquippedItem | null
   >;
   if (data.weapon) {
-    equipment.right = { itemId: data.weapon.id, enhancementLevel: 0, manualBonuses: {} };
+    equipment.right = { itemId: data.weapon.id, enhancementLevel: wornAwakenLevel(input, data), manualBonuses: {} };
   }
   return {
     version: 1,

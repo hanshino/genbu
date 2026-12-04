@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { RadioGroup, RadioOption } from "@/components/ui/radio-group";
 import { swingPeriodSeconds } from "@/lib/attack-speed";
 import { applyAllocation } from "@/lib/idle/allocation";
-import { buildCombatant } from "@/lib/idle/character";
+import { buildCombatant, wornAwakenLevel } from "@/lib/idle/character";
 import { expToNext, killExp } from "@/lib/idle/engine";
 import { currentStyle, stylesFor } from "@/lib/idle/job";
 import { activeSkill, lockedSkills } from "@/lib/idle/skills";
@@ -58,13 +58,14 @@ export function CharacterTab({
   const [holder, scale] = useWindowScale<HTMLDivElement>(layout.width);
   const attrKey = ATTRIBUTE_KEYS.map((k) => state.attributes[k]).join(",");
   const draftKey = ATTRIBUTE_KEYS.map((k) => draft[k] ?? 0).join(",");
+  const awakenKey = wornAwakenLevel(state, data);
 
   // 面板與命中率用「含尚未確認的加點」預覽，加點前就看得到命中會變多少。
   const view = useMemo(() => {
     const attributes: Attributes = { ...state.attributes };
     for (const k of ATTRIBUTE_KEYS) attributes[k] += draft[k] ?? 0;
     const combatant = buildCombatant(
-      { sectId: state.sectId, level: state.level, attributes },
+      { sectId: state.sectId, level: state.level, attributes, awaken: state.awaken },
       data,
     );
     const skill = activeSkill(data, state.level, combatant, state.skillId);
@@ -96,9 +97,9 @@ export function CharacterTab({
       },
     };
     return { combatant, skill, locked, monsters, panel };
-    // state 每幀都是新物件；只有等級、六圍、技能、加點草稿會改變結果。
+    // state 每幀都是新物件；只有等級、六圍、技能、加點草稿、武器覺醒會改變結果。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, state.level, state.sectId, state.skillId, attrKey, draftKey]);
+  }, [data, state.level, state.sectId, state.skillId, attrKey, draftKey, awakenKey]);
 
   const { combatant, skill, locked, monsters, panel } = view;
   const spent = draftTotal(draft);
@@ -238,7 +239,11 @@ export function CharacterTab({
                       className="min-h-11 items-center"
                     >
                       <span className="block font-medium">{s.label}</span>
-                      <span className="text-muted-foreground block text-xs">{s.key === style?.key ? (data.weapon?.name ?? s.weaponName) : s.weaponName}</span>
+                      <span className="text-muted-foreground block text-xs">
+                        {s.key === style?.key
+                          ? `${data.weapon?.name ?? s.weaponName}${awakenKey > 0 ? ` +${awakenKey}` : ""}`
+                          : s.weaponName}
+                      </span>
                     </RadioOption>
                   ))}
                 </RadioGroup>
@@ -252,7 +257,7 @@ export function CharacterTab({
               {(styles.length > 0
                 ? [["使用招式", skillLabel]]
                 : [
-                    ["武器", data.weapon?.name ?? "空手"],
+                    ["武器", data.weapon ? `${data.weapon.name}${awakenKey > 0 ? ` +${awakenKey}` : ""}` : "空手"],
                     ["普攻／技能", skillLabel],
                   ]
               ).map(([label, value]) => (

@@ -17,6 +17,7 @@ import { getDb } from "@/lib/db";
 import { getItemIconMap } from "@/lib/queries/images";
 import { parseDropItem } from "@/lib/queries/monsters";
 import type {
+  IdleAwakenStep,
   IdleData,
   IdleGender,
   IdleItemInfo,
@@ -33,7 +34,7 @@ import {
   type CreateControl,
   type CreateWindowData,
 } from "@/lib/idle/create-layout";
-import { getStatSimWindows } from "@/lib/queries/stat-sim";
+import { enhancementPathEntries, getStatSimWindows, loadEnhancementPaths } from "@/lib/queries/stat-sim";
 import { getStrips } from "@/lib/queries/skill-effect";
 import { hitTicks, type StripSet, type TimelineFrame } from "@/lib/skill-effect";
 import {
@@ -66,6 +67,28 @@ export function getIdlePreset(presetId: number): IdlePresetRow | null {
   return row && (row.gender === "m" || row.gender === "f") ? row : null;
 }
 
+/** items.strong_equipment：0 / null = 不能覺醒（原作只有精工武器有路徑）。 */
+function strongPathOf(value: unknown): number | null {
+  return typeof value === "number" && value > 0 ? value : null;
+}
+
+/** 覺醒每一級的費用、成功率與加成說明：路徑上每級的 common 配方，有 bonus 配方時把它的說明接在後面。 */
+function loadAwakenSteps(pathId: number | null): IdleAwakenStep[] | null {
+  if (pathId == null) return null;
+  const formula = getDb().prepare("SELECT money, success_prob AS success, help FROM strong_formula WHERE id = ?");
+  return enhancementPathEntries(pathId).map((entry) => {
+    const common = formula.get(entry.common) as { money: number | null; success: number | null; help: string | null } | undefined;
+    if (!common) throw new Error(`查無覺醒配方 ${entry.common}`);
+    const bonus = entry.bonus == null ? undefined : (formula.get(entry.bonus) as { help: string | null } | undefined);
+    return {
+      level: entry.level,
+      fee: Math.max(0, common.money ?? 0),
+      success: Math.max(0, common.success ?? 0),
+      help: [common.help, bonus?.help].filter(Boolean).join("、"),
+    };
+  });
+}
+
 function loadWeapon(itemId: number): SimItem {
   const row = getDb().prepare("SELECT * FROM items WHERE id = ?").get(itemId) as Record<string, unknown> | undefined;
   if (!row) throw new Error(`預設角色的武器 ${itemId} 不存在`);
@@ -85,7 +108,7 @@ function loadWeapon(itemId: number): SimItem {
     typeName: typeof row.type_name === "string" ? row.type_name : null,
     slotHint: ["right", "left"],
     stats,
-    strongPathId: null,
+    strongPathId: strongPathOf(row.strong_equipment),
     ...(damage ? { damage } : {}),
     ...(pdamage ? { pdamage } : {}),
   };
@@ -248,6 +271,7 @@ function buildIdleData(stageId: number, presetId: number, weaponItemId: number |
   const novice = sectId === NOVICE_SECT_ID;
   const weaponId = weaponItemId ?? (novice ? NOVICE_WEAPON_ID : preset.weaponItemId);
   const armory = loadArmory(sectId, presetId);
+  const weapon = weaponId == null ? null : loadWeapon(weaponId);
   const itemIds = new Set<number>(armory.map((w) => w.id));
   for (const m of Object.values(monsters)) for (const d of m.drops) itemIds.add(d.itemId);
   return {
@@ -255,13 +279,15 @@ function buildIdleData(stageId: number, presetId: number, weaponItemId: number |
     sectId,
     gender: preset.gender,
     stageId,
-    weapon: weaponId == null ? null : loadWeapon(weaponId),
+    weapon,
     monsters,
     spawns,
     levelExp,
     skills: !novice && SECTS[sectId as SectId] ? loadSkills(sectId as SectId, preset.gender) : [],
     items: loadItemInfo([...itemIds]),
     armory,
+    weaponEnhancement:
+      weapon?.strongPathId != null ? loadEnhancementPaths(new Set([weapon.strongPathId]))[weapon.strongPathId] : null,
   };
 }
 
@@ -296,8 +322,8 @@ function loadArmory(sectId: number, presetId: number): IdleWeaponInfo[] {
   const rows = new Map(
     (
       getDb()
-        .prepare(`SELECT id, base_lv AS level, damage_min AS dmin, damage_max AS dmax, pdamage_min AS pmin, pdamage_max AS pmax FROM items WHERE id IN (${ids.map(() => "?").join(",")})`)
-        .all(...ids) as { id: number; level: number | null; dmin: number | null; dmax: number | null; pmin: number | null; pmax: number | null }[]
+        .prepare(`SELECT id, base_lv AS level, damage_min AS dmin, damage_max AS dmax, pdamage_min AS pmin, pdamage_max AS pmax, strong_equipment AS se FROM items WHERE id IN (${ids.map(() => "?").join(",")})`)
+        .all(...ids) as { id: number; level: number | null; dmin: number | null; dmax: number | null; pmin: number | null; pmax: number | null; se: number | null }[]
     ).map((row) => [row.id, row]),
   );
   return ids.flatMap((id): IdleWeaponInfo[] => {
@@ -307,7 +333,9 @@ function loadArmory(sectId: number, presetId: number): IdleWeaponInfo[] {
     // 拳套類的武器傷害在 pdamage（內勁），其餘在 damage。
     const damage: [number, number] | null =
       (row.dmax ?? 0) > 0 ? [row.dmin ?? 0, row.dmax ?? 0] : (row.pmax ?? 0) > 0 ? [row.pmin ?? 0, row.pmax ?? 0] : null;
-    return [{ ...item, level: row.level ?? 0, damage, free: id === line.defaultId }];
+    return [
+      { ...item, level: row.level ?? 0, damage, free: id === line.defaultId, awaken: loadAwakenSteps(strongPathOf(row.se)) },
+    ];
   });
 }
 

@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { IDLE_WEAPON_LADDERS } from "@/configs/idle";
-import { bagEntries, bagValue, bestOwnedWeapon, refineItems, takeWeapon, weaponStatus } from "../armory";
+import { AWAKEN_PROB_TOTAL, IDLE_WEAPON_LADDERS } from "@/configs/idle";
+import {
+  awakenLevel,
+  awakenWeapon,
+  bagEntries,
+  bagValue,
+  bestOwnedWeapon,
+  levelAfterFailure,
+  nextAwakenStep,
+  refineItems,
+  takeWeapon,
+  weaponStatus,
+} from "../armory";
+import type { IdleState } from "../types";
 import { SWORD_ARMORY, makeData, makeState } from "./fixtures";
 
 const data = makeData();
@@ -15,12 +27,14 @@ describe("背包與煉化", () => {
       [12345, 3, 0],
     ]);
     expect(entries[2].name).toBe("道具 12345");
-    expect(bagValue(entries)).toBe(31800 + 670);
+    // 魂石先收著：列在背包裡，但不算進可煉的煉化值。
+    expect(entries.map((e) => e.kept)).toEqual([true, false, false]);
+    expect(bagValue(entries)).toBe(670);
   });
 
-  it("全部煉化：背包清空，煉化值累加", () => {
+  it("全部煉化：魂石以外的道具清空，煉化值累加", () => {
     const result = refineItems({ bag: { "26069": 10, "26861": 1 }, refine: 100 }, data, null);
-    expect(result).toEqual({ changes: { bag: {}, refine: 100 + 670 + 31800 }, gained: 670 + 31800 });
+    expect(result).toEqual({ changes: { bag: { "26861": 1 }, refine: 100 + 670 }, gained: 670 });
   });
 
   it("只煉一格：其他格不動；舊存檔沒有 refine 從 0 起算", () => {
@@ -28,9 +42,77 @@ describe("背包與煉化", () => {
     expect(result).toEqual({ changes: { bag: { "26861": 1 }, refine: 670 }, gained: 670 });
   });
 
-  it("背包是空的、沒有那個道具：回傳錯誤訊息", () => {
+  it("背包是空的、只剩魂石、沒有那個道具、指定魂石：回傳錯誤訊息", () => {
     expect(refineItems({}, data, null)).toBe("背包是空的。");
+    expect(refineItems({ bag: { "26861": 2 } }, data, null)).toBe("背包裡沒有可以煉化的道具。");
     expect(refineItems({ bag: { "26069": 1 } }, data, 26861)).toBe("背包裡沒有這個道具。");
+    expect(refineItems({ bag: { "26861": 1 } }, data, 26861)).toBe("魂石不能煉化，先收著。");
+  });
+});
+
+describe("覺醒", () => {
+  const SAFE = 0; // 擲到 0：一定成功
+  const FAIL = AWAKEN_PROB_TOTAL - 1; // 擲到最大：除了 100% 以外都失敗
+  const wearing = (over: Partial<IdleState> = {}) =>
+    makeState({ weaponItemId: FINE_QIUSHUI.id, weapons: [QIUSHUI.id, FINE_QIUSHUI.id], refine: 200_000, ...over });
+
+  it("成功：升一級、扣費用；等級記在這把武器上", () => {
+    const result = awakenWeapon(wearing(), data, FINE_QIUSHUI.id, SAFE);
+    expect(result).toMatchObject({
+      success: true,
+      from: 0,
+      to: 1,
+      changes: { awaken: { "20121": 1 }, refine: 200_000 - 500 },
+    });
+  });
+
+  it("100% 的級數擲到最大也成功", () => {
+    expect(awakenWeapon(wearing({ awaken: { "20121": 2 } }), data, FINE_QIUSHUI.id, FAIL)).toMatchObject({ success: true, to: 3 });
+  });
+
+  it("失敗：升到 +5 以內等級不變、照扣費用；+6、+7 失敗退一階", () => {
+    expect(awakenWeapon(wearing({ awaken: { "20121": 3 } }), data, FINE_QIUSHUI.id, FAIL)).toMatchObject({
+      success: false,
+      to: 3,
+      changes: { awaken: { "20121": 3 }, refine: 200_000 - 10_000 },
+    });
+    expect(awakenWeapon(wearing({ awaken: { "20121": 4 } }), data, FINE_QIUSHUI.id, FAIL)).toMatchObject({ to: 4 });
+    expect(awakenWeapon(wearing({ awaken: { "20121": 5 } }), data, FINE_QIUSHUI.id, FAIL)).toMatchObject({
+      success: false,
+      to: 4,
+      changes: { awaken: { "20121": 4 }, refine: 200_000 - 30_000 },
+    });
+    expect(awakenWeapon(wearing({ awaken: { "20121": 6 } }), data, FINE_QIUSHUI.id, FAIL)).toMatchObject({ to: 5 });
+    expect([1, 2, 3, 4, 5, 6].map(levelAfterFailure)).toEqual([1, 2, 3, 4, 4, 5]);
+  });
+
+  it("成功率邊界：小於 success 才成功", () => {
+    const at = (roll: number) => (awakenWeapon(wearing({ awaken: { "20121": 3 } }), data, FINE_QIUSHUI.id, roll) as { success: boolean }).success;
+    expect(at(899_999)).toBe(true);
+    expect(at(900_000)).toBe(false);
+  });
+
+  it("別的武器的等級不受影響；awakenLevel 對沒覺醒的回 0", () => {
+    const state = wearing({ awaken: { "20121": 2, "20999": 4 } });
+    const result = awakenWeapon(state, data, FINE_QIUSHUI.id, SAFE);
+    expect(result).toMatchObject({ changes: { awaken: { "20121": 3, "20999": 4 } } });
+    expect(awakenLevel(state, BIXIE.id)).toBe(0);
+  });
+
+  it("拒絕：不是身上的、不能覺醒的、到頂的、煉化值不夠的", () => {
+    expect(awakenWeapon(wearing(), data, QIUSHUI.id, SAFE)).toBe("只能覺醒身上的兵器。");
+    expect(awakenWeapon(makeState({ weaponItemId: QIUSHUI.id, refine: 1e6 }), data, QIUSHUI.id, SAFE)).toBe("只有精工兵器能覺醒。");
+    expect(awakenWeapon(wearing({ awaken: { "20121": 7 } }), data, FINE_QIUSHUI.id, SAFE)).toBe("精工秋水劍已經覺醒到頂了。");
+    expect(awakenWeapon(wearing({ awaken: { "20121": 6 }, refine: 49_000 }), data, FINE_QIUSHUI.id, SAFE)).toBe(
+      "煉化值不夠，還差 1000。",
+    );
+  });
+
+  it("nextAwakenStep：下一級的資料；不能覺醒或到頂是 null", () => {
+    expect(nextAwakenStep(FINE_QIUSHUI, 0)?.fee).toBe(500);
+    expect(nextAwakenStep(FINE_QIUSHUI, 6)?.level).toBe(7);
+    expect(nextAwakenStep(FINE_QIUSHUI, 7)).toBeNull();
+    expect(nextAwakenStep(LONG_SWORD, 0)).toBeNull();
   });
 });
 

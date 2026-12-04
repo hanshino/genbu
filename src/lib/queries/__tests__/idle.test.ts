@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { GAME_SPEED, IDLE_STAGE_ID, IDLE_WEAPON_LADDERS, SEARCH_TICKS, TICK_MS, WEAPON_STYLES } from "@/configs/idle";
+import {
+  GAME_SPEED,
+  IDLE_KEPT_ITEM_MARK,
+  IDLE_STAGE_ID,
+  IDLE_WEAPON_LADDERS,
+  SEARCH_TICKS,
+  TICK_MS,
+  WEAPON_STYLES,
+} from "@/configs/idle";
 import { getDb } from "@/lib/db";
 import { applyAllocation } from "@/lib/idle/allocation";
 import { buildCombatant, presetProblem } from "@/lib/idle/character";
@@ -278,6 +286,13 @@ describe("煉化武器線（IDLE_WEAPON_LADDERS）", () => {
     }
   });
 
+  it("練功點掉的魂石（不能煉化的）只有碎拆招紫魂石、碎根骨綠魂石", () => {
+    const data = loadIdleData(IDLE_STAGE_ID, SWORD)!;
+    const dropped = new Set(Object.values(data.monsters).flatMap((m) => m.drops.map((d) => d.itemId)));
+    const kept = [...dropped].map((id) => data.items[id]?.name ?? "").filter((name) => name.includes(IDLE_KEPT_ITEM_MARK));
+    expect(kept.sort()).toEqual(["碎拆招紫魂石", "碎根骨綠魂石"].sort());
+  });
+
   it("雷島淺灘的掉落：權重總和不超過 10^7，每殺一隻約 13–20 % 會掉東西", () => {
     const data = loadIdleData(IDLE_STAGE_ID, SWORD)!;
     for (const m of Object.values(data.monsters)) {
@@ -286,5 +301,49 @@ describe("煉化武器線（IDLE_WEAPON_LADDERS）", () => {
       expect(total).toBeLessThan(2_500_000);
       for (const d of m.drops) expect(data.items[d.itemId]?.name, String(d.itemId)).toBeTruthy();
     }
+  });
+});
+
+describe("覺醒（原作 strong_equipment / strong_formula 1~39 表）", () => {
+  const FEES = [500, 1000, 5000, 10_000, 20_000, 30_000, 50_000];
+  const ODDS = [1_000_000, 1_000_000, 1_000_000, 900_000, 750_000, 600_000, 450_000];
+
+  it("每個武器流派：只有精工武器能覺醒（+1…+7、費用與成功率照原作），每條武器線最後一把都能覺醒", () => {
+    for (const styles of Object.values(WEAPON_STYLES)) {
+      for (const style of styles) {
+        const data = loadIdleData(IDLE_STAGE_ID, style.presetIds.m, style.weaponItemId)!;
+        for (const w of data.armory) {
+          expect(w.awaken != null, `${style.key} ${w.name}`).toBe(w.name.startsWith("精工"));
+          if (!w.awaken) continue;
+          expect(w.awaken.map((s) => s.level)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+          expect(w.awaken.map((s) => s.fee)).toEqual(FEES);
+          expect(w.awaken.map((s) => s.success)).toEqual(ODDS);
+          // 拳套用法術武器表（內勁），其他用單手武器表（物攻）。
+          expect(w.awaken[6].help, `${style.key} ${w.name}`).toContain(style.weaponType === "PUNCHER" ? "內勁+16" : "物攻+16");
+        }
+        expect(data.armory.at(-1)!.awaken, style.key).not.toBeNull();
+      }
+    }
+  });
+
+  it("覺醒身上的精工獵刀：+3 物攻多 4、+7 多 16；換成不能覺醒的究極獵刀，存檔裡的等級不算", () => {
+    const fine = loadIdleData(IDLE_STAGE_ID, BLADE, 20011)!;
+    expect(fine.weaponEnhancement?.maxLevel).toBe(7);
+    const input = { sectId: fine.sectId, level: 12, attributes: { str: 10, pow: 1, vit: 1, agi: 1, dex: 10, wis: 1 } };
+    const atk = (awaken: Record<string, number> | undefined, data = fine) => buildCombatant({ ...input, awaken }, data).attacker.atk;
+    expect(atk({ "20011": 3 }) - atk(undefined)).toBe(4);
+    expect(atk({ "20011": 7 }) - atk(undefined)).toBe(16);
+    // 別把武器的覺醒不影響身上這把。
+    expect(atk({ "20047": 5 })).toBe(atk(undefined));
+    const ultimate = loadIdleData(IDLE_STAGE_ID, BLADE, 20047)!;
+    expect(ultimate.weaponEnhancement).toBeNull();
+    expect(atk({ "20047": 5 }, ultimate)).toBe(atk(undefined, ultimate));
+  });
+
+  it("拳套：精工烏墨手套 +7 內勁多 16", () => {
+    const glove = loadIdleData(IDLE_STAGE_ID, 300, 20222)!;
+    const input = { sectId: glove.sectId, level: 20, attributes: { str: 1, pow: 10, vit: 1, agi: 1, dex: 10, wis: 1 } };
+    const matk = (awaken?: Record<string, number>) => buildCombatant({ ...input, awaken }, glove).attacker.matk;
+    expect(matk({ "20222": 7 }) - matk()).toBe(16);
   });
 });
