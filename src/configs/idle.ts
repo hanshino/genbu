@@ -69,6 +69,8 @@ export interface WeaponStyle {
   /** 招式系：「刀法」「詐招」… */
   label: string;
   weaponItemId: number;
+  /** items.type_name：煉化只能兌換這個類型的武器（IDLE_WEAPON_LADDERS）。 */
+  weaponType: IdleWeaponType;
   weaponName: string;
   /** 一般說法（「刀」「手套」），給提示句用。 */
   weaponShort: string;
@@ -81,19 +83,20 @@ export interface WeaponStyle {
 
 export const WEAPON_STYLES: Record<JobChangeSectId, readonly WeaponStyle[]> = {
   2: [
-    { key: "blade", label: "刀法", weaponItemId: 20001, weaponName: "青銅刀", weaponShort: "刀", presetIds: { m: 202, f: 203 }, enabled: true },
-    { key: "trick", label: "詐招", weaponItemId: 20259, weaponName: "新手用手套", weaponShort: "手套", presetIds: { m: 200, f: 201 }, enabled: true },
+    { key: "blade", label: "刀法", weaponItemId: 20001, weaponType: "BLADE", weaponName: "青銅刀", weaponShort: "刀", presetIds: { m: 202, f: 203 }, enabled: true },
+    { key: "trick", label: "詐招", weaponItemId: 20259, weaponType: "PUNCHER", weaponName: "新手用手套", weaponShort: "手套", presetIds: { m: 200, f: 201 }, enabled: true },
   ],
   4: [
-    { key: "sword", label: "劍法", weaponItemId: 20101, weaponName: "長劍", weaponShort: "劍", presetIds: { m: 304, f: 305 }, enabled: true },
-    { key: "palm", label: "掌法", weaponItemId: 20259, weaponName: "新手用手套", weaponShort: "手套", presetIds: { m: 300, f: 301 }, enabled: true },
+    { key: "sword", label: "劍法", weaponItemId: 20101, weaponType: "SWORD", weaponName: "長劍", weaponShort: "劍", presetIds: { m: 304, f: 305 }, enabled: true },
+    { key: "palm", label: "掌法", weaponItemId: 20259, weaponType: "PUNCHER", weaponName: "新手用手套", weaponShort: "手套", presetIds: { m: 300, f: 301 }, enabled: true },
   ],
   8: [
-    { key: "sting", label: "刺法", weaponItemId: 20301, weaponName: "匕首", weaponShort: "匕首", presetIds: { m: 406, f: 407 }, enabled: true },
+    { key: "sting", label: "刺法", weaponItemId: 20301, weaponType: "STING", weaponName: "匕首", weaponShort: "匕首", presetIds: { m: 406, f: 407 }, enabled: true },
     {
       key: "poison",
       label: "毒術",
       weaponItemId: 20259,
+      weaponType: "PUNCHER",
       weaponName: "手套／拂塵",
       weaponShort: "手套",
       presetIds: { m: 400, f: 401 },
@@ -101,4 +104,36 @@ export const WEAPON_STYLES: Record<JobChangeSectId, readonly WeaponStyle[]> = {
       note: "毒術流派（手套／拂塵）之後開放",
     },
   ],
+};
+
+// ---------------------------------------------------------------------------
+// 掉寶與煉化（2026-12-04 使用者決定）
+// ---------------------------------------------------------------------------
+
+/**
+ * monsters.drop_item 是一張加權表，總權重 10^7，item 0 = 沒掉；每殺一隻擲一次
+ * （tthol-emulator go/internal/combat RollLoot：權重加總不到 10^7 時，剩下的也是沒掉）。
+ */
+export const DROP_TOTAL = 10_000_000;
+
+/** 入門弟子用刀：可以兌換的武器類型。 */
+export const NOVICE_WEAPON_TYPE = "BLADE";
+
+export type IdleWeaponType = "BLADE" | "SWORD" | "PUNCHER" | "STING";
+
+/**
+ * 煉化可兌換的武器：每個類型的商店武器線，依等級排列（價格 = items.value，需要 base_lv ≤ 角色等級）。
+ * 明確列出 id，不靠名稱比對：同名但數值不同的重複道具（例如 20002 / 20057 獵刀）只取商店賣的那把，
+ * 精工、究極的命名也不一致（究極短匕首對應短劍）。活動與測試武器（value 5 / 500、白蜜、碧璽、皇龍、藍晶）不列。
+ * 練功點目前大約練到 20 級，所以只到 Lv20。
+ */
+export const IDLE_WEAPON_LADDERS: Record<IdleWeaponType, readonly number[]> = {
+  // 青銅刀 精工青銅刀 究極青銅刀 獵刀 精工獵刀 究極獵刀 長刀 精工長刀 究極長刀 柳葉刀 精工柳葉刀
+  BLADE: [20001, 20008, 20046, 20002, 20011, 20047, 20003, 20012, 20048, 20004, 20013],
+  // 長劍 秋水劍 精工秋水劍 究極秋水劍 避邪劍 精工避邪劍 究極避邪劍 金陵劍 精工金陵劍
+  SWORD: [20101, 20102, 20121, 20196, 20103, 20122, 20049, 20104, 20123],
+  // 白手套 究極白手套 麻布手套 精工麻布手套 究極麻布手套 黑手套 精工黑手套 究極黑手套 烏墨手套 精工烏墨手套
+  PUNCHER: [20201, 20260, 20203, 20220, 20368, 20204, 20221, 20369, 20206, 20222],
+  // 匕首 短劍 精工短劍 究極短匕首 盜賊匕首 精工盜賊匕首 究極盜賊匕首 古銅匕首 精工古銅匕首
+  STING: [20301, 20302, 20314, 20370, 20303, 20315, 20371, 20304, 20316],
 };

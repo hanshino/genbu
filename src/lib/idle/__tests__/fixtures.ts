@@ -1,7 +1,7 @@
 import { SEARCH_TICKS } from "@/configs/idle";
 import { levelPoints } from "@/lib/stat-sim";
 import type { SimItem } from "@/lib/types/stat-sim";
-import type { IdleData, IdleMonster, IdleSkill, IdleState } from "../types";
+import type { IdleData, IdleMonster, IdleSkill, IdleState, IdleWeaponInfo } from "../types";
 
 export const SWORD: SimItem = {
   id: 20101,
@@ -25,6 +25,8 @@ export function monster(over: Partial<IdleMonster> & Pick<IdleMonster, "id">): I
     dropExp: 85,
     dropMoneyMin: 2,
     dropMoneyMax: 4,
+    // 預設沒有掉寶表：不消耗亂數，舊測試的亂數序列不變。
+    drops: [],
     ...over,
   };
 }
@@ -49,6 +51,14 @@ export const LATE_HIT_SKILL: IdleSkill = {
   ],
 };
 
+/** 劍的武器線（移花宮劍法）：長劍是預設武器。 */
+export const SWORD_ARMORY: IdleWeaponInfo[] = [
+  { id: 20101, name: "長劍", value: 216, iconUrl: null, level: 5, damage: [18, 20], free: true },
+  { id: 20102, name: "秋水劍", value: 1470, iconUrl: null, level: 10, damage: [31, 35], free: false },
+  { id: 20121, name: "精工秋水劍", value: 3720, iconUrl: null, level: 10, damage: [40, 44], free: false },
+  { id: 20103, name: "避邪劍", value: 5220, iconUrl: null, level: 15, damage: [46, 50], free: false },
+];
+
 /** 移花宮（sect 4）拿長劍；兩隻怪，閃躲 0 所以一定命中。 */
 export function makeData(over: Partial<IdleData> = {}): IdleData {
   const monsters = {
@@ -69,6 +79,11 @@ export function makeData(over: Partial<IdleData> = {}): IdleData {
     ],
     levelExp,
     skills: [MULTI_HIT_SKILL, LATE_HIT_SKILL],
+    items: {
+      26069: { id: 26069, name: "水滴泡泡", value: 67, iconUrl: null },
+      26861: { id: 26861, name: "碎拆招紫魂石", value: 31800, iconUrl: null },
+    },
+    armory: SWORD_ARMORY,
     ...over,
   };
 }

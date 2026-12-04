@@ -83,6 +83,8 @@ export function killEstimate(
 export interface LogContext {
   monsterName: string;
   skillName: string;
+  /** 最近一次掉落的道具名（loot 事件用）。 */
+  itemName?: string;
 }
 
 export interface LogLine {
@@ -113,6 +115,8 @@ export function describeEvent(event: IdleEvent, ctx: LogContext): LogLine | null
       return { text: `升到 Lv.${event.level}，獲得屬性點`, gain: `+${event.points} 點` };
     case "hit-too-low":
       return { text: `命中不足，需要命中 ${formatNumber(event.required)}`, gain: "" };
+    case "loot":
+      return { text: `${ctx.monsterName}掉落 ${ctx.itemName ?? "道具"}`, gain: "收進背包" };
     default:
       return null;
   }
@@ -126,6 +130,7 @@ export function nextLogContext(prev: LogContext, event: IdleEvent, data: IdleDat
       event.skillId == null ? NORMAL_ATTACK_NAME : (data.skills.find((s) => s.id === event.skillId)?.name ?? "招式");
     return { ...prev, skillName: name };
   }
+  if (event.type === "loot") return { ...prev, itemName: data.items[event.itemId]?.name || `道具 ${event.itemId}` };
   return prev;
 }
 

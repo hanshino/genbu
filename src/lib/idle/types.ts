@@ -51,6 +51,8 @@ export interface IdleStats {
   misses: number;
   /** 實際扣掉怪物 HP 的傷害（不含 overkill）。 */
   damage: number;
+  /** 累計掉落的道具件數（舊存檔沒有）。 */
+  drops?: number;
 }
 
 export interface IdleState {
@@ -80,6 +82,12 @@ export interface IdleState {
   lastSettledAt: number;
   phase: IdlePhase;
   stats: IdleStats;
+  /** 背包：items.id（字串）→ 件數，同種疊在一起，沒有格數上限。舊存檔沒有 = 空的。 */
+  bag?: Record<string, number>;
+  /** 煉化值：背包道具照 items.value 煉化後累積，用來兌換武器。 */
+  refine?: number;
+  /** 兌換過的武器（items.id）。流派的預設武器不必兌換，不放在這裡。 */
+  weapons?: number[];
 }
 
 // ---------------------------------------------------------------------------
@@ -95,6 +103,7 @@ export type IdleEvent = { t: number } & (
   | { type: "kill"; monsterId: number; exp: number; money: number }
   | { type: "level-up"; level: number; points: number }
   | { type: "hit-too-low"; required: number; current: number }
+  | { type: "loot"; itemId: number }
 );
 
 export interface IdleSummary {
@@ -111,6 +120,8 @@ export interface IdleSummary {
   pointsGained: number;
   /** 結束時卡在命中不足。 */
   blocked: boolean;
+  /** 這段期間掉落的道具：items.id（字串）→ 件數。 */
+  loot: Record<string, number>;
 }
 
 // ---------------------------------------------------------------------------
@@ -128,6 +139,8 @@ export interface IdleMonster {
   dropExp: number;
   dropMoneyMin: number;
   dropMoneyMax: number;
+  /** drop_item 的加權表（不含 item 0 與權重 0）；權重總和不到 DROP_TOTAL 的部分是沒掉。 */
+  drops: { itemId: number; weight: number }[];
 }
 
 /** 技能的一個等級：magic 的傷害欄位加演出時間軸。 */
@@ -162,6 +175,25 @@ export interface IdleData {
   /** char_levels.exp，索引 = 等級（0 不用）。 */
   levelExp: number[];
   skills: IdleSkill[];
+  /** 掉落物與武器的名稱、煉化值、圖示（畫面與煉化用；引擎不看）。 */
+  items: Record<number, IdleItemInfo>;
+  /** 目前武器類型可兌換的武器線（依等級排列），加上流派的預設武器（free）。 */
+  armory: IdleWeaponInfo[];
+}
+
+export interface IdleItemInfo {
+  id: number;
+  name: string;
+  /** items.value：煉化值，也是武器的兌換價。 */
+  value: number;
+  iconUrl: string | null;
+}
+
+export interface IdleWeaponInfo extends IdleItemInfo {
+  level: number;
+  damage: [number, number] | null;
+  /** 流派的預設武器：不用兌換就能裝備。 */
+  free: boolean;
 }
 
 export interface AdvanceOptions {

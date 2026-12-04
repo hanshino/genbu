@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { GAME_SPEED, IDLE_STAGE_ID, SEARCH_TICKS, TICK_MS } from "@/configs/idle";
+import { GAME_SPEED, IDLE_STAGE_ID, IDLE_WEAPON_LADDERS, SEARCH_TICKS, TICK_MS, WEAPON_STYLES } from "@/configs/idle";
+import { getDb } from "@/lib/db";
 import { applyAllocation } from "@/lib/idle/allocation";
 import { buildCombatant, presetProblem } from "@/lib/idle/character";
 import { advance } from "@/lib/idle/engine";
@@ -244,6 +245,46 @@ describe("建立角色視窗（NewCreate-1）", () => {
       expect(assets.strips[gender].wait?.frames).toBeGreaterThan(0);
       expect(assets.strips[gender].walk?.frames).toBeGreaterThan(1);
       expect(assets.strips[gender].attack1).toBeDefined();
+    }
+  });
+});
+
+describe("煉化武器線（IDLE_WEAPON_LADDERS）", () => {
+  const row = getDb().prepare("SELECT id, name, type_name AS type, base_lv AS level, value, no_drop AS noDrop FROM items WHERE id = ?");
+
+  it("每把都存在、類型對、可掉落，等級遞增且不超過 20；價格是正常的 value（不是活動武器的 5 / 500）", () => {
+    for (const [type, ids] of Object.entries(IDLE_WEAPON_LADDERS)) {
+      let last = 0;
+      for (const id of ids) {
+        const item = row.get(id) as { name: string; type: string; level: number; value: number; noDrop: number } | undefined;
+        expect(item, `${type} ${id}`).toBeDefined();
+        expect(item!.type, `${id} ${item!.name}`).toBe(type);
+        expect(item!.level).toBeGreaterThanOrEqual(last);
+        expect(item!.level).toBeLessThanOrEqual(20);
+        expect(item!.value).toBeGreaterThan(100);
+        expect(item!.value).not.toBe(500);
+        expect(item!.noDrop).toBe(0);
+        last = item!.level;
+      }
+      expect(new Set(ids).size).toBe(ids.length);
+    }
+  });
+
+  it("每個武器流派的預設武器類型與武器線相符", () => {
+    for (const styles of Object.values(WEAPON_STYLES)) {
+      for (const style of styles) {
+        expect((row.get(style.weaponItemId) as { type: string }).type, style.key).toBe(style.weaponType);
+      }
+    }
+  });
+
+  it("雷島淺灘的掉落：權重總和不超過 10^7，每殺一隻約 13–20 % 會掉東西", () => {
+    const data = loadIdleData(IDLE_STAGE_ID, SWORD)!;
+    for (const m of Object.values(data.monsters)) {
+      const total = m.drops.reduce((n, d) => n + d.weight, 0);
+      expect(total).toBeGreaterThan(1_000_000);
+      expect(total).toBeLessThan(2_500_000);
+      for (const d of m.drops) expect(data.items[d.itemId]?.name, String(d.itemId)).toBeTruthy();
     }
   });
 });

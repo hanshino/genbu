@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { authedBody, changeSave, idleJson, writeResponse } from "@/lib/idle-saves";
+import { bestOwnedWeapon } from "@/lib/idle/armory";
 import { stylesFor } from "@/lib/idle/job";
 
 export const runtime = "nodejs";
@@ -21,7 +22,8 @@ export async function POST(request: Request) {
         const style = styles.find((s) => s.key === key);
         if (!style) return "不認得這種武器。";
         if (!style.enabled) return `${style.label}${style.note ? `：${style.note}` : "尚未開放"}。`;
-        return { presetId: style.presetIds[state.gender], weaponItemId: style.weaponItemId, skillId: null };
+        const weaponItemId = bestOwnedWeapon(state.weapons, style.weaponType, style.weaponItemId);
+        return { presetId: style.presetIds[state.gender], weaponItemId, skillId: null };
       }),
     );
   } catch {

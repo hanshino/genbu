@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { JOB_CHANGE_LEVEL, NOVICE_SECT_ID, WEAPON_STYLES } from "@/configs/idle";
 import { authedBody, changeSave, idleJson, writeResponse } from "@/lib/idle-saves";
+import { bestOwnedWeapon } from "@/lib/idle/armory";
 import { canChangeJob, isJobChangeSect } from "@/lib/idle/job";
 
 export const runtime = "nodejs";
@@ -21,7 +22,9 @@ export async function POST(request: Request) {
         if (!canChangeJob(state)) return `需要到 ${JOB_CHANGE_LEVEL} 級才能轉職。`;
         // 轉職只選門派，武器流派先用該門派的第一種（之後可在角色頁切換）。
         const style = WEAPON_STYLES[sectId][0];
-        return { presetId: style.presetIds[state.gender], weaponItemId: style.weaponItemId, sectId, skillId: null };
+        // 武器拿這個類型兌換過最好的那把（入門時換的刀，轉惡人谷刀法照樣能用）。
+        const weaponItemId = bestOwnedWeapon(state.weapons, style.weaponType, style.weaponItemId);
+        return { presetId: style.presetIds[state.gender], weaponItemId, sectId, skillId: null };
       }),
     );
   } catch {

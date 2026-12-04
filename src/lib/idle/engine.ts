@@ -1,4 +1,4 @@
-import { EXP_LEVEL_GAP, POST_CAST_TICKS, SEARCH_TICKS } from "@/configs/idle";
+import { DROP_TOTAL, EXP_LEVEL_GAP, POST_CAST_TICKS, SEARCH_TICKS } from "@/configs/idle";
 import { CRIT, hitChance, MISS, playerHit, type SkillLike } from "@/lib/combat/damage";
 import { computeHitRequirement } from "@/lib/calc/hit-requirement";
 import { levelPoints } from "@/lib/stat-sim";
@@ -43,6 +43,22 @@ export function killExp(level: number, monster: Pick<IdleMonster, "level" | "dro
   return level - monster.level > EXP_LEVEL_GAP ? 1 : monster.dropExp;
 }
 
+/**
+ * 擊倒後擲一次掉寶（與 tthol-emulator RollLoot 相同）：在 max(權重總和, DROP_TOTAL) 裡抽，
+ * 落在某一列就掉那件，落在剩下的部分就沒掉。沒有掉寶表的怪不消耗亂數。
+ */
+export function rollLoot(drops: IdleMonster["drops"], rng: SeededRng): number | null {
+  let total = 0;
+  for (const d of drops) total += d.weight;
+  if (total <= 0) return null;
+  let x = rng.randrange(Math.max(total, DROP_TOTAL));
+  for (const d of drops) {
+    if (x < d.weight) return d.itemId;
+    x -= d.weight;
+  }
+  return null;
+}
+
 /** 玩家配點或換技能後呼叫：命中不足的暫停解除，重新找怪。其他階段不動。 */
 export function resumeIfBlocked(state: IdleState): IdleState {
   if (state.phase.kind !== "blocked") return state;
@@ -55,6 +71,7 @@ function cloneState(state: IdleState): IdleState {
     attributes: { ...state.attributes },
     phase: { ...state.phase } as IdlePhase,
     stats: { ...state.stats },
+    ...(state.bag ? { bag: { ...state.bag } } : {}),
   };
 }
 
@@ -94,6 +111,7 @@ export function advance(
   const before = { ...s.stats };
   const levelBefore = s.level;
   const pointsBefore = s.unspentPoints;
+  const loot: Record<string, number> = {};
   let ctx = buildContext(s, data);
   s.skillLevel = ctx.skill ? ctx.skill.level : 0;
   let t = 0;
@@ -156,6 +174,16 @@ export function advance(
     s.stats.money += money;
     s.money += money;
     if (events) events.push({ t, type: "kill", monsterId: monster.id, exp, money });
+    const itemId = rollLoot(monster.drops, rng);
+    if (itemId != null) {
+      const key = String(itemId);
+      // cloneState 已經複製過 bag，這裡可以直接改。
+      s.bag ??= {};
+      s.bag[key] = (s.bag[key] ?? 0) + 1;
+      s.stats.drops = (s.stats.drops ?? 0) + 1;
+      loot[key] = (loot[key] ?? 0) + 1;
+      if (events) events.push({ t, type: "loot", itemId });
+    }
     gainExp(exp);
   };
 
@@ -232,6 +260,7 @@ export function advance(
     levelUps: s.level - levelBefore,
     pointsGained: s.unspentPoints - pointsBefore,
     blocked: s.phase.kind === "blocked",
+    loot,
   };
   return { state: s, events: events ?? [], summary };
 }

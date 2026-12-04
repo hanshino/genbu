@@ -40,13 +40,6 @@ export function stylesFor(sectId: number): readonly WeaponStyle[] {
   return isJobChangeSect(sectId) ? WEAPON_STYLES[sectId] : [];
 }
 
-/** 資料端點用：這個（門派、預設角色、武器）是不是某個武器流派的組合。 */
-export function isStyleWeapon(sectId: number, presetId: number, weaponItemId: number): boolean {
-  return stylesFor(sectId).some(
-    (style) => style.weaponItemId === weaponItemId && (style.presetIds.m === presetId || style.presetIds.f === presetId),
-  );
-}
-
 /** 該性別的預設角色 id 與武器對應到哪個流派（存檔裡的 presetId 就能分辨，兩個流派的外觀不同）。 */
 export function currentStyle(state: Pick<IdleState, "sectId" | "presetId" | "gender">): WeaponStyle | null {
   return stylesFor(state.sectId).find((style) => style.presetIds[state.gender] === state.presetId) ?? null;

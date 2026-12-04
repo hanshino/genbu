@@ -238,7 +238,7 @@ export function CharacterTab({
                       className="min-h-11 items-center"
                     >
                       <span className="block font-medium">{s.label}</span>
-                      <span className="text-muted-foreground block text-xs">{s.weaponName}</span>
+                      <span className="text-muted-foreground block text-xs">{s.key === style?.key ? (data.weapon?.name ?? s.weaponName) : s.weaponName}</span>
                     </RadioOption>
                   ))}
                 </RadioGroup>

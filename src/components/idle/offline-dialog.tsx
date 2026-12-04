@@ -1,8 +1,10 @@
 "use client";
 
+import { ItemIcon } from "@/components/common/item-icon";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogPopup, DialogTitle } from "@/components/ui/dialog";
-import type { IdleSummary } from "@/lib/idle/types";
+import { bagEntries } from "@/lib/idle/armory";
+import type { IdleData, IdleSummary } from "@/lib/idle/types";
 import { formatNumber, formatOfflineDuration } from "@/lib/idle/view";
 import { cn } from "@/lib/utils";
 
@@ -15,18 +17,25 @@ function Stat({ label, value, accent }: { label: string; value: string; accent?:
   );
 }
 
+/** 歡迎回來視窗最多列幾種掉落物（依煉化值高到低），其餘合併成一行。 */
+const LOOT_SHOWN = 6;
+
 export function OfflineDialog({
   summary,
   stageName,
+  items,
   onClose,
   onAllocate,
 }: {
   summary: IdleSummary | null;
   stageName: string;
+  items: IdleData["items"];
   onClose: () => void;
   onAllocate: () => void;
 }) {
   const duration = summary ? formatOfflineDuration(summary) : null;
+  const loot = summary ? bagEntries({ bag: summary.loot }, { items }) : [];
+  const lootRest = loot.slice(LOOT_SHOWN).reduce((n, e) => n + e.count, 0);
   return (
     <Dialog open={summary !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogPopup className="w-[calc(100%-2rem)] max-w-md">
@@ -54,6 +63,21 @@ export function OfflineDialog({
               <Stat label="金錢" value={`+${formatNumber(summary.money)}`} />
               <Stat label="新屬性點" value={`${summary.pointsGained} 點`} accent={summary.pointsGained > 0} />
             </div>
+            {loot.length > 0 && (
+              <div className="border-border/60 mt-3 rounded-lg border p-3">
+                <span className="text-muted-foreground text-xs">掉落物，已收進背包</span>
+                <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+                  {loot.slice(0, LOOT_SHOWN).map((e) => (
+                    <li key={e.itemId} className="flex min-w-0 items-center gap-2">
+                      <ItemIcon image={e.iconUrl ? { url: e.iconUrl, width: null, height: null } : null} alt="" className="size-7" pixelated />
+                      <span className="truncate">{e.name}</span>
+                      <span className="text-muted-foreground ml-auto tabular-nums">×{formatNumber(e.count)}</span>
+                    </li>
+                  ))}
+                </ul>
+                {lootRest > 0 && <p className="text-muted-foreground mt-1.5 text-xs">另有 {formatNumber(lootRest)} 件</p>}
+              </div>
+            )}
             {summary.blocked ? (
               <p className="text-destructive mt-4 text-sm leading-relaxed">
                 角色目前命中不足，打不到怪，已停在原地。配點加強命中後會繼續。

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon, RefreshCwIcon, ScrollTextIcon, SearchIcon, SwordsIcon, TriangleAlertIcon } from "lucide-react";
+import { CheckIcon, PackageIcon, RefreshCwIcon, ScrollTextIcon, SearchIcon, SwordsIcon, TriangleAlertIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,8 +11,9 @@ import { GAME_SPEED, SYNC_INTERVAL_MS, TICK_MS } from "@/configs/idle";
 import { buildCombatant } from "@/lib/idle/character";
 import { advance, expToNext } from "@/lib/idle/engine";
 import { canChangeJob, stylesFor, type JobChoice } from "@/lib/idle/job";
+import { bagEntries, weaponStatus } from "@/lib/idle/armory";
 import { activeSkill } from "@/lib/idle/skills";
-import type { IdleData, IdleEvent, IdleState, IdleSummary } from "@/lib/idle/types";
+import type { IdleData, IdleEvent, IdleState, IdleSummary, IdleWeaponInfo } from "@/lib/idle/types";
 import {
   LOG_LIMIT,
   NORMAL_ATTACK_NAME,
@@ -32,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { getSave, postBeacon, postJson, type IdleBoot, type IdleView } from "./api";
 import { prefetchBundle } from "./bundles";
 import { CharacterTab, type Draft } from "./character-tab";
+import { InventoryTab } from "./inventory-tab";
 import { JobDialog } from "./job-dialog";
 import { IdleScene } from "./idle-scene";
 import { LogTab } from "./log-tab";
@@ -40,10 +42,11 @@ import type { LogEntry, Runtime } from "./runtime";
 import { SkillsTab } from "./skills-tab";
 import { TrialBadge } from "./trial-label";
 
-type TabKey = "character" | "skills" | "log";
+type TabKey = "character" | "skills" | "inventory" | "log";
 type SaveStatus = { kind: "saved"; at: number } | { kind: "syncing"; at: number } | { kind: "error"; at: number };
 
 const SNAPSHOT_MS = 250;
+const DROP_SHOWN_MS = 2400;
 
 function subscribeMotion(onChange: () => void) {
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -128,6 +131,9 @@ export function IdlePlayer({
   const [jobBusy, setJobBusy] = useState(false);
   const [jobError, setJobError] = useState<string | null>(null);
   const jobPrompted = useRef(false);
+  /** 場景右下角的「獲得 X」：最近一次掉落，顯示幾秒後收起。 */
+  const [drop, setDrop] = useState<{ key: number; itemId: number } | null>(null);
+  const dropSeq = useRef(0);
   /** 轉職成功、整頁即將重新載入：之後排隊中的同步結果不再處理。 */
   const reloading = useRef(false);
 
@@ -193,7 +199,7 @@ export function IdlePlayer({
   }, [enqueue, doSync]);
 
   const act = useCallback(
-    (path: string, body: Record<string, unknown>) => {
+    (path: string, body: Record<string, unknown>, onOk?: (state: IdleState) => void) => {
       setBusy(true);
       setActionError(null);
       return enqueue(async () => {
@@ -204,6 +210,7 @@ export function IdlePlayer({
           adopt(res.body.state);
           setDraft({});
           setSave({ kind: "saved", at: Date.now() });
+          onOk?.(res.body.state);
         } else if (res.status === 409 && res.state) {
           adopt(res.state);
           setDraft({});
@@ -267,6 +274,52 @@ export function IdlePlayer({
     [enqueue, adopt, onReload],
   );
 
+  /** 戰鬥紀錄插一行（操作的結果，不是戰鬥事件）。 */
+  const pushLog = useCallback((text: string, gain: string) => {
+    const r = rt.current;
+    r.log.unshift({ id: r.logSeq++, time: formatClock(Date.now()), text, gain });
+    if (r.log.length > LOG_LIMIT) r.log.length = LOG_LIMIT;
+    setLog(r.log.slice());
+  }, []);
+
+  const refine = useCallback(
+    (itemId: number | null) => {
+      const entries = bagEntries(rt.current.state, data).filter((e) => itemId == null || e.itemId === itemId);
+      const pieces = entries.reduce((n, e) => n + e.count, 0);
+      const label = itemId == null ? `煉化 ${formatNumber(pieces)} 件道具` : `煉化 ${entries[0]?.name ?? "道具"} ×${formatNumber(pieces)}`;
+      return act("/api/idle/refine", { itemId }, (next) =>
+        pushLog(label, `煉化值 ${formatNumber(next.refine ?? 0)}`),
+      );
+    },
+    [act, data, pushLog],
+  );
+
+  // 兌換或換上武器：武器一換，面板與招式都要用新武器的資料，和換流派一樣整個重新載入。
+  const takeWeapon = useCallback(
+    (weapon: IdleWeaponInfo) => {
+      setBusy(true);
+      setActionError(null);
+      return enqueue(async () => {
+        const r = rt.current;
+        const buying = weaponStatus(weapon, r.state, data) === "buyable";
+        const res = await postJson<IdleView>("/api/idle/armory", { saveCounter: r.state.saveCounter, itemId: weapon.id });
+        if (res.ok) {
+          reloading.current = true;
+          onReload(buying ? `兌換${weapon.name}並換上` : `換上${weapon.name}`);
+          return;
+        }
+        setBusy(false);
+        if (res.status === 409 && res.state) {
+          adopt(res.state);
+          setActionError("存檔已在別處更新，已重新載入。");
+        } else {
+          setActionError(res.error);
+        }
+      });
+    },
+    [enqueue, adopt, onReload, data],
+  );
+
   // 遊戲迴圈：跑與伺服器相同的引擎，畫面與紀錄由事件驅動；分頁看不到時停掉，離線時間交給伺服器結算。
   useEffect(() => {
     let raf = 0;
@@ -300,6 +353,7 @@ export function IdlePlayer({
           if (r.log.length > LOG_LIMIT) r.log.length = LOG_LIMIT;
         }
         if (e.type === "kill") r.killTimes.push(Date.now());
+        if (e.type === "loot") setDrop({ key: ++dropSeq.current, itemId: e.itemId });
         if (e.type === "level-up" || e.type === "kill" || e.type === "hit-too-low") urgent = true;
         if (e.type === "level-up") requestSync();
       }
@@ -424,6 +478,15 @@ export function IdlePlayer({
   const pct = Number.isFinite(need) && need > 0 ? Math.min(100, Math.floor((snap.exp / need) * 100)) : 0;
   const sessionMinutes = Math.floor(vitals.sessionMs / 60_000);
 
+  useEffect(() => {
+    if (!drop) return;
+    const timer = window.setTimeout(() => setDrop(null), DROP_SHOWN_MS);
+    return () => window.clearTimeout(timer);
+  }, [drop]);
+  const dropItem = drop ? data.items[drop.itemId] : null;
+
+  const bagKinds = Object.values(snap.bag ?? {}).filter((n) => n > 0).length;
+
   const draftDelta = () => Object.fromEntries(Object.entries(draft).filter(([, v]) => (v ?? 0) > 0));
 
   return (
@@ -461,6 +524,20 @@ export function IdlePlayer({
           <div className="bg-scene-overlay text-scene-overlay-foreground absolute top-3.5 right-4 hidden rounded-md px-3 py-1.5 text-[13px] sm:block">
             本次掛機 {sessionMinutes < 1 ? "不到 1" : sessionMinutes} 分 · 擊倒 {formatNumber(vitals.sessionKills)}
           </div>
+          {drop && (
+            <div
+              key={drop.key}
+              className="bg-scene-overlay text-scene-overlay-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 absolute right-3 bottom-3 flex items-center gap-1.5 rounded-md py-1 pr-3 pl-1.5 text-[13px] duration-300 sm:right-4 sm:bottom-3.5"
+            >
+              {dropItem?.iconUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- hotlink 直連 img.hanshino.dev（同 ItemIcon）
+                <img src={dropItem.iconUrl} alt="" className="size-6 [image-rendering:pixelated]" />
+              ) : (
+                <PackageIcon className="size-4" aria-hidden />
+              )}
+              獲得 {dropItem?.name || "道具"}
+            </div>
+          )}
         </IdleScene>
 
         {phase.kind === "blocked" && (
@@ -556,6 +633,14 @@ export function IdlePlayer({
           <TabsTrigger value="skills" className="h-full px-4 text-[15px]">
             技能
           </TabsTrigger>
+          <TabsTrigger value="inventory" className="h-full gap-1.5 px-4 text-[15px]">
+            行囊
+            {bagKinds > 0 && (
+              <span className="bg-secondary text-secondary-foreground rounded-full px-1.5 text-xs leading-[18px] tabular-nums">
+                {bagKinds}
+              </span>
+            )}
+          </TabsTrigger>
           <TabsTrigger value="log" className="h-full px-4 text-[15px]">
             戰鬥紀錄
           </TabsTrigger>
@@ -581,6 +666,20 @@ export function IdlePlayer({
             </p>
           )}
         </TabsContent>
+        <TabsContent value="inventory">
+          <InventoryTab
+            state={snap}
+            data={data}
+            busy={busy}
+            onRefine={(itemId) => void refine(itemId)}
+            onTake={(weapon) => void takeWeapon(weapon)}
+          />
+          {actionError && (
+            <p role="alert" className="text-destructive mt-2 text-sm">
+              {actionError}
+            </p>
+          )}
+        </TabsContent>
         <TabsContent value="log">
           <LogTab entries={log} />
         </TabsContent>
@@ -600,6 +699,7 @@ export function IdlePlayer({
       <OfflineDialog
         summary={summary}
         stageName={scene.stageName}
+        items={data.items}
         onClose={() => setSummary(null)}
         onAllocate={() => {
           setSummary(null);

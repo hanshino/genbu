@@ -31,6 +31,8 @@ import { POST as jobChange } from "../job-change/route";
 import { GET as jobs } from "../jobs/route";
 import { POST as weapon } from "../weapon/route";
 import { GET as idleData } from "../data/route";
+import { POST as refine } from "../refine/route";
+import { POST as armory } from "../armory/route";
 
 const dir = mkdtempSync(join(tmpdir(), "genbu-idle-routes-"));
 const file = join(dir, "user.sqlite");
@@ -643,5 +645,124 @@ describe("GET /api/idle/data 的 weapon 參數", () => {
     expect((await get("preset=304&weapon=20259")).status).toBe(404);
     expect((await get("preset=300&weapon=abc")).status).toBe(400);
     expect((await read(await get("preset=300"))).data.weapon).toBeNull(); // 沒指定：預設角色沒有武器
+  });
+});
+
+describe("GET /api/idle/data 的武器線與掉寶", () => {
+  const get = (query: string) => idleData(new Request(`http://localhost/api/idle/data?${query}`));
+
+  it("移花宮劍法：武器線是長劍起頭的劍；可以載入武器線上的武器，別的類型被拒絕", async () => {
+    const body = await read(await get("preset=304"));
+    expect(body.data.armory[0]).toMatchObject({ id: 20101, free: true, level: 5 });
+    expect(body.data.armory.slice(1).every((w: { free: boolean }) => !w.free)).toBe(true);
+    const upgraded = await get("preset=304&weapon=20121");
+    expect(upgraded.status).toBe(200);
+    expect((await read(upgraded)).data.weapon).toMatchObject({ id: 20121, name: "精工秋水劍" });
+    expect((await get("preset=304&weapon=20011")).status).toBe(404); // 精工獵刀是刀
+  });
+
+  it("入門弟子：預設新手用青銅刀，武器線是刀；拳套武器線用 pdamage", async () => {
+    const novice = await read(await get("preset=102"));
+    expect(novice.data.weapon).toMatchObject({ id: 23004 });
+    expect(novice.data.armory.map((w: { id: number }) => w.id).slice(0, 3)).toEqual([23004, 20001, 20008]);
+    const palm = await read(await get("preset=300&weapon=20259"));
+    expect(palm.data.armory[0]).toMatchObject({ id: 20259, free: true, damage: [15, 17] });
+  });
+
+  it("雷島淺灘的怪帶掉寶表，掉落物有名稱與煉化值", async () => {
+    const body = await read(await get("preset=304"));
+    const turtle = body.data.monsters[5408];
+    expect(turtle.drops.length).toBeGreaterThan(3);
+    expect(turtle.drops.every((d: { itemId: number; weight: number }) => d.itemId !== 0 && d.weight > 0)).toBe(true);
+    expect(body.data.items[24527]).toMatchObject({ name: "龜殼", value: 147 });
+  });
+});
+
+describe("POST /api/idle/refine", () => {
+  const flower = (over: Partial<IdleState> = {}) =>
+    makeState({ presetId: 304, weaponItemId: 20101, sectId: 4, gender: "m", level: 12, lastSettledAt: T0, ...over });
+
+  it("全部煉化：照 items.value 換成煉化值，背包清空", async () => {
+    putState(flower({ bag: { "24527": 2, "26069": 3 }, refine: 5 }));
+    const res = await post(refine, { saveCounter: 0 });
+    expect(res.status).toBe(200);
+    expect((await read(res)).state).toMatchObject({ bag: {}, refine: 5 + 2 * 147 + 3 * 67, saveCounter: 1 });
+  });
+
+  it("只煉一格", async () => {
+    putState(flower({ bag: { "24527": 2, "26069": 3 } }));
+    const body = await read(await post(refine, { saveCounter: 0, itemId: 26069 }));
+    expect(body.state).toMatchObject({ bag: { "24527": 2 }, refine: 201 });
+  });
+
+  it("空背包、沒有的道具、格式錯誤被拒絕；舊的 saveCounter 回 409", async () => {
+    putState(flower({ bag: { "24527": 1 } }));
+    expect((await read(await post(refine, { saveCounter: 0, itemId: 26069 }))).error).toBe("背包裡沒有這個道具。");
+    expect((await post(refine, { saveCounter: 0, itemId: "x" })).status).toBe(400);
+    expect((await post(refine, {})).status).toBe(400);
+    expect((await post(refine, { saveCounter: 3 })).status).toBe(409);
+    putState(flower());
+    expect((await read(await post(refine, { saveCounter: 0 }))).error).toBe("背包是空的。");
+  });
+});
+
+describe("POST /api/idle/armory", () => {
+  const flower = (over: Partial<IdleState> = {}) =>
+    makeState({ presetId: 304, weaponItemId: 20101, sectId: 4, gender: "m", level: 12, lastSettledAt: T0, ...over });
+
+  it("兌換秋水劍：扣煉化值、進武器庫、換上；招式設定保留", async () => {
+    putState(flower({ refine: 2000, skillId: 112, skillLevel: 1 }));
+    const res = await post(armory, { saveCounter: 0, itemId: 20102 });
+    expect(res.status).toBe(200);
+    const body = await read(res);
+    expect(body.state).toMatchObject({ weaponItemId: 20102, weapons: [20102], refine: 2000 - 1470, skillId: 112, saveCounter: 1 });
+    // 換回預設的長劍不用煉化值。
+    const back = await read(await post(armory, { saveCounter: 1, itemId: 20101 }));
+    expect(back.state).toMatchObject({ weaponItemId: 20101, weapons: [20102], refine: 530 });
+  });
+
+  it("要一把一把換：沒有秋水劍不能直接換精工秋水劍；等級不足、煉化值不夠、別的類型都被拒絕且不寫入", async () => {
+    putState(flower({ refine: 100_000 }));
+    const cases: [number, string][] = [
+      [20121, "要先兌換秋水劍。"],
+      [20103, "需要 Lv15 才能使用避邪劍。"],
+      [20011, "目前的武器流派不能用這把武器。"],
+    ];
+    for (const [itemId, error] of cases) {
+      const res = await post(armory, { saveCounter: 0, itemId });
+      expect(res.status).toBe(400);
+      expect((await read(res)).error).toBe(error);
+    }
+    putState(flower({ refine: 100 }));
+    expect((await read(await post(armory, { saveCounter: 0, itemId: 20102 }))).error).toBe("煉化值不夠，還差 1370。");
+    const stored = JSON.parse(
+      (getUserDb().prepare("SELECT state FROM idle_saves WHERE sub = ?").get(sub) as { state: string }).state,
+    ) as IdleState;
+    expect(stored).toMatchObject({ weaponItemId: 20101, refine: 100, saveCounter: 0 });
+  });
+
+  it("入門弟子可以換刀；轉入惡人谷刀法時拿著換到的最好那把，換流派再換回來也是", async () => {
+    putState(makeState({ presetId: 102, sectId: 1, gender: "m", level: 9, refine: 5000, lastSettledAt: T0 }));
+    const a = await read(await post(armory, { saveCounter: 0, itemId: 20001 }));
+    expect(a.state).toMatchObject({ weaponItemId: 20001, weapons: [20001] });
+    const b = await read(await post(armory, { saveCounter: 1, itemId: 20008 }));
+    expect(b.state).toMatchObject({ weaponItemId: 20008, weapons: [20001, 20008], refine: 5000 - 216 - 1020 });
+    const job = await read(await post(jobChange, { saveCounter: 2, sectId: 2 }));
+    expect(job.state).toMatchObject({ presetId: 202, weaponItemId: 20008 });
+    const trick = await read(await post(weapon, { saveCounter: 3, style: "trick" }));
+    expect(trick.state).toMatchObject({ presetId: 200, weaponItemId: 20259 });
+    const blade = await read(await post(weapon, { saveCounter: 4, style: "blade" }));
+    expect(blade.state).toMatchObject({ presetId: 202, weaponItemId: 20008 });
+  });
+
+  it("轉入移花宮：入門換的刀用不到，拿預設長劍", async () => {
+    putState(makeState({ presetId: 102, sectId: 1, gender: "m", level: 9, weapons: [20001], weaponItemId: 20001, lastSettledAt: T0 }));
+    const job = await read(await post(jobChange, { saveCounter: 0, sectId: 4 }));
+    expect(job.state).toMatchObject({ presetId: 304, weaponItemId: 20101, weapons: [20001] });
+  });
+
+  it("格式錯誤回 400；沒有存檔回 404", async () => {
+    expect((await post(armory, { saveCounter: 0 })).status).toBe(400);
+    expect((await post(armory, { saveCounter: 0, itemId: 20102 })).status).toBe(404);
   });
 });

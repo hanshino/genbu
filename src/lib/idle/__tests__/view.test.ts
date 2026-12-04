@@ -185,6 +185,7 @@ describe("離線摘要", () => {
     levelUps: 1,
     pointsGained: 3,
     blocked: false,
+    loot: {},
   };
   it("太短或沒事發生不打擾", () => {
     expect(offlineWorthShowing(base)).toBe(true);

@@ -4,17 +4,25 @@ import { SECT_SKILL_CLANS } from "@/configs/stat-sim-damage";
 import {
   IDLE_EXCLUDED_SKILL_TYPES,
   IDLE_SKILL_FUNC_DMG,
+  IDLE_WEAPON_LADDERS,
   NOVICE_PRESET_IDS,
   NOVICE_SECT_ID,
   NOVICE_WEAPON_ID,
+  NOVICE_WEAPON_TYPE,
+  WEAPON_STYLES,
+  type IdleWeaponType,
 } from "@/configs/idle";
 import { SECTS } from "@/configs/stat-sim";
 import { getDb } from "@/lib/db";
+import { getItemIconMap } from "@/lib/queries/images";
+import { parseDropItem } from "@/lib/queries/monsters";
 import type {
   IdleData,
   IdleGender,
+  IdleItemInfo,
   IdleSectId,
   IdleMonster,
+  IdleWeaponInfo,
   IdleSkill,
   IdleSkillLevel,
 } from "@/lib/idle/types";
@@ -87,15 +95,19 @@ function loadMonsters(ids: number[]): Record<number, IdleMonster> {
   const rows = getDb()
     .prepare(
       `SELECT id, name, level, hp, extra_def AS extraDef, magic_def AS magicDef, base_dodge AS baseDodge,
-              drop_exp AS dropExp, drop_money_min AS dropMoneyMin, drop_money_max AS dropMoneyMax
+              drop_exp AS dropExp, drop_money_min AS dropMoneyMin, drop_money_max AS dropMoneyMax,
+              drop_item AS dropItem
        FROM monsters WHERE id IN (${ids.map(() => "?").join(",")})`,
     )
-    .all(...ids) as IdleMonster[];
+    .all(...ids) as (Omit<IdleMonster, "drops"> & { dropItem: string | null })[];
   return Object.fromEntries(
-    rows.map((row) => [
+    rows.map(({ dropItem, ...row }) => [
       row.id,
       {
         ...row,
+        drops: parseDropItem(dropItem)
+          .filter((d) => d.itemId !== 0 && d.rate > 0)
+          .map((d) => ({ itemId: d.itemId, weight: d.rate })),
         // 練功點都是一般怪，名稱前的 ▲／● 在掛機畫面只是雜訊。
         name: (row.name ?? "").replace(/^[▲●]/, ""),
         level: row.level ?? 1,
@@ -234,7 +246,10 @@ function buildIdleData(stageId: number, presetId: number, weaponItemId: number |
   // 其他不在 SECTS 的門派（無名島 16…）算不出面板，不載技能；開局由 presetProblem 擋下。
   const sectId = preset.sectId as IdleSectId;
   const novice = sectId === NOVICE_SECT_ID;
-  const weaponId = novice ? NOVICE_WEAPON_ID : (weaponItemId ?? preset.weaponItemId);
+  const weaponId = weaponItemId ?? (novice ? NOVICE_WEAPON_ID : preset.weaponItemId);
+  const armory = loadArmory(sectId, presetId);
+  const itemIds = new Set<number>(armory.map((w) => w.id));
+  for (const m of Object.values(monsters)) for (const d of m.drops) itemIds.add(d.itemId);
   return {
     presetId,
     sectId,
@@ -245,7 +260,55 @@ function buildIdleData(stageId: number, presetId: number, weaponItemId: number |
     spawns,
     levelExp,
     skills: !novice && SECTS[sectId as SectId] ? loadSkills(sectId as SectId, preset.gender) : [],
+    items: loadItemInfo([...itemIds]),
+    armory,
   };
+}
+
+/** 預設角色的武器類型與預設武器：入門弟子用刀；轉職後看預設角色屬於哪個武器流派。沒有流派（不支援的預設角色）回傳 null。 */
+export function weaponLine(sectId: number, presetId: number): { type: IdleWeaponType; defaultId: number } | null {
+  if (sectId === NOVICE_SECT_ID) return { type: NOVICE_WEAPON_TYPE, defaultId: NOVICE_WEAPON_ID };
+  const styles = (WEAPON_STYLES as Record<number, (typeof WEAPON_STYLES)[keyof typeof WEAPON_STYLES]>)[sectId] ?? [];
+  const style = styles.find((s) => s.presetIds.m === presetId || s.presetIds.f === presetId);
+  return style ? { type: style.weaponType, defaultId: style.weaponItemId } : null;
+}
+
+function loadItemInfo(ids: number[]): Record<number, IdleItemInfo> {
+  if (ids.length === 0) return {};
+  const rows = getDb()
+    .prepare(`SELECT id, name, value FROM items WHERE id IN (${ids.map(() => "?").join(",")})`)
+    .all(...ids) as { id: number; name: string | null; value: number | null }[];
+  const icons = getItemIconMap(ids);
+  return Object.fromEntries(
+    rows.map((row) => [
+      row.id,
+      { id: row.id, name: row.name ?? "", value: Math.max(0, row.value ?? 0), iconUrl: icons.get(row.id)?.url ?? null },
+    ]),
+  );
+}
+
+/** 武器線：流派的預設武器（free）在最前面，接著是 IDLE_WEAPON_LADDERS 的兌換武器，依設定的順序。 */
+function loadArmory(sectId: number, presetId: number): IdleWeaponInfo[] {
+  const line = weaponLine(sectId, presetId);
+  if (!line) return [];
+  const ids = [line.defaultId, ...IDLE_WEAPON_LADDERS[line.type].filter((id) => id !== line.defaultId)];
+  const info = loadItemInfo(ids);
+  const rows = new Map(
+    (
+      getDb()
+        .prepare(`SELECT id, base_lv AS level, damage_min AS dmin, damage_max AS dmax, pdamage_min AS pmin, pdamage_max AS pmax FROM items WHERE id IN (${ids.map(() => "?").join(",")})`)
+        .all(...ids) as { id: number; level: number | null; dmin: number | null; dmax: number | null; pmin: number | null; pmax: number | null }[]
+    ).map((row) => [row.id, row]),
+  );
+  return ids.flatMap((id): IdleWeaponInfo[] => {
+    const row = rows.get(id);
+    const item = info[id];
+    if (!row || !item) return [];
+    // 拳套類的武器傷害在 pdamage（內勁），其餘在 damage。
+    const damage: [number, number] | null =
+      (row.dmax ?? 0) > 0 ? [row.dmin ?? 0, row.dmax ?? 0] : (row.pmax ?? 0) > 0 ? [row.pmin ?? 0, row.pmax ?? 0] : null;
+    return [{ ...item, level: row.level ?? 0, damage, free: id === line.defaultId }];
+  });
 }
 
 // ---------------------------------------------------------------------------
