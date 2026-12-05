@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getItemsByIds, getItemRandsByIds, getItemsByType } from "@/lib/queries/items";
 import { getItemIconMap } from "@/lib/queries/images";
+import { packRankingItems } from "@/lib/ranking-payload";
 import { isPhase2Type, type Phase2Type } from "@/lib/constants/item-types";
 import { COMPARE_TRAY_MAX } from "@/lib/constants/compare";
 import { BackLink } from "@/components/common/back-link";
@@ -49,7 +50,7 @@ export default async function ComparePage({ searchParams }: Props) {
         initialItems={items}
         initialRands={rands}
         initialIds={ids}
-        pool={pool}
+        pool={packRankingItems(pool)}
         iconMap={iconMap}
       />
     </div>

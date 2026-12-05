@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import { useDebouncedCommit } from "@/lib/hooks/use-debounced-commit";
 
@@ -13,6 +13,7 @@ interface Props {
 }
 
 export function LevelRange({ min, max, absoluteMin, absoluteMax, onChange }: Props) {
+  const titleId = useId();
   const external = useMemo(() => ({ min, max }), [min, max]);
   const [local, setLocal, flush] = useDebouncedCommit(external, onChange);
   const clampAbs = (n: number) => Math.max(absoluteMin, Math.min(absoluteMax, n));
@@ -31,8 +32,10 @@ export function LevelRange({ min, max, absoluteMin, absoluteMax, onChange }: Pro
   };
 
   return (
-    <div className="space-y-1.5">
-      <label className="text-sm font-medium">等級範圍</label>
+    <div className="space-y-1.5" role="group" aria-labelledby={titleId}>
+      <div id={titleId} className="text-sm font-medium">
+        等級範圍
+      </div>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
         <Input
           type="number"

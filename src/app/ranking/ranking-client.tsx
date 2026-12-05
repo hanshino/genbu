@@ -2,7 +2,7 @@
 
 import { startTransition, useCallback, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import type { RankingItem } from "@/lib/queries/items";
+import { unpackRankingItems, type PackedRankingItem } from "@/lib/ranking-payload";
 import type { EntityImage } from "@/lib/queries/images";
 import type { ItemRand } from "@/lib/types/item";
 import {
@@ -48,7 +48,8 @@ import {
 
 interface Props {
   pool: RankingPool;
-  items: RankingItem[];
+  /** 0 值欄位省略的精簡裝備池（見 ranking-payload），進來先解包 */
+  items: PackedRankingItem[];
   rands: ItemRand[];
   iconMap: Map<number, EntityImage>;
 }
@@ -81,8 +82,9 @@ function resolveInitialSelection(
   return { kind: "ad-hoc" };
 }
 
-export function RankingClient({ pool, items, rands, iconMap }: Props) {
+export function RankingClient({ pool, items: packedItems, rands, iconMap }: Props) {
   const { type } = pool;
+  const items = useMemo(() => unpackRankingItems(packedItems), [packedItems]);
   const router = useRouter();
   const search = useSearchParams();
 
@@ -104,8 +106,14 @@ export function RankingClient({ pool, items, rands, iconMap }: Props) {
     };
   }, [items]);
 
+  const highlightId = Number(search.get("highlight")) || null;
+  const highlightLevel = items.find((i) => i.id === highlightId)?.level;
+
   // 上限預設到這個裝備池的最高等級（飾品左飾到 180、背飾到 185），不要寫死。
-  const [minLv, setMinLv] = useState<number>(Number(search.get("minLv")) || 60);
+  // 下限預設 60；從詳情頁標記一件更低等的裝備過來時，放寬到它的等級，不然一進來就看不到它。
+  const [minLv, setMinLv] = useState<number>(
+    Number(search.get("minLv")) || Math.min(60, highlightLevel ?? 60),
+  );
   const [maxLv, setMaxLv] = useState<number>(
     Number(search.get("maxLv")) || levelRange.absoluteMax,
   );
@@ -120,7 +128,6 @@ export function RankingClient({ pool, items, rands, iconMap }: Props) {
   });
 
   const [showAll, setShowAll] = useState(search.get("showAll") === "1");
-  const highlightId = Number(search.get("highlight")) || null;
   const { presets: customPresets, save: saveCustom, remove: removeCustom } = useCustomPresets();
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
   const [presetName, setPresetName] = useState("");
@@ -317,7 +324,8 @@ export function RankingClient({ pool, items, rands, iconMap }: Props) {
         alignedPresets: alignedPresetsByItem.get(it.id) ?? [],
         primaryStrengths: primaryStrengthByItem.get(it.id) ?? {},
       }))
-      .filter((r) => r.scored.score !== 0);
+      // 0 分的不列；但被標記的那件照樣列出（例：只有體力的飾品在純外配方下是 0 分）
+      .filter((r) => r.scored.score !== 0 || r.scored.item.id === highlightId);
   }, [
     items,
     randsByItem,
@@ -329,6 +337,7 @@ export function RankingClient({ pool, items, rands, iconMap }: Props) {
     minLv,
     maxLv,
     thresholds,
+    highlightId,
   ]);
 
   const activePresetId = selection.kind === "builtin" ? selection.id : null;
@@ -351,8 +360,10 @@ export function RankingClient({ pool, items, rands, iconMap }: Props) {
               <Button
                 key={t}
                 variant={t === type ? "default" : "outline"}
+                aria-pressed={t === type}
                 size="sm"
-                className="flex-1"
+                // 手機上是最常點的按鈕，加高到 40px；桌機維持 28px
+                className="h-10 flex-1 md:h-7"
                 onClick={() => {
                   if (t === type) return;
                   track("ranking_change", { control: "type", value: t });
@@ -382,7 +393,7 @@ export function RankingClient({ pool, items, rands, iconMap }: Props) {
               }}
             >
               {ORNAMENT_SLOTS.map((s) => (
-                <ToggleGroupItem key={s} value={s} className="flex-1">
+                <ToggleGroupItem key={s} value={s} className="h-10 flex-1 md:h-7">
                   {ORNAMENT_SLOT_LABELS[s]}
                 </ToggleGroupItem>
               ))}

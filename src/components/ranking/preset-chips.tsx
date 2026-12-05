@@ -4,6 +4,10 @@
 import { chipPresets as presets } from "@/lib/scoring";
 import { cn } from "@/lib/utils";
 
+// 「通用」標籤：鎏金語意色（globals.css --gilt*），不用 Tailwind 預設色板
+const GENERALIST_CHIP =
+  "inline-flex items-center rounded-sm bg-gilt px-1.5 py-0.5 text-xs text-gilt-foreground ring-1 ring-gilt-ring";
+
 const PRIMARY_MIN = 80;
 const SECONDARY_MIN = 75;
 // Top-2 primary strengths within this ratio → broad-spectrum, label 通用.
@@ -61,7 +65,7 @@ export function PresetChips({
     return (
       <span
         title="未對齊任何流派主屬性，但跨流派分位高：屬於沒有單一流派歸屬的通用裝"
-        className="inline-flex items-center rounded-sm bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900 ring-1 ring-amber-300/80 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-800/60"
+        className={GENERALIST_CHIP}
       >
         通用
       </span>
@@ -78,7 +82,7 @@ export function PresetChips({
     return (
       <span
         title={`主屬性稀有度不足（${top.preset.label.replace("系列", "")} 主屬分位 ${top.strength.toFixed(0)}），歸為無明確流派`}
-        className="inline-flex items-center rounded-sm bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900 ring-1 ring-amber-300/80 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-800/60"
+        className={GENERALIST_CHIP}
       >
         通用
       </span>
@@ -95,7 +99,7 @@ export function PresetChips({
     return (
       <span
         title={`多流派主屬性皆強勢：${breakdown}（分位）`}
-        className="inline-flex items-center rounded-sm bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900 ring-1 ring-amber-300/80 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-800/60"
+        className={GENERALIST_CHIP}
       >
         通用
       </span>
@@ -122,7 +126,7 @@ export function PresetChips({
             className={cn(
               "inline-flex items-center rounded-sm px-1.5 py-0.5 text-xs",
               isActive
-                ? "bg-primary/15 text-primary ring-1 ring-primary/40"
+                ? "bg-primary/15 text-primary-ink ring-1 ring-primary/40"
                 : "bg-muted text-foreground/80 ring-1 ring-border/60",
             )}
           >

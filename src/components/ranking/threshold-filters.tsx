@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { itemAttributeNames } from "@/lib/constants/i18n";
 import { THRESHOLD_KEYS, type Thresholds } from "@/lib/constants/ranking";
 import { Input } from "@/components/ui/input";
@@ -12,10 +13,13 @@ interface Props {
 
 export function ThresholdFilters({ values, onChange }: Props) {
   const [local, setLocal, commitNow] = useDebouncedCommit(values, onChange);
+  const titleId = useId();
 
   return (
-    <div className="space-y-1.5">
-      <label className="text-sm font-medium">硬性門檻</label>
+    <div className="space-y-1.5" role="group" aria-labelledby={titleId}>
+      <div id={titleId} className="text-sm font-medium">
+        硬性門檻
+      </div>
       <div className="space-y-1.5">
         {THRESHOLD_KEYS.map((k) => (
           <div key={k} className="grid grid-cols-[4rem_1fr] items-center gap-2">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { XIcon } from "lucide-react";
 import { itemAttributeNames, displayableAttributeKeys } from "@/lib/constants/i18n";
 import type { Weights } from "@/lib/scoring";
@@ -82,6 +82,8 @@ export function WeightEditor({ weights, onChange }: Props) {
     onChange(next);
   };
 
+  const titleId = useId();
+
   const addRow = () => {
     const firstFree = availableKeys[0];
     if (!firstFree) return;
@@ -89,9 +91,11 @@ export function WeightEditor({ weights, onChange }: Props) {
   };
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" role="group" aria-labelledby={titleId}>
       <div className="flex items-center justify-between">
-        <label className="text-sm font-medium">權重</label>
+        <div id={titleId} className="text-sm font-medium">
+          權重
+        </div>
         <Button
           type="button"
           size="sm"
@@ -153,12 +157,13 @@ export function WeightEditor({ weights, onChange }: Props) {
                   aria-label={`${label} 權重`}
                   className="flex-1"
                 />
-                <output
+                {/* 數值已由滑桿的 aria-valuenow 報讀；這裡只給眼睛看，避免拖動時連續播報 */}
+                <span
                   className="w-10 text-right font-mono text-xs tabular-nums text-muted-foreground"
-                  aria-live="polite"
+                  aria-hidden="true"
                 >
                   {r.value > 0 ? `+${r.value}` : r.value}
-                </output>
+                </span>
               </div>
             </div>
           );

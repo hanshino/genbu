@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getItemsByType, getItemRandsByIds, type RankingItem } from "@/lib/queries/items";
+import { packRankingItems } from "@/lib/ranking-payload";
 import { getItemIconMap } from "@/lib/queries/images";
 import { rankingPoolLabel, resolveRankingPool } from "@/lib/constants/item-types";
 import { RankingClient } from "./ranking-client";
@@ -35,7 +36,7 @@ export default async function RankingPage({ searchParams }: Props) {
       <RankingClient
         key={`${pool.type}:${pool.slot ?? ""}`}
         pool={pool}
-        items={items}
+        items={packRankingItems(items)}
         rands={rands}
         iconMap={iconMap}
       />

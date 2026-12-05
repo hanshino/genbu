@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckIcon, PlusIcon } from "lucide-react";
 import { presets } from "@/lib/scoring";
 import type { ScoredItem } from "@/lib/scoring";
@@ -80,7 +80,22 @@ export function RankingTable({
     return [...rows].sort(compareFn);
   }, [rows, sortKey]);
 
-  const shown = showingAll ? sorted : sorted.slice(0, limit);
+  // 從詳情頁跳過來時，被標記的那件不在前 limit 名也要看得到：接在後面、名次照實際排名。
+  const shown = useMemo(() => {
+    const ranked = sorted.map((row, i) => ({ row, rank: i + 1 }));
+    if (showingAll) return ranked;
+    const top = ranked.slice(0, limit);
+    const marked = ranked.find((r) => r.row.scored.item.id === highlightId);
+    return marked && marked.rank > limit ? [...top, marked] : top;
+  }, [sorted, showingAll, limit, highlightId]);
+
+  const highlightRef = useRef<HTMLTableRowElement>(null);
+  const scrolledRef = useRef(false);
+  useEffect(() => {
+    if (scrolledRef.current || !highlightRef.current) return;
+    scrolledRef.current = true;
+    highlightRef.current.scrollIntoView({ block: "center" });
+  }, [shown]);
 
   return (
     <div className="space-y-2">
@@ -117,6 +132,8 @@ export function RankingTable({
           <Button
             size="sm"
             variant={compact ? "default" : "outline"}
+            aria-pressed={compact}
+            className="h-9 md:h-7"
             onClick={() => setCompact(true)}
           >
             簡潔
@@ -124,6 +141,8 @@ export function RankingTable({
           <Button
             size="sm"
             variant={compact ? "outline" : "default"}
+            aria-pressed={!compact}
+            className="h-9 md:h-7"
             onClick={() => setCompact(false)}
           >
             完整
@@ -145,7 +164,7 @@ export function RankingTable({
               {!compact && (
                 <TableHead
                   className="w-[132px] py-1.5"
-                  title="分位 ≥ 80 為合格，依主屬性在 pool 中的稀有度排序主標（如 str 罕見、atk 常見）。前 2 名稀有度接近視為通用裝。"
+                  title="這件在各流派的分數排到同類前 20%，且該流派的主屬性在同類裡少見，才標上流派；兩個流派不相上下時標「通用」。"
                 >
                   流派
                 </TableHead>
@@ -154,7 +173,7 @@ export function RankingTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {shown.map((row, i) => {
+            {shown.map(({ row, rank }) => {
               const { item } = row.scored;
               const isHighlighted = highlightId === item.id;
               const displayScore =
@@ -162,9 +181,11 @@ export function RankingTable({
               return (
                 <TableRow
                   key={item.id}
-                  className={cn("group", isHighlighted && "bg-yellow-50 dark:bg-yellow-900/20")}
+                  ref={isHighlighted ? highlightRef : undefined}
+                  aria-current={isHighlighted ? "true" : undefined}
+                  className={cn("group", isHighlighted && "bg-mark hover:bg-mark")}
                 >
-                  <TableCell className="py-1.5 text-muted-foreground">{i + 1}</TableCell>
+                  <TableCell className="py-1.5 text-muted-foreground">{rank}</TableCell>
                   <TableCell className="py-1.5">
                     <Link
                       href={`/items/${item.id}?from=ranking`}
@@ -196,7 +217,7 @@ export function RankingTable({
                         onClick={() => tray.remove(item.id)}
                         aria-label="移出比較盤"
                         title="移出比較盤"
-                        className="h-7 w-7"
+                        className="size-9 md:size-7"
                       >
                         <CheckIcon className="size-3.5" />
                       </Button>
@@ -214,7 +235,7 @@ export function RankingTable({
                         disabled={tray.isFull}
                         aria-label={tray.isFull ? "比較盤已滿" : "加入比較"}
                         title={tray.isFull ? "比較盤已滿（最多 5 件）" : "加入比較"}
-                        className="h-7 w-7 text-muted-foreground transition-colors hover:text-foreground group-hover:border-primary/40 group-hover:text-primary disabled:opacity-40"
+                        className="size-9 md:size-7 text-muted-foreground transition-colors hover:text-foreground group-hover:border-primary/40 group-hover:text-primary disabled:opacity-40"
                       >
                         <PlusIcon className="size-3.5" />
                       </Button>

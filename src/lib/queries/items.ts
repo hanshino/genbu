@@ -4,6 +4,7 @@ import { buildOrderBy, nullsLastSorts, type SortDir } from "@/lib/sort";
 import { ITEM_COLUMNS } from "@/lib/constants/item-columns";
 import { ORNAMENT_SLOTS } from "@/lib/constants/item-types";
 import type { Item, ItemRand } from "@/lib/types/item";
+import { RANKING_ITEM_COLUMNS, type RankingItem } from "@/lib/ranking-payload";
 
 // items 表欄位改名（新 schema），SQL 用 alias 把新欄位對回 app 舊 key，
 // 沿用 monsters.ts（98c144b）同一手法：`Item` 型別與 i18n 不動。
@@ -37,45 +38,7 @@ const RENAMED_ITEM_ALIASES_SQL = [...Object.keys(RENAMED_ITEM_COLUMNS), "freeze"
   .map(itemColumnExpr)
   .join(", ");
 
-// Columns required by ranking/compare UI: identity + level + all numeric
-// attributes used in scoring/display. Excludes picture/icon/summary/note/
-// durability/value to reduce payload size.
-export const RANKING_ITEM_COLUMNS = [
-  "id",
-  "name",
-  "type",
-  "equip_slot",
-  "level",
-  "weight",
-  "hp",
-  "mp",
-  "str",
-  "pow",
-  "vit",
-  "dex",
-  "agi",
-  "wis",
-  "atk",
-  "matk",
-  "def",
-  "mdef",
-  "dodge",
-  "uncanny_dodge",
-  "critical",
-  "hit",
-  "speed",
-  "fire",
-  "water",
-  "thunder",
-  "tree",
-  "freeze",
-  "min_damage",
-  "max_damage",
-  "min_pdamage",
-  "max_pdamage",
-] as const;
-
-export type RankingItem = Pick<Item, (typeof RANKING_ITEM_COLUMNS)[number]>;
+export { RANKING_ITEM_COLUMNS, type RankingItem } from "@/lib/ranking-payload";
 
 const ITEM_SORT_ALLOWLIST: Record<string, string> = {
   level: "base_lv",

@@ -23,6 +23,15 @@ describe("sliderRangeFor", () => {
 });
 
 describe("WeightEditor", () => {
+  it("每個滑桿本身都有名稱（WCAG 4.1.2），群組標題綁到群組上", () => {
+    render(<WeightEditor weights={{ str: 2, hp: 0.05 }} onChange={() => {}} />);
+    // Base UI 的 range input 是視覺隱藏（clip-path），jsdom 判成不可見、也就不算它的名稱，
+    // 所以這裡直接看 input 上的 aria-label；真瀏覽器的無障礙名稱另外用 Chromium 驗。
+    const sliders = screen.getAllByRole("slider", { hidden: true });
+    expect(sliders.map((s) => s.getAttribute("aria-label"))).toEqual(["外功 權重", "體力 權重"]);
+    expect(screen.getByRole("group", { name: "權重" })).toBeTruthy();
+  });
+
   it.each([
     ["hp", 0.05],
     ["str", 1],

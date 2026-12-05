@@ -4,7 +4,11 @@ import { useCallback, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronDownIcon, XIcon } from "lucide-react";
 import type { Item, ItemRand } from "@/lib/types/item";
-import type { RankingItem } from "@/lib/queries/items";
+import {
+  unpackRankingItems,
+  type PackedRankingItem,
+  type RankingItem,
+} from "@/lib/ranking-payload";
 import type { EntityImage } from "@/lib/queries/images";
 import { groupRandsByItemId, computePoolMaxValues } from "@/lib/scoring";
 import { COMPARE_TRAY_MAX } from "@/lib/constants/compare";
@@ -21,7 +25,8 @@ interface Props {
   initialItems: Item[];
   initialRands: ItemRand[];
   initialIds: number[];
-  pool: RankingItem[];
+  /** 0 值欄位省略的精簡裝備池（見 ranking-payload），進來先解包 */
+  pool: PackedRankingItem[];
   iconMap: Map<number, EntityImage>;
 }
 
@@ -30,9 +35,10 @@ export function CompareClient({
   initialItems,
   initialRands,
   initialIds,
-  pool,
+  pool: packedPool,
   iconMap,
 }: Props) {
+  const pool = useMemo(() => unpackRankingItems(packedPool), [packedPool]);
   const router = useRouter();
   const search = useSearchParams();
 

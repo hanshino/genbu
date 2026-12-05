@@ -31,7 +31,10 @@ export function PresetSelector({ value, onChange, customPresets, onDeleteCustomP
 
   return (
     <div className="space-y-2">
-      <label className="text-sm font-medium">流派</label>
+      {/* 下拉本身已有 aria-label「流派」，這行只是視覺標題 */}
+      <div className="text-sm font-medium" aria-hidden="true">
+        流派
+      </div>
       <Select
         value={currentValue}
         onValueChange={(v) => {
