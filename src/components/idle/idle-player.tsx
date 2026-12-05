@@ -1,19 +1,29 @@
 "use client";
 
-import { CheckIcon, PackageIcon, RefreshCwIcon, ScrollTextIcon, SearchIcon, SwordsIcon, TriangleAlertIcon } from "lucide-react";
+import {
+  CheckIcon,
+  FlaskConicalIcon,
+  HeartCrackIcon,
+  PackageIcon,
+  RefreshCwIcon,
+  ScrollTextIcon,
+  SearchIcon,
+  SwordsIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { GAME_SPEED, SYNC_INTERVAL_MS, TICK_MS } from "@/configs/idle";
-import { buildCombatant, wornAwakenLevel } from "@/lib/idle/character";
-import { advance, expToNext } from "@/lib/idle/engine";
+import { DOWN_TICKS, GAME_SPEED, POTION_THRESHOLD_PCT, REVIVE_PCT, SYNC_INTERVAL_MS, TICK_MS } from "@/configs/idle";
+import { buildCombatant, wornAwakenLevel, wornGearKey } from "@/lib/idle/character";
+import { advance, clampHp, expToNext } from "@/lib/idle/engine";
 import { canChangeJob, stylesFor, type JobChoice } from "@/lib/idle/job";
-import { awakenLevel, bagEntries, nextAwakenStep, weaponStatus } from "@/lib/idle/armory";
+import { awakenLevel, bagEntries, gearStatus, nextAwakenStep, potionCount, weaponStatus } from "@/lib/idle/armory";
 import { activeSkill } from "@/lib/idle/skills";
-import type { IdleData, IdleEvent, IdleState, IdleSummary, IdleWeaponInfo } from "@/lib/idle/types";
+import type { IdleData, IdleEvent, IdleGearInfo, IdleState, IdleSummary, IdleWeaponInfo } from "@/lib/idle/types";
 import {
   LOG_LIMIT,
   NORMAL_ATTACK_NAME,
@@ -26,6 +36,7 @@ import {
   newFx,
   nextLogContext,
   offlineWorthShowing,
+  ticksToMs,
   type LogContext,
 } from "@/lib/idle/view";
 import { ATTRIBUTE_KEYS } from "@/lib/types/stat-sim";
@@ -142,8 +153,8 @@ export function IdlePlayer({
   const [jobBusy, setJobBusy] = useState(false);
   const [jobError, setJobError] = useState<string | null>(null);
   const jobPrompted = useRef(false);
-  /** 場景右下角的「獲得 X」：最近一次掉落，顯示幾秒後收起。 */
-  const [drop, setDrop] = useState<{ key: number; itemId: number } | null>(null);
+  /** 場景右下角的「獲得 X」「喝下 X +30」：最近一次掉落或喝藥，顯示幾秒後收起。 */
+  const [drop, setDrop] = useState<{ key: number; itemId: number; text: string } | null>(null);
   const dropSeq = useRef(0);
   /** 轉職成功、整頁即將重新載入：之後排隊中的同步結果不再處理。 */
   const reloading = useRef(false);
@@ -358,6 +369,20 @@ export function IdlePlayer({
     [enqueue, adopt, onReload, data],
   );
 
+  // 兌換或換上防具：只改面板（體力、防禦），招式與外觀不變，和覺醒一樣不用重新載入。
+  const takeGear = useCallback(
+    (item: IdleGearInfo) => {
+      setInventoryStatus(null);
+      const buying = gearStatus(item, rt.current.state, data) === "buyable";
+      return act("/api/idle/gear", { itemId: item.id }, (next) => {
+        const label = buying ? `兌換${item.name}並換上` : `換上${item.name}`;
+        pushLog(label, buying ? `煉化值 ${formatNumber(next.refine ?? 0)}` : "");
+        setInventoryStatus(label);
+      });
+    },
+    [act, data, pushLog],
+  );
+
   // 遊戲迴圈：跑與伺服器相同的引擎，畫面與紀錄由事件驅動；分頁看不到時停掉，離線時間交給伺服器結算。
   useEffect(() => {
     let raf = 0;
@@ -391,8 +416,14 @@ export function IdlePlayer({
           if (r.log.length > LOG_LIMIT) r.log.length = LOG_LIMIT;
         }
         if (e.type === "kill") r.killTimes.push(Date.now());
-        if (e.type === "loot") setDrop({ key: ++dropSeq.current, itemId: e.itemId });
-        if (e.type === "level-up" || e.type === "kill" || e.type === "hit-too-low") urgent = true;
+        if (e.type === "loot") {
+          setDrop({ key: ++dropSeq.current, itemId: e.itemId, text: `獲得 ${data.items[e.itemId]?.name || "道具"}` });
+        }
+        if (e.type === "potion") {
+          const name = data.items[e.itemId]?.name || "回血藥";
+          setDrop({ key: ++dropSeq.current, itemId: e.itemId, text: `喝下${name} +${formatNumber(e.heal)}` });
+        }
+        if (e.type === "level-up" || e.type === "kill" || e.type === "hit-too-low" || e.type === "potion") urgent = true;
         if (e.type === "level-up") requestSync();
       }
       if (r.killTimes.length > 4000) r.killTimes.splice(0, r.killTimes.length - 2000);
@@ -485,11 +516,16 @@ export function IdlePlayer({
   // 目前實際使用的招式（引擎同一套規則）；換招或升級後預先載入它的演出資料。
   const attrKey = ATTRIBUTE_KEYS.map((k) => snap.attributes[k]).join(",");
   const awakenKey = wornAwakenLevel(snap, data);
-  const active = useMemo(
-    () => activeSkill(data, snap.level, buildCombatant(snap, data), snap.skillId),
-    // snap 每次快照都是新物件；只有等級、六圍、技能設定、武器覺醒會改變結果。
+  const gearKey = wornGearKey(snap);
+  const combatant = useMemo(
+    () => buildCombatant(snap, data),
+    // snap 每次快照都是新物件；只有等級、六圍、武器覺醒、防具會改變面板。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, snap.level, attrKey, snap.skillId, awakenKey],
+    [data, snap.level, attrKey, awakenKey, gearKey],
+  );
+  const active = useMemo(
+    () => activeSkill(data, snap.level, combatant, snap.skillId),
+    [data, snap.level, combatant, snap.skillId],
   );
   useEffect(() => {
     if (active) prefetchBundle(active.skillId, active.level);
@@ -497,12 +533,22 @@ export function IdlePlayer({
   const activeName = active ? (data.skills.find((s) => s.id === active.skillId)?.name ?? "招式") : NORMAL_ATTACK_NAME;
 
   const phase = snap.phase;
-  const blockedHit = useMemo(
-    () => (phase.kind === "blocked" ? buildCombatant(snap, data).attacker.hit : null),
-    // 同上：只在命中不足、等級或六圍變動時重算。
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, phase.kind, snap.level, attrKey, awakenKey],
-  );
+  const blockedHit = phase.kind === "blocked" ? combatant.attacker.hit : null;
+
+  // 體力：舊存檔沒有 hp 欄位 = 滿血；低於自動喝藥的門檻轉紅。
+  const hpMax = combatant.hpMax;
+  const hp = clampHp(snap.hp, hpMax);
+  const hpPct = Math.min(100, Math.round((hp / hpMax) * 100));
+  const hpLow = hp * 100 < hpMax * POTION_THRESHOLD_PCT;
+  const potions = potionCount(snap, data);
+  const potionIds = Object.keys(data.potions ?? {}).map(Number);
+  // 背包裡只有一種藥就寫藥名（五苓散、初心丸），混著或都沒有就寫「回血藥」。
+  const potionsHeld = potionIds.filter((id) => (snap.bag?.[id] ?? 0) > 0);
+  const potionInfo = potionsHeld.length === 1 ? data.items[potionsHeld[0]] : null;
+  const potionName = potionInfo?.name || "回血藥";
+  const downName = phase.kind === "down" ? (data.monsters[phase.monsterId]?.name ?? "怪物") : "";
+  const downSeconds = phase.kind === "down" ? Math.ceil(ticksToMs(phase.remaining) / 1000) : 0;
+  const downPct = phase.kind === "down" ? Math.round(((DOWN_TICKS - phase.remaining) / DOWN_TICKS) * 100) : 0;
 
   // 到 9 級的入門弟子自動持有轉職證書；進頁面或剛升到 9 級時自動跳出一次（歡迎回來的視窗關掉之後）。
   const jobReady = canChangeJob(snap);
@@ -541,12 +587,17 @@ export function IdlePlayer({
       </header>
 
       <Card className="gap-0 py-0">
-        <IdleScene rt={rt} data={data} scene={scene} reducedMotion={reducedMotion} drawRef={drawRef}>
+        <IdleScene rt={rt} data={data} scene={scene} reducedMotion={reducedMotion} hpMax={hpMax} drawRef={drawRef}>
           <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-4">
             {phase.kind === "blocked" ? (
               <Badge className="bg-destructive text-destructive-foreground h-7 gap-1.5 px-3 text-sm sm:h-8">
                 <TriangleAlertIcon aria-hidden />
                 命中不足
+              </Badge>
+            ) : phase.kind === "down" ? (
+              <Badge className="bg-destructive text-destructive-foreground h-7 gap-1.5 px-3 text-sm sm:h-8">
+                <HeartCrackIcon aria-hidden />
+                倒地
               </Badge>
             ) : phase.kind === "searching" ? (
               <Badge className="bg-scene-overlay text-scene-overlay-foreground h-7 gap-1.5 px-3 text-sm sm:h-8" role="status">
@@ -574,10 +625,25 @@ export function IdlePlayer({
               ) : (
                 <PackageIcon className="size-4" aria-hidden />
               )}
-              獲得 {dropItem?.name || "道具"}
+              {drop.text}
+            </div>
+          )}
+          {phase.kind === "down" && (
+            // 桌機疊在場景上方的天空（不蓋住角色）；手機場景太矮，改放在場景下面那一列。
+            <div
+              role="status"
+              className="bg-scene-overlay text-scene-overlay-foreground absolute top-14 left-1/2 hidden min-w-[280px] -translate-x-1/2 gap-2 rounded-[10px] px-5 py-4 text-center sm:grid"
+            >
+              <DownInfo name={downName} seconds={downSeconds} pct={downPct} />
             </div>
           )}
         </IdleScene>
+
+        {phase.kind === "down" && (
+          <div role="status" className="bg-destructive/10 border-border grid gap-1.5 border-t px-4 py-3 sm:hidden">
+            <DownInfo name={downName} seconds={downSeconds} pct={downPct} />
+          </div>
+        )}
 
         {phase.kind === "blocked" && (
           <div
@@ -615,6 +681,38 @@ export function IdlePlayer({
               </span>
             </div>
           </Progress>
+          <Progress
+            value={hpPct}
+            aria-label="體力"
+            className={cn(
+              "min-w-0 flex-[1_1_180px] flex-col gap-1.5",
+              hpLow ? "[&_[data-slot=progress-indicator]]:bg-destructive" : "[&_[data-slot=progress-indicator]]:bg-vital",
+            )}
+            getAriaValueText={() => `${hp} / ${hpMax}`}
+          >
+            <div className="text-muted-foreground flex w-full justify-between text-xs">
+              <span>體力</span>
+              <b className={cn("font-medium tabular-nums", hpLow ? "text-destructive" : "text-foreground")}>
+                {formatNumber(hp)} / {formatNumber(hpMax)}
+              </b>
+            </div>
+          </Progress>
+          {potionIds.length > 0 && (
+            <span
+              className="text-muted-foreground inline-flex items-center gap-1 text-xs whitespace-nowrap"
+              title={`體力低於 ${POTION_THRESHOLD_PCT}% 時自動喝`}
+            >
+              {potionInfo?.iconUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- hotlink 直連 img.hanshino.dev（同 ItemIcon）
+                <img src={potionInfo.iconUrl} alt="" className="size-5 [image-rendering:pixelated]" />
+              ) : (
+                <FlaskConicalIcon className="size-4" aria-hidden />
+              )}
+              {potionName}
+              <b className="text-foreground font-medium tabular-nums">×{formatNumber(potions)}</b>
+              <span className="sr-only">，體力低於 {POTION_THRESHOLD_PCT}% 時自動喝</span>
+            </span>
+          )}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
             <div>
               <span className="text-muted-foreground">金錢 </span>
@@ -715,6 +813,8 @@ export function IdlePlayer({
             onRefine={(itemId) => void refine(itemId)}
             onAwaken={(weapon) => void awaken(weapon)}
             onTake={(weapon) => void takeWeapon(weapon)}
+            onTakeGear={(item) => void takeGear(item)}
+            defense={{ def: combatant.defender.def, hpMax }}
           />
         </TabsContent>
         <TabsContent value="log">
@@ -737,6 +837,7 @@ export function IdlePlayer({
         summary={summary}
         stageName={scene.stageName}
         items={data.items}
+        potionName={potionName}
         onClose={() => setSummary(null)}
         onAllocate={() => {
           setSummary(null);
@@ -744,6 +845,21 @@ export function IdlePlayer({
         }}
       />
     </div>
+  );
+}
+
+/** 倒地的說明：被誰打倒、幾秒後復活、倒數條。字色跟著外層（場景上是淺字、手機那列是一般字）。 */
+function DownInfo({ name, seconds, pct }: { name: string; seconds: number; pct: number }) {
+  return (
+    <>
+      <p className="font-heading text-lg leading-snug font-bold sm:text-xl">被 {name} 打倒</p>
+      <p className="text-[13px] tabular-nums opacity-85">
+        {seconds} 秒後復活，體力回到 {REVIVE_PCT}%
+      </p>
+      <div className="h-1 overflow-hidden rounded-sm bg-current/20" aria-hidden>
+        <div className="h-full bg-current transition-[width] duration-300" style={{ width: `${pct}%` }} />
+      </div>
+    </>
   );
 }
 

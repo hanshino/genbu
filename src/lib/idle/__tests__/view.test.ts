@@ -79,6 +79,19 @@ describe("describeEvent", () => {
     const c = nextLogContext(b, { t: 0, type: "cast", skillId: 111, castTicks: 79 }, data);
     expect(c.skillName).toBe("落英繽紛");
   });
+  it("喝藥、倒地、復活要記；挨打與閃過不記", () => {
+    const data = makeData();
+    const potion: IdleEvent = { t: 0, type: "potion", itemId: 26069, heal: 30, hp: 52, left: 11 };
+    const withName = nextLogContext(ctx, potion, data);
+    expect(describeEvent(potion, withName)).toEqual({
+      text: `喝下${data.items[26069].name}，體力 +30`,
+      gain: "剩 11 瓶",
+    });
+    expect(describeEvent({ t: 0, type: "down", monsterId: 5407 }, ctx)).toEqual({ text: "被 ▲沙包海馬 打倒", gain: "60 秒後復活" });
+    expect(describeEvent({ t: 0, type: "revive", hp: 33 }, ctx)).toEqual({ text: "復活", gain: "體力 33" });
+    expect(describeEvent({ t: 0, type: "struck", damage: 5, kind: "crit", hp: 10 }, ctx)).toBeNull();
+    expect(describeEvent({ t: 0, type: "dodged" }, ctx)).toBeNull();
+  });
 });
 
 describe("場景暫態", () => {
@@ -108,6 +121,31 @@ describe("場景暫態", () => {
     expect(fx.monsterId).toBe(5408);
     expect(fx.hurts).toEqual([]);
     expect(fx.popups).toEqual([]);
+  });
+  it("角色挨打、閃過、喝藥的飄字另外記，換怪也不清掉", () => {
+    const fx = newFx();
+    applyEvents(
+      fx,
+      [
+        { t: 0, type: "encounter", monsterId: 5407 },
+        { t: 4, type: "struck", damage: 17, kind: "hit", hp: 80 },
+        { t: 8, type: "dodged" },
+        { t: 9, type: "struck", damage: 40, kind: "crit", hp: 25 },
+        { t: 9, type: "potion", itemId: 24016, heal: 30, hp: 55, left: 3 },
+      ],
+      100,
+    );
+    expect(fx.taken).toEqual([
+      { at: 104, kind: "hit", amount: 17 },
+      { at: 108, kind: "miss", amount: 0 },
+      { at: 109, kind: "crit", amount: 40 },
+      { at: 109, kind: "heal", amount: 30 },
+    ]);
+    expect(fx.popups).toEqual([]);
+    applyEvents(fx, [{ t: 0, type: "encounter", monsterId: 5408 }], 110);
+    expect(fx.taken).toHaveLength(4);
+    applyEvents(fx, [{ t: 0, type: "search-start" }], 400);
+    expect(fx.taken).toEqual([]);
   });
   it("找怪前看得到會遇到哪隻，且與引擎實際遇到的一致", () => {
     const data = makeData();
@@ -194,6 +232,7 @@ describe("離線摘要", () => {
     expect(offlineWorthShowing({ ...base, ticks: 60 * 30 })).toBe(false);
     expect(offlineWorthShowing({ ...base, kills: 0 })).toBe(false);
     expect(offlineWorthShowing({ ...base, kills: 0, blocked: true })).toBe(true);
+    expect(offlineWorthShowing({ ...base, kills: 0, deaths: 2 })).toBe(true);
   });
   it("時間文字與上限", () => {
     expect(formatOfflineDuration({ ticks: 90 * 60 * 60 })).toEqual({ text: "1 小時 30 分", capped: false });

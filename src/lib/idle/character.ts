@@ -16,6 +16,7 @@ import {
   type SectId,
   type SimItem,
 } from "@/lib/types/stat-sim";
+import { effectiveGear } from "./armory";
 import type { IdleData, IdleGearInfo, IdleSectId, IdleState } from "./types";
 
 /** 存檔裡只有門派、等級、六圍、身上武器的覺醒等級與身上的防具會影響角色面板。 */
@@ -29,11 +30,11 @@ export interface IdleCharacterInput {
   gear?: IdleState["gear"];
 }
 
-/** 實際計入面板的防具：資料裡有、而且部位對；拿雙手武器時盾不算。 */
+/** 實際計入面板的防具：資料裡有、而且部位對；拿雙手武器時盾不算。還沒換過防具的存檔穿新手裝。 */
 export function wornGear(input: Pick<IdleCharacterInput, "gear">, data: Pick<IdleData, "gear" | "twoHanded">): IdleGearInfo[] {
   const out: IdleGearInfo[] = [];
   for (const slot of IDLE_GEAR_SLOTS) {
-    const id = input.gear?.[slot];
+    const id = effectiveGear(input)[slot];
     if (id == null || (slot === "left" && data.twoHanded)) continue;
     const item = data.gear?.find((g) => g.id === id && g.slot === slot);
     if (item) out.push(item);
@@ -50,6 +51,12 @@ export function wornAwakenLevel(input: Pick<IdleCharacterInput, "awaken">, data:
   if (!data.weapon || !data.weaponEnhancement) return 0;
   const level = input.awaken?.[String(data.weapon.id)] ?? 0;
   return Number.isSafeInteger(level) && level > 0 ? Math.min(level, data.weaponEnhancement.maxLevel) : 0;
+}
+
+/** 身上防具的指紋：畫面的 useMemo 只在換了防具時重算面板。 */
+export function wornGearKey(input: Pick<IdleCharacterInput, "gear">): string {
+  const gear = effectiveGear(input);
+  return IDLE_GEAR_SLOTS.map((slot) => gear[slot] ?? "").join(",");
 }
 
 /** 普通攻擊：攻速等級（1..14）與一次揮擊的 ticks / 命中時刻（見 src/lib/attack-speed.ts）。 */

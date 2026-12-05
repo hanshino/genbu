@@ -8,6 +8,7 @@ import { NextResponse } from "next/server";
 import { OFFLINE_CAP_MS } from "@/configs/idle";
 import { levelPoints } from "@/lib/stat-sim";
 import { makeState } from "@/lib/idle/__tests__/fixtures";
+import { wornGear } from "@/lib/idle/character";
 import { msToTicks, startSave as writeNewSave } from "@/lib/idle-saves";
 import { loadIdleData } from "@/lib/queries/idle";
 import { getUserDb } from "@/lib/user-db";
@@ -167,6 +168,11 @@ describe("POST /api/idle/start", () => {
       phase: { kind: "searching" },
     });
     expect(json.state.weaponItemId).toBeUndefined(); // 入門弟子的武器由資料層固定為 23004
+    // 新手裝：背包裡有初心丸 ×5；沒有 gear 欄位 = 穿著新手用布衣、草鞋、圓盾，滿血（含裝備的體力上限）。
+    expect(json.state.bag).toEqual({ "24020": 5 });
+    expect(json.state.gear).toBeUndefined();
+    const data = loadIdleData(147, 102)!;
+    expect(wornGear(json.state, data).map((g) => g.id)).toEqual([23002, 23001, 23003]);
     expect(Number.isInteger(json.state.seed)).toBe(true);
     expect(json.options.skills).toEqual([]);
     // 存進資料庫的內容與回應一致。
@@ -856,24 +862,26 @@ describe("POST /api/idle/armory", () => {
 describe("GET /api/idle/data 的防具、回血藥與怪物反擊（真資料）", () => {
   const get = (query: string) => idleData(new Request(`http://localhost/api/idle/data?${query}`));
 
-  it("防具線：甲、袍、頭、腳、盾各自依等級排列，數值照 items", async () => {
+  it("防具線：甲、袍、頭、腳、盾各自依等級排列，數值照 items；甲、鞋、盾的第一件是新手裝", async () => {
     const { data } = await read(await get("preset=304"));
     const line = (l: string) => data.gear.filter((g: { line: string }) => g.line === l).map((g: { id: number }) => g.id);
-    expect(line("armor")).toEqual([21042, 21043, 21044, 21045]);
+    expect(line("armor")).toEqual([23002, 21042, 21043, 21044, 21045]);
     expect(line("robe")).toEqual([21062, 21063, 21064, 21065]);
     expect(line("cap")).toEqual([20901, 20902, 20903, 20904, 20905]);
-    expect(line("foot")).toEqual([21143, 21144, 21145, 21146]);
-    expect(line("shield")).toEqual([20801, 20802, 20803, 20804]);
+    expect(line("foot")).toEqual([23001, 21143, 21144, 21145, 21146]);
+    expect(line("shield")).toEqual([23003, 20801, 20802, 20803, 20804]);
+    expect(data.gear.find((g: { id: number }) => g.id === 23002)).toMatchObject({ name: "新手用布衣", level: 1, stats: { def: 20 } });
     const leather = data.gear.find((g: { id: number }) => g.id === 21042);
     expect(leather).toMatchObject({ name: "短皮衣", slot: "body", level: 7, value: 75, stats: { def: 27, mdef: 14 } });
     expect(data.gear.find((g: { id: number }) => g.id === 20902).stats).toMatchObject({ hit: 1 });
     expect(data.twoHanded).toBe(false);
   });
 
-  it("拳套是雙手武器；五苓散是回 30 的藥；海馬、龜會反擊（龜攻速 1 比較慢）", async () => {
+  it("拳套是雙手武器；五苓散回 30、新手的初心丸回 20；海馬、龜會反擊（龜攻速 1 比較慢）", async () => {
     expect((await read(await get("preset=300&weapon=20259"))).data.twoHanded).toBe(true);
     const { data } = await read(await get("preset=304"));
-    expect(data.potions).toEqual({ 24016: 30 });
+    expect(data.potions).toEqual({ 24016: 30, 24020: 20 });
+    expect(data.items[24020].name).toBe("初心丸");
     expect(data.monsters[5407].attack).toEqual({ damageMin: 17, damageMax: 18, hit: 46, critical: 1, swingTicks: 60 });
     expect(data.monsters[5408].attack).toEqual({ damageMin: 19, damageMax: 21, hit: 48, critical: 2, swingTicks: 72 });
   });
@@ -899,7 +907,8 @@ describe("POST /api/idle/gear", () => {
     putState(flower({ refine: 100_000 }));
     const cap = await read(await post(gearRoute, { saveCounter: 0, itemId: 20901 }));
     const foot = await read(await post(gearRoute, { saveCounter: 1, itemId: 21143 }));
-    expect(foot.state.gear).toEqual({ cap: 20901, foot: 21143 });
+    // 第一次換防具時，預設的新手裝一起寫進存檔（衣、盾還穿著）。
+    expect(foot.state.gear).toEqual({ body: 23002, left: 23003, cap: 20901, foot: 21143 });
     expect(cap.state.refine - foot.state.refine).toBe(22);
     const cases: [number, string][] = [
       [21043, "要先兌換短皮衣。"],
@@ -923,7 +932,7 @@ describe("POST /api/idle/gear", () => {
     expect((await read(await post(gearRoute, { saveCounter: 0, itemId: 20801 }))).error).toBe("拳套用雙手，不能裝盾。");
     putState(flower({ refine: 1000 }));
     const shield = await read(await post(gearRoute, { saveCounter: 0, itemId: 20801 }));
-    expect(shield.state.gear).toEqual({ left: 20801 });
+    expect(shield.state.gear).toEqual({ body: 23002, foot: 23001, left: 20801 });
     const palm = await read(await post(weapon, { saveCounter: 1, style: "palm" }));
     expect(palm.state).toMatchObject({ presetId: 300, gear: { left: 20801 } });
   });

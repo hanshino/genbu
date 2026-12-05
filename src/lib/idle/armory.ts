@@ -3,6 +3,7 @@ import {
   AWAKEN_PROB_TOTAL,
   AWAKEN_SAFE_UNTIL,
   IDLE_KEPT_ITEM_MARK,
+  IDLE_STARTER_GEAR,
   IDLE_WEAPON_LADDERS,
   type IdleGearLine,
   type IdleGearSlot,
@@ -229,6 +230,19 @@ export type GearStatus = "worn" | "owned" | "locked" | "needs-prev" | "buyable" 
 type GearState = Pick<IdleState, "gear" | "armors" | "level" | "refine">;
 type GearData = Pick<IdleData, "gear" | "twoHanded">;
 
+/** 身上實際穿的防具：存檔還沒換過任何防具（沒有 gear 欄位）時是新手裝。 */
+export function effectiveGear(state: Pick<IdleState, "gear">): Partial<Record<IdleGearSlot, number>> {
+  return state.gear ?? IDLE_STARTER_GEAR;
+}
+
+const STARTER_IDS: readonly number[] = Object.values(IDLE_STARTER_GEAR);
+
+/** 擁有的防具：兌換過的加上人人都有的新手裝。 */
+export function ownedArmors(state: Pick<IdleState, "armors">): number[] {
+  const bought = state.armors ?? [];
+  return [...STARTER_IDS.filter((id) => !bought.includes(id)), ...bought];
+}
+
 /** 同一條線（IDLE_GEAR_LINES）裡依順序排列的防具。 */
 export function gearLine(data: Pick<IdleData, "gear">, line: IdleGearLine): IdleGearInfo[] {
   return (data.gear ?? []).filter((g) => g.line === line);
@@ -243,14 +257,14 @@ export function previousGear(item: IdleGearInfo, data: Pick<IdleData, "gear">): 
 
 /** 某個部位目前穿的（資料裡查得到的）防具；沒穿為 null。拿雙手武器時盾照樣回傳，只是不計入面板。 */
 export function wornGearAt(state: Pick<IdleState, "gear">, data: Pick<IdleData, "gear">, slot: IdleGearSlot): IdleGearInfo | null {
-  const id = state.gear?.[slot];
+  const id = effectiveGear(state)[slot];
   return id == null ? null : ((data.gear ?? []).find((g) => g.id === id && g.slot === slot) ?? null);
 }
 
 export function gearStatus(item: IdleGearInfo, state: GearState, data: GearData): GearStatus {
   if (item.slot === "left" && data.twoHanded) return "blocked";
-  if (state.gear?.[item.slot] === item.id) return "worn";
-  const owned = state.armors ?? [];
+  if (effectiveGear(state)[item.slot] === item.id) return "worn";
+  const owned = ownedArmors(state);
   if (owned.includes(item.id)) return "owned";
   if (item.level > state.level) return "locked";
   const prev = previousGear(item, data);
@@ -268,7 +282,8 @@ export function takeGear(
   if (!item) return "這件防具不能兌換。";
   const armors = state.armors ?? [];
   const refine = state.refine ?? 0;
-  const gear = { ...state.gear, [item.slot]: item.id };
+  // 第一次換防具時把預設的新手裝寫進存檔，其他部位才不會脫掉。
+  const gear = { ...effectiveGear(state), [item.slot]: item.id };
   switch (gearStatus(item, state, data)) {
     case "blocked":
       return "拳套用雙手，不能裝盾。";

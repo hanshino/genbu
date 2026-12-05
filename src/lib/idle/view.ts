@@ -1,5 +1,5 @@
 // 放置掛機畫面用的純函式（不碰 DOM、不碰 DB）：每小時擊倒數、事件 → 紀錄文字、場景的暫態動畫、離線摘要文字。
-import { GAME_SPEED, OFFLINE_CAP_MS, POST_CAST_TICKS, SEARCH_TICKS, TICK_MS } from "@/configs/idle";
+import { DOWN_TICKS, GAME_SPEED, OFFLINE_CAP_MS, POST_CAST_TICKS, SEARCH_TICKS, TICK_MS } from "@/configs/idle";
 import { expectedDamage, hitChance, type Attacker } from "@/lib/combat/damage";
 import { stripFrameIndex } from "@/lib/skill-effect";
 import { advance } from "./engine";
@@ -85,6 +85,8 @@ export interface LogContext {
   skillName: string;
   /** 最近一次掉落的道具名（loot 事件用）。 */
   itemName?: string;
+  /** 剛喝下的藥名（potion 事件用）。 */
+  potionName?: string;
 }
 
 export interface LogLine {
@@ -117,6 +119,12 @@ export function describeEvent(event: IdleEvent, ctx: LogContext): LogLine | null
       return { text: `命中不足，需要命中 ${formatNumber(event.required)}`, gain: "" };
     case "loot":
       return { text: `${ctx.monsterName}掉落 ${ctx.itemName ?? "道具"}`, gain: "收進背包" };
+    case "potion":
+      return { text: `喝下${ctx.potionName ?? "回血藥"}，體力 +${formatNumber(event.heal)}`, gain: `剩 ${formatNumber(event.left)} 瓶` };
+    case "down":
+      return { text: `被 ${ctx.monsterName} 打倒`, gain: `${Math.round(ticksToMs(DOWN_TICKS) / 1000)} 秒後復活` };
+    case "revive":
+      return { text: "復活", gain: `體力 ${formatNumber(event.hp)}` };
     default:
       return null;
   }
@@ -131,6 +139,7 @@ export function nextLogContext(prev: LogContext, event: IdleEvent, data: IdleDat
     return { ...prev, skillName: name };
   }
   if (event.type === "loot") return { ...prev, itemName: data.items[event.itemId]?.name || `道具 ${event.itemId}` };
+  if (event.type === "potion") return { ...prev, potionName: data.items[event.itemId]?.name || "回血藥" };
   return prev;
 }
 
@@ -177,6 +186,13 @@ export interface Popup {
   damage: number;
 }
 
+/** 角色頭上的飄字：被怪打（hit/crit）、閃過（miss）、喝藥回血（heal）。 */
+export interface TakenPopup {
+  at: number;
+  kind: "hit" | "crit" | "miss" | "heal";
+  amount: number;
+}
+
 export interface SceneFx {
   /** 目前打的怪；null = 從 state.phase 推。 */
   monsterId: number | null;
@@ -186,10 +202,12 @@ export interface SceneFx {
   /** 屍體消失的場景時間。 */
   goneAt: number | null;
   popups: Popup[];
+  /** 角色身上的飄字（不隨換怪清空）。 */
+  taken: TakenPopup[];
 }
 
 export function newFx(): SceneFx {
-  return { monsterId: null, hurts: [], killAt: null, goneAt: null, popups: [] };
+  return { monsterId: null, hurts: [], killAt: null, goneAt: null, popups: [], taken: [] };
 }
 
 /** base = 這批事件所屬的 advance 開始時的場景時間；事件的 t 是相對位移。 */
@@ -211,10 +229,17 @@ export function applyEvents(fx: SceneFx, events: readonly IdleEvent[], base: num
       fx.killAt = at;
     } else if (e.type === "search-start") {
       fx.goneAt = at + CORPSE_TICKS;
+    } else if (e.type === "struck") {
+      fx.taken.push({ at, kind: e.kind, amount: e.damage });
+    } else if (e.type === "dodged") {
+      fx.taken.push({ at, kind: "miss", amount: 0 });
+    } else if (e.type === "potion") {
+      fx.taken.push({ at, kind: "heal", amount: e.heal });
     }
   }
   const last = events.length ? base + events[events.length - 1].t : base;
   fx.popups = fx.popups.filter((p) => last - p.at <= POPUP_TICKS + 30);
+  fx.taken = fx.taken.filter((p) => last - p.at <= POPUP_TICKS + 30);
 }
 
 /** 目前（或剛打完）的怪：找怪中看事件記錄（屍體），其餘看 phase。 */
@@ -254,7 +279,7 @@ export const OFFLINE_MIN_MS = 60_000;
 
 /** 離開不到一分鐘、或什麼事都沒發生，不打擾。 */
 export function offlineWorthShowing(summary: IdleSummary): boolean {
-  return ticksToMs(summary.ticks) >= OFFLINE_MIN_MS && (summary.kills > 0 || summary.blocked);
+  return ticksToMs(summary.ticks) >= OFFLINE_MIN_MS && (summary.kills > 0 || summary.blocked || summary.deaths > 0);
 }
 
 export function formatOfflineDuration(summary: Pick<IdleSummary, "ticks">): { text: string; capped: boolean } {

@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { RadioGroup, RadioOption } from "@/components/ui/radio-group";
 import { swingPeriodSeconds } from "@/lib/attack-speed";
 import { applyAllocation } from "@/lib/idle/allocation";
-import { buildCombatant, wornAwakenLevel } from "@/lib/idle/character";
+import { buildCombatant, wornAwakenLevel, wornGearKey } from "@/lib/idle/character";
 import { expToNext, killExp } from "@/lib/idle/engine";
 import { currentStyle, stylesFor } from "@/lib/idle/job";
 import { activeSkill, lockedSkills } from "@/lib/idle/skills";
@@ -59,13 +59,14 @@ export function CharacterTab({
   const attrKey = ATTRIBUTE_KEYS.map((k) => state.attributes[k]).join(",");
   const draftKey = ATTRIBUTE_KEYS.map((k) => draft[k] ?? 0).join(",");
   const awakenKey = wornAwakenLevel(state, data);
+  const gearKey = wornGearKey(state);
 
   // 面板與命中率用「含尚未確認的加點」預覽，加點前就看得到命中會變多少。
   const view = useMemo(() => {
     const attributes: Attributes = { ...state.attributes };
     for (const k of ATTRIBUTE_KEYS) attributes[k] += draft[k] ?? 0;
     const combatant = buildCombatant(
-      { sectId: state.sectId, level: state.level, attributes, awaken: state.awaken },
+      { sectId: state.sectId, level: state.level, attributes, awaken: state.awaken, gear: state.gear },
       data,
     );
     const skill = activeSkill(data, state.level, combatant, state.skillId);
@@ -97,9 +98,9 @@ export function CharacterTab({
       },
     };
     return { combatant, skill, locked, monsters, panel };
-    // state 每幀都是新物件；只有等級、六圍、技能、加點草稿、武器覺醒會改變結果。
+    // state 每幀都是新物件；只有等級、六圍、技能、加點草稿、武器覺醒、防具會改變結果。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, state.level, state.sectId, state.skillId, attrKey, draftKey, awakenKey]);
+  }, [data, state.level, state.sectId, state.skillId, attrKey, draftKey, awakenKey, gearKey]);
 
   const { combatant, skill, locked, monsters, panel } = view;
   const spent = draftTotal(draft);

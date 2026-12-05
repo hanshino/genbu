@@ -38,11 +38,14 @@ function withTestAllocation(state: IdleState): IdleState {
   return { ...state, attributes: applied.attributes, unspentPoints: state.unspentPoints - applied.cost };
 }
 
-/** 把等級凍結在 Lv1、只打一種怪：量平均每隻要幾 tick。 */
+/**
+ * 把等級凍結在 Lv1、只打一種怪：量平均每隻要幾 tick。量的是出手的速度，所以拿掉怪的反擊
+ * （凍結在 Lv1、全 1 的角色打龜會倒地、復活只剩 10%，量不出東西；實際會升級脫離，見下面「新角色一小時」）。
+ */
 function ticksPerKill(data: IdleData, monsterId: number, state: IdleState, kills = 120): number {
   const frozen: IdleData = {
     ...data,
-    monsters: { [monsterId]: data.monsters[monsterId] },
+    monsters: { [monsterId]: { ...data.monsters[monsterId], attack: null } },
     spawns: [{ monsterId, weight: 1 }],
     levelExp: [0, 1e12],
   };
@@ -168,6 +171,23 @@ describe("Lv1 預設配點能打死兩隻怪（平均每隻幾 tick）", () => {
 
   it("輸出量測結果", () => {
     console.log(`GAME_SPEED ${GAME_SPEED}\n${rows.join("\n")}`);
+  });
+});
+
+describe("新角色一小時（有怪物反擊、穿新手裝、完全不配點）", () => {
+  // 沒有新手裝時，空手全 1 的角色一小時擊倒 0 隻、倒地 55 次，永遠升不了級（2026-12-06 實測）。
+  it.each([
+    ["移花宮・空手", BARE_HAND],
+    ["移花宮・劍", SWORD],
+    ["惡人谷・空手", BARE_HAND_BAD],
+    ["惡人谷・刀", BLADE],
+  ] as const)("%s 會升級，不會卡在倒地循環", (_label, presetId) => {
+    const data = loadIdleData(IDLE_STAGE_ID, presetId)!;
+    const hour = Math.floor((3600 * 1000 * GAME_SPEED) / TICK_MS);
+    const { state, summary } = advance(freshState(data), hour, data);
+    expect(state.level).toBeGreaterThanOrEqual(5);
+    // 倒地的時間（每次 60 秒）不到一半。
+    expect(summary.deaths * 60).toBeLessThan(1800);
   });
 });
 

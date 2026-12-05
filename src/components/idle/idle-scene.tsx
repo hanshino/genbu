@@ -15,13 +15,15 @@ interface IdleSceneProps {
   data: IdleData;
   scene: IdleSceneAssets;
   reducedMotion: boolean;
+  /** 角色體力上限（面板）。 */
+  hpMax: number;
   /** 遊戲迴圈每幀呼叫 drawRef.current 重畫。 */
   drawRef: MutableRefObject<(() => void) | null>;
   children?: ReactNode;
 }
 
 /** 場景：畫布不跟網站主題走（加算混合的特效需要固定的底色），上面疊 DOM 的狀態與提示。 */
-export function IdleScene({ rt, data, scene, reducedMotion, drawRef, children }: IdleSceneProps) {
+export function IdleScene({ rt, data, scene, reducedMotion, hpMax, drawRef, children }: IdleSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const size = useRef({ w: 0, h: 0, dpr: 1 });
 
@@ -71,6 +73,7 @@ export function IdleScene({ rt, data, scene, reducedMotion, drawRef, children }:
           timeline: effect?.timeline ?? null,
           sprites: effect?.sprites ?? NO_SPRITES,
           reducedMotion,
+          hpMax,
         },
         w,
         h,
@@ -81,7 +84,7 @@ export function IdleScene({ rt, data, scene, reducedMotion, drawRef, children }:
     return () => {
       drawRef.current = null;
     };
-  }, [rt, data, scene, reducedMotion, drawRef]);
+  }, [rt, data, scene, reducedMotion, hpMax, drawRef]);
 
   return (
     <div className="relative h-[220px] w-full overflow-hidden bg-scene-ground sm:h-[360px]">

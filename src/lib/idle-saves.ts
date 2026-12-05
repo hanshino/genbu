@@ -1,7 +1,7 @@
 // 放置掛機的存檔與結算：讀存檔 → 依時間重跑引擎 → 寫回。route handler 只負責驗證請求與回應格式。
 // 全部是同步的 better-sqlite3 呼叫，每個操作包在一個 transaction 內（讀、結算、寫之間不會被別的請求插進來）。
 import { NextResponse } from "next/server";
-import { GAME_SPEED, OFFLINE_CAP_MS, SEARCH_TICKS, TICK_MS } from "@/configs/idle";
+import { GAME_SPEED, IDLE_STARTER_POTION, OFFLINE_CAP_MS, SEARCH_TICKS, TICK_MS } from "@/configs/idle";
 import { requireAuth } from "@/lib/auth/require-auth";
 import { buildCombatant, presetProblem } from "@/lib/idle/character";
 import { startAttributes, type NewCharacter } from "@/lib/idle/creation";
@@ -116,6 +116,8 @@ export function createState(data: IdleData, seed: number, now: number, init: New
     lastSettledAt: now,
     phase: { kind: "searching", remaining: SEARCH_TICKS },
     stats: { kills: 0, exp: 0, money: 0, hits: 0, misses: 0, damage: 0 },
+    // 新手裝不寫進 gear：沒有這個欄位就是穿新手裝（見 IDLE_STARTER_GEAR）。
+    bag: { [IDLE_STARTER_POTION.itemId]: IDLE_STARTER_POTION.count },
   };
   return advance(initial, 0, data).state; // 補上 skillLevel
 }

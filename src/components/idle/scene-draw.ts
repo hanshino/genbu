@@ -15,6 +15,7 @@ import {
   type Pose,
   type StripSet,
 } from "@/lib/skill-effect";
+import { clampHp } from "@/lib/idle/engine";
 import type { IdleData, IdleState } from "@/lib/idle/types";
 import {
   POPUP_TICKS,
@@ -100,6 +101,8 @@ export interface SceneInput {
   timeline: EffectTimeline | null;
   sprites: Map<string, EffectSprite>;
   reducedMotion: boolean;
+  /** 角色體力上限（面板）；目前體力從 state.hp 讀。 */
+  hpMax: number;
 }
 
 function drawSandFallback(ctx: CanvasRenderingContext2D, w: number, h: number) {
@@ -263,6 +266,78 @@ function drawPopups(ctx: CanvasRenderingContext2D, fx: SceneFx, clock: number, x
   ctx.restore();
 }
 
+/** 角色頭上的飄字：被打粉紅、比怪的傷害數字小；喝藥綠色 +N；閃過灰白。 */
+function drawTakenPopups(ctx: CanvasRenderingContext2D, fx: SceneFx, clock: number, x: number, baseY: number) {
+  const alive = fx.taken.filter((p) => p.at <= clock && clock - p.at <= POPUP_TICKS + 25);
+  if (alive.length === 0) return;
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.lineWidth = 4;
+  ctx.lineJoin = "round";
+  // 最新的在最下面，舊的往上推；最多疊四個。
+  alive.slice(-4).forEach((p, i, list) => {
+    const row = list.length - 1 - i;
+    const pop = Math.min(clock - p.at, 6) / 6;
+    const fade = Math.min(1, (p.at + POPUP_TICKS - clock) / 20);
+    ctx.globalAlpha = Math.max(0, pop * fade);
+    const y = baseY - row * 22 - pop * 6;
+    let text: string;
+    if (p.kind === "heal") {
+      ctx.font = `900 20px "Noto Serif TC", "Microsoft JhengHei", serif`;
+      ctx.strokeStyle = "#0d2a1f";
+      ctx.fillStyle = "#a8e6c4";
+      text = `+${p.amount}`;
+    } else if (p.kind === "miss") {
+      ctx.font = `700 16px ${FONT}`;
+      ctx.strokeStyle = "#1c1917";
+      ctx.fillStyle = "#e7e5e4";
+      text = "閃過";
+    } else {
+      ctx.font = `900 ${p.kind === "crit" ? 24 : 21}px "Noto Serif TC", "Microsoft JhengHei", serif`;
+      ctx.strokeStyle = "#1c1917";
+      ctx.fillStyle = p.kind === "crit" ? "#ff7a8a" : "#ff9fb0";
+      text = `-${p.amount}`;
+    }
+    ctx.strokeText(text, x, y);
+    ctx.fillText(text, x, y);
+  });
+  ctx.restore();
+}
+
+/** 角色頭上的小體力條（不寫名字，跟怪的那條分開）；低於 30% 轉紅。 */
+function drawVitalBar(ctx: CanvasRenderingContext2D, hp: number, hpMax: number, cx: number, top: number, px: number) {
+  const w = 72 / px;
+  const h = 5 / px;
+  const x = cx - w / 2;
+  const ratio = hp / Math.max(1, hpMax);
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,.5)";
+  ctx.beginPath();
+  ctx.roundRect(x, top, w, h, h / 2);
+  ctx.fill();
+  if (hp > 0) {
+    ctx.fillStyle = ratio < 0.3 ? "#f87171" : "#5fc79f";
+    ctx.beginPath();
+    ctx.roundRect(x, top, Math.max(h, w * ratio), h, h / 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/** 倒地：整個場景轉灰暗（去飽和再壓暗）。 */
+function drawDownVeil(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  ctx.save();
+  ctx.globalCompositeOperation = "saturation";
+  ctx.globalAlpha = 0.75;
+  ctx.fillStyle = "#808080";
+  ctx.fillRect(0, 0, w, h);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "rgba(10,10,14,.42)";
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+}
+
 function drawHpBar(
   ctx: CanvasRenderingContext2D,
   name: string,
@@ -326,8 +401,10 @@ export function drawIdleScene(ctx: CanvasRenderingContext2D, input: SceneInput, 
     ctx.restore();
   }
 
+  const down = input.state.phase.kind === "down";
   const { pose, timelineEntry } = casterPoseFor(input);
-  drawActor(ctx, input.casterStrips, pose, 0, false, 0, 1, casterView);
+  // 預設角色沒有倒地動作圖：倒地時先讓角色淡掉。
+  drawActor(ctx, input.casterStrips, pose, 0, false, 0, down ? 0.35 : 1, casterView);
 
   const monsterStrips = monster ? (input.monsterStrips[monster.id] ?? null) : null;
   if (monster && monsterStrips) {
@@ -355,4 +432,13 @@ export function drawIdleScene(ctx: CanvasRenderingContext2D, input: SceneInput, 
     }
     drawPopups(ctx, input.fx, input.clock, monster.x, top - 22);
   }
+
+  if (down) {
+    drawDownVeil(ctx, width, stageH);
+    return;
+  }
+  const casterTall = Math.max(60, ...["wait", "prepare", "walk"].map((a) => input.casterStrips[a]?.anchorY ?? 0));
+  const casterTop = ground - casterTall * WORLD_SCALE - 14;
+  drawVitalBar(ctx, clampHp(input.state.hp, input.hpMax), input.hpMax, x0, casterTop, px);
+  drawTakenPopups(ctx, input.fx, input.clock, x0, casterTop - 10);
 }

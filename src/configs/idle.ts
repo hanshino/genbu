@@ -166,22 +166,32 @@ export const AWAKEN_PROB_TOTAL = 1_000_000;
  * 煉化可兌換的防具：每一格（衣服再分甲／袍兩條）照商店的防具線（shop_sells）依等級排列，價格 = items.value，
  * 要一件一件往上換、等級到 base_lv。和武器一樣只列到練功點練得到的等級附近（Lv24 以內）。
  * 無名島／少林／天師的門派款（Lv31–32）不列：掛機只有入門弟子與三派。
+ * 甲、鞋、盾三條線的第一件是新手裝（IDLE_STARTER_GEAR）：人人都有、預設穿著，不用兌換。
  */
 export const IDLE_GEAR_LINES = {
-  // 短皮衣 輕布衣 軟皮衣 青錦布甲（外防高）
-  armor: { slot: "body", label: "甲", ids: [21042, 21043, 21044, 21045] },
+  // 新手用布衣 短皮衣 輕布衣 軟皮衣 青錦布甲（外防高）
+  armor: { slot: "body", label: "甲", ids: [23002, 21042, 21043, 21044, 21045] },
   // 藤布袍 輕布袍 軟皮袍 青錦布衣（內防高）
   robe: { slot: "body", label: "袍", ids: [21062, 21063, 21064, 21065] },
   // 強盜頭巾 斗笠 毛帽 獸骨盔 道冠
   cap: { slot: "cap", label: "頭", ids: [20901, 20902, 20903, 20904, 20905] },
-  // 布鞋 黑布鞋 白布靴 藍布鞋
-  foot: { slot: "foot", label: "腳", ids: [21143, 21144, 21145, 21146] },
-  // 木盾 圓盾 藤盾 皮盾（佔左手：雙手武器不能裝）
-  shield: { slot: "left", label: "左手", ids: [20801, 20802, 20803, 20804] },
+  // 新手用草鞋 布鞋 黑布鞋 白布靴 藍布鞋
+  foot: { slot: "foot", label: "腳", ids: [23001, 21143, 21144, 21145, 21146] },
+  // 新手用圓盾 木盾 圓盾 藤盾 皮盾（佔左手：雙手武器不能裝）
+  shield: { slot: "left", label: "左手", ids: [23003, 20801, 20802, 20803, 20804] },
 } as const;
 export type IdleGearLine = keyof typeof IDLE_GEAR_LINES;
 export type IdleGearSlot = (typeof IDLE_GEAR_LINES)[IdleGearLine]["slot"];
 export const IDLE_GEAR_SLOTS: readonly IdleGearSlot[] = ["body", "cap", "foot", "left"];
+
+/**
+ * 新手裝（使用者 2026-12-06：「剛建立角色應該可以給予新手裝」）：官方 char.ini 給新角色 23002..23013，
+ * emulator 再穿上 23001 新手用草鞋（tthol-emulator go/internal/login/chargen.go）。飾品不做，武器走武器線，
+ * 所以只取衣、鞋、盾。人人都算擁有；存檔還沒換過任何防具（gear 沒有這個欄位）時預設穿這三件，舊存檔也一樣。
+ */
+export const IDLE_STARTER_GEAR: Readonly<Partial<Record<IdleGearSlot, number>>> = { body: 23002, foot: 23001, left: 23003 };
+/** 新角色背包裡的 初心丸 ×5（char.ini；回 20 體力，自動喝）。 */
+export const IDLE_STARTER_POTION = { itemId: 24020, count: 5 } as const;
 
 /**
  * 怪物普攻的出手間隔（tthol-emulator go/internal/field/mobfight.go）：npc.attack_speed ≤ 1 的怪 1.2 秒（實機中位數），

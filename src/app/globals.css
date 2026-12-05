@@ -25,6 +25,7 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-celadon-ink: var(--celadon-ink);
+  --color-vital: var(--vital);
   --color-primary-ink: var(--primary-ink);
   --color-gilt: var(--gilt);
   --color-gilt-foreground: var(--gilt-foreground);
@@ -91,6 +92,8 @@
   --chart-5: oklch(0.48 0.09 320); /* 墨紫 ink plum */
   /* 青瓷墨：只給裝備卡片的附加素質數值用（底色 chart-2 12%），見 DESIGN.md */
   --celadon-ink: oklch(0.42 0.08 165);
+  /* 體力條：青瓷，低於 30% 改用 destructive（摸魚練功房） */
+  --vital: oklch(0.5 0.09 165);
   /* 淡底上的朱砂字：--primary 在 primary/15 底上只有 4.45:1，小字要再深一階 */
   --primary-ink: oklch(0.46 0.16 27);
   /* 鎏金：沒有單一流派歸屬的「通用」標籤（取代 Tailwind amber） */
@@ -165,6 +168,7 @@
   --chart-4: oklch(0.78 0.11 78); /* gold bright */
   --chart-5: oklch(0.68 0.09 320); /* plum bright */
   --celadon-ink: oklch(0.72 0.08 165);
+  --vital: oklch(0.68 0.09 165);
   --primary-ink: oklch(0.72 0.16 28);
   --gilt: oklch(0.3 0.05 75);
   --gilt-foreground: oklch(0.86 0.09 85);

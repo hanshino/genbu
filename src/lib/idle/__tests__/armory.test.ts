@@ -6,10 +6,12 @@ import {
   bagEntries,
   bagValue,
   bestOwnedWeapon,
+  effectiveGear,
   gearLine,
   gearStatus,
   levelAfterFailure,
   nextAwakenStep,
+  ownedArmors,
   potionCount,
   previousGear,
   refineItems,
@@ -239,6 +241,32 @@ describe("防具", () => {
     expect(takeGear({ ...state, level: 7 }, gearData, LIGHT.id)).toBe("需要 Lv12 才能穿輕布衣。");
     expect(takeGear({ ...base }, gearData, LIGHT.id)).toBe("要先兌換短皮衣。");
     expect(takeGear({ ...state, refine: 100 }, gearData, LIGHT.id)).toBe("煉化值不夠，還差 200。");
+  });
+});
+
+describe("新手裝", () => {
+  const g = (id: number, name: string, slot: IdleGearInfo["slot"], line: IdleGearInfo["line"], level: number, value: number): IdleGearInfo => ({
+    id, name, slot, line, level, value, iconUrl: null, typeName: null, stats: { def: 1 },
+  });
+  const STARTER_BODY = g(23002, "新手用布衣", "body", "armor", 1, 10);
+  const LEATHER = g(21042, "短皮衣", "body", "armor", 7, 75);
+  const STARTER_SHIELD = g(23003, "新手用圓盾", "left", "shield", 1, 10);
+  const WOOD = g(20801, "木盾", "left", "shield", 8, 130);
+  const starterData = makeData({ gear: [STARTER_BODY, LEATHER, STARTER_SHIELD, WOOD], twoHanded: false });
+
+  it("沒有 gear 欄位 = 穿新手裝；新手裝人人都有，下一件不用先兌換", () => {
+    expect(effectiveGear({})).toEqual({ body: 23002, foot: 23001, left: 23003 });
+    expect(ownedArmors({ armors: [21042] })).toEqual([23002, 23001, 23003, 21042]);
+    expect(wornGearAt({}, starterData, "body")).toBe(STARTER_BODY);
+    expect(gearStatus(STARTER_BODY, { level: 1 }, starterData)).toBe("worn");
+    expect(gearStatus(LEATHER, { level: 7, refine: 100 }, starterData)).toBe("buyable");
+  });
+
+  it("第一次換防具：新手裝一起寫進存檔，其他部位不會脫掉；換回新手裝不用煉化值", () => {
+    const bought = takeGear({ level: 8, refine: 200 }, starterData, WOOD.id);
+    expect(bought).toMatchObject({ changes: { gear: { body: 23002, foot: 23001, left: 20801 }, armors: [20801], refine: 70 } });
+    const back = takeGear({ level: 8, refine: 70, gear: { body: 23002, foot: 23001, left: 20801 }, armors: [20801] }, starterData, 23003);
+    expect(back).toMatchObject({ bought: false, changes: { gear: { left: 23003 }, refine: 70 } });
   });
 });
 

@@ -4,6 +4,7 @@ import { SECT_SKILL_CLANS } from "@/configs/stat-sim-damage";
 import {
   IDLE_EXCLUDED_SKILL_TYPES,
   IDLE_GEAR_LINES,
+  IDLE_STARTER_POTION,
   IDLE_SKILL_FUNC_DMG,
   IDLE_WEAPON_LADDERS,
   MOB_SLOW_SWING_TICKS,
@@ -309,6 +310,7 @@ function buildIdleData(stageId: number, presetId: number, weaponItemId: number |
   const weapon = weaponId == null ? null : loadWeapon(weaponId);
   const itemIds = new Set<number>(armory.map((w) => w.id));
   for (const m of Object.values(monsters)) for (const d of m.drops) itemIds.add(d.itemId);
+  itemIds.add(IDLE_STARTER_POTION.itemId); // 新角色背包裡的初心丸
   const slot = weaponId == null ? null : (db.prepare("SELECT equip_slot AS slot FROM items WHERE id = ?").get(weaponId) as { slot: string | null } | undefined);
   return {
     presetId,

@@ -1,27 +1,51 @@
 "use client";
 
-import { CheckIcon, FlameIcon, GemIcon, LockIcon, ShieldCheckIcon, SparklesIcon, TriangleAlertIcon } from "lucide-react";
+import {
+  CheckIcon,
+  FlameIcon,
+  FlaskConicalIcon,
+  FootprintsIcon,
+  GemIcon,
+  HardHatIcon,
+  LockIcon,
+  ShieldCheckIcon,
+  ShieldIcon,
+  ShirtIcon,
+  SparklesIcon,
+  SwordIcon,
+  TriangleAlertIcon,
+  type LucideIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { ItemIcon } from "@/components/common/item-icon";
+import { STAT_LABELS } from "@/components/stat-sim/labels";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { AWAKEN_PROB_TOTAL } from "@/configs/idle";
+import { AWAKEN_PROB_TOTAL, IDLE_GEAR_LINES, POTION_THRESHOLD_PCT, type IdleGearLine, type IdleGearSlot } from "@/configs/idle";
 import {
   awakenLevel,
   bagEntries,
   bagValue,
+  gearLine,
+  gearStatus,
   levelAfterFailure,
   nextAwakenStep,
+  ownedArmors,
+  previousGear,
   previousWeapon,
   weaponStatus,
+  wornGearAt,
   wornWeaponId,
   type BagEntry,
   type WeaponStatus,
 } from "@/lib/idle/armory";
-import type { IdleData, IdleState, IdleWeaponInfo } from "@/lib/idle/types";
+import type { IdleData, IdleGearInfo, IdleState, IdleWeaponInfo } from "@/lib/idle/types";
 import { formatNumber } from "@/lib/idle/view";
+import type { PanelBonus, StatKey } from "@/lib/types/stat-sim";
 import { cn } from "@/lib/utils";
+
+type SlotKey = "weapon" | IdleGearSlot;
 
 /** 高出目前等級這麼多的武器先不列，免得清單一路排到遠處。 */
 const LEVEL_AHEAD = 5;
@@ -39,10 +63,16 @@ export function InventoryTab({
   onRefine,
   onTake,
   onAwaken,
+  onTakeGear,
+  defense,
 }: {
   state: IdleState;
   data: IdleData;
   busy: boolean;
+  /** 兌換或換上一件防具。 */
+  onTakeGear: (item: IdleGearInfo) => void;
+  /** 面板的防禦與體力上限（含防具），顯示在裝備合計旁邊。 */
+  defense: { def: number; hpMax: number };
   /** 最近一次煉化或兌換的結果，給螢幕閱讀器念（也直接顯示在煉化值下面）。 */
   status: string | null;
   /** 操作失敗的訊息：放在煉化值旁邊，手機上也就在按鈕附近看得到。 */
@@ -55,10 +85,16 @@ export function InventoryTab({
 }) {
   const entries = bagEntries(state, data);
   const [picked, setPicked] = useState<number | null>(null);
+  const [slot, setSlot] = useState<SlotKey>("weapon");
   const selected = entries.find((e) => e.itemId === picked) ?? entries[0] ?? null;
   const total = bagValue(entries);
   const count = entries.reduce((n, e) => n + e.count, 0);
   const kept = entries.reduce((n, e) => (e.kept ? n + e.count : n), 0);
+  const keptKinds = [
+    entries.some((e) => e.potion != null) ? "回血藥" : null,
+    entries.some((e) => e.kept && e.potion == null) ? "魂石" : null,
+  ].filter(Boolean);
+  const keptLabel = keptKinds.join("、");
 
   const wornId = wornWeaponId(state, data);
   const worn = data.armory.find((w) => w.id === wornId);
@@ -103,7 +139,9 @@ export function InventoryTab({
                     {selected.name} <span className="text-muted-foreground tabular-nums">×{formatNumber(selected.count)}</span>
                   </div>
                   <div className="text-muted-foreground text-xs">
-                    {selected.kept ? (
+                    {selected.potion != null ? (
+                      `體力低於 ${POTION_THRESHOLD_PCT}% 時自動喝，每瓶回 ${formatNumber(selected.potion)}`
+                    ) : selected.kept ? (
                       "稀有材料，之後鑲嵌用得到"
                     ) : (
                       <>
@@ -113,7 +151,12 @@ export function InventoryTab({
                     )}
                   </div>
                 </div>
-                {selected.kept ? (
+                {selected.potion != null ? (
+                  <span className="text-celadon-ink border-border inline-flex h-6 items-center gap-1 rounded-md border px-2 text-xs">
+                    <FlaskConicalIcon className="size-3.5" aria-hidden />
+                    留著自動喝
+                  </span>
+                ) : selected.kept ? (
                   <span className="text-muted-foreground inline-flex items-center gap-1.5 text-xs">
                     <GemIcon className="size-3.5" aria-hidden />
                     先收著，不能煉化
@@ -129,7 +172,7 @@ export function InventoryTab({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="text-muted-foreground text-[13px]">
                 全部可煉 <b className="text-foreground font-mono tabular-nums">{formatNumber(total)}</b>
-                {kept > 0 && <span className="block text-xs">魂石 {formatNumber(kept)} 件先收著，不算</span>}
+                {kept > 0 && <span className="block text-xs">{keptLabel} {formatNumber(kept)} 件先收著，不算</span>}
               </span>
               <Button className="h-10 px-4" disabled={busy || total === 0} onClick={() => onRefine(null)}>
                 <FlameIcon aria-hidden />
@@ -146,7 +189,7 @@ export function InventoryTab({
       >
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 id="armory-title" className="font-heading text-lg font-bold">
-            兵器
+            裝備
           </h2>
           <span className="flex items-baseline gap-2">
             <span className="text-muted-foreground text-[13px]">煉化值</span>
@@ -163,37 +206,52 @@ export function InventoryTab({
           )}
         </div>
 
-        {worn && (
-          <WornWeapon
-            weapon={worn}
-            level={awakenLevel(state, worn.id)}
-            refine={state.refine ?? 0}
-            busy={busy}
-            onAwaken={() => onAwaken(worn)}
-          />
-        )}
+        <GearBar
+          state={state}
+          data={data}
+          weapon={worn ? { name: worn.name, iconUrl: worn.iconUrl } : data.weapon ? { name: data.weapon.name, iconUrl: null } : null}
+          slot={slot}
+          onSlot={setSlot}
+        />
+        <GearTotals state={state} data={data} defense={defense} />
 
-        {data.armory.length === 0 ? (
-          <p className="text-muted-foreground text-sm">這個武器流派還沒有可以兌換的武器。</p>
-        ) : (
-          <ul className="divide-border/70 divide-y">
-            {listed.map((w) => (
-              <WeaponRow
-                key={w.id}
-                weapon={w}
-                status={weaponStatus(w, state, data)}
-                prevName={previousWeapon(w, data)?.name ?? null}
-                awakened={awakenLevel(state, w.id)}
+        {slot === "weapon" ? (
+          <>
+            {worn && (
+              <WornWeapon
+                weapon={worn}
+                level={awakenLevel(state, worn.id)}
                 refine={state.refine ?? 0}
-                delta={Math.round(avg(w) - avg(worn))}
                 busy={busy}
-                onTake={() => onTake(w)}
+                onAwaken={() => onAwaken(worn)}
               />
-            ))}
-          </ul>
-        )}
-        {hidden && (
-          <p className="text-muted-foreground px-1 text-xs">Lv{state.level + LEVEL_AHEAD + 1} 以上的兵器先不列出。</p>
+            )}
+
+            {data.armory.length === 0 ? (
+              <p className="text-muted-foreground text-sm">這個武器流派還沒有可以兌換的武器。</p>
+            ) : (
+              <ul className="divide-border/70 divide-y">
+                {listed.map((w) => (
+                  <WeaponRow
+                    key={w.id}
+                    weapon={w}
+                    status={weaponStatus(w, state, data)}
+                    prevName={previousWeapon(w, data)?.name ?? null}
+                    awakened={awakenLevel(state, w.id)}
+                    refine={state.refine ?? 0}
+                    delta={Math.round(avg(w) - avg(worn))}
+                    busy={busy}
+                    onTake={() => onTake(w)}
+                  />
+                ))}
+              </ul>
+            )}
+            {hidden && (
+              <p className="text-muted-foreground px-1 text-xs">Lv{state.level + LEVEL_AHEAD + 1} 以上的兵器先不列出。</p>
+            )}
+          </>
+        ) : (
+          <GearPanel state={state} data={data} slot={slot} busy={busy} onTake={onTakeGear} />
         )}
       </section>
     </Card>
@@ -205,7 +263,7 @@ function BagSlot({ entry, active, onPick }: { entry: BagEntry; active: boolean; 
     <button
       type="button"
       aria-pressed={active}
-      aria-label={`${entry.name} ${entry.count} 個${entry.kept ? "，先收著不能煉化" : ""}`}
+      aria-label={`${entry.name} ${entry.count} 個${entry.potion != null ? "，留著自動喝" : entry.kept ? "，先收著不能煉化" : ""}`}
       title={entry.name}
       onClick={onPick}
       className={cn(
@@ -214,7 +272,11 @@ function BagSlot({ entry, active, onPick }: { entry: BagEntry; active: boolean; 
         active && "border-foreground bg-card hover:bg-card",
       )}
     >
-      {entry.kept && <GemIcon className="text-muted-foreground absolute top-1 left-1 size-3.5" aria-hidden />}
+      {entry.potion != null ? (
+        <FlaskConicalIcon className="text-celadon-ink absolute top-1 left-1 size-3.5" aria-hidden />
+      ) : (
+        entry.kept && <GemIcon className="text-muted-foreground absolute top-1 left-1 size-3.5" aria-hidden />
+      )}
       {entry.iconUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- hotlink 直連 img.hanshino.dev（同 ItemIcon）
         <img src={entry.iconUrl} alt="" loading="lazy" className="size-8 [image-rendering:pixelated]" />
@@ -395,7 +457,8 @@ function WeaponAction({
   busy,
   onTake,
 }: {
-  weapon: IdleWeaponInfo;
+  /** 武器或防具：只用到兌換價與需求等級。 */
+  weapon: Pick<IdleWeaponInfo, "value" | "level">;
   status: WeaponStatus;
   prevName: string | null;
   refine: number;
@@ -443,4 +506,256 @@ function WeaponAction({
         </Badge>
       );
   }
+}
+
+// ---------------------------------------------------------------------------
+// 防具
+// ---------------------------------------------------------------------------
+
+const SLOTS: { key: SlotKey; label: string; icon: LucideIcon }[] = [
+  { key: "weapon", label: "右手", icon: SwordIcon },
+  { key: "body", label: "身", icon: ShirtIcon },
+  { key: "cap", label: "頭", icon: HardHatIcon },
+  { key: "foot", label: "腳", icon: FootprintsIcon },
+  { key: "left", label: "左手", icon: ShieldIcon },
+];
+
+/** 防具卡上列的素質：負重不列。 */
+const SHOWN_STATS = (Object.keys(STAT_LABELS) as StatKey[]).filter((k) => k !== "weight");
+
+function statParts(stats: PanelBonus): [StatKey, number][] {
+  return SHOWN_STATS.flatMap((k) => (stats[k] ? [[k, stats[k]!] as [StatKey, number]] : []));
+}
+
+const statText = (stats: PanelBonus) => statParts(stats).map(([k, v]) => `${STAT_LABELS[k]} ${v}`).join(" · ") || "—";
+
+/** 上面那排五格：點哪格，下面就換成那一格的清單。 */
+function GearBar({
+  state,
+  data,
+  weapon,
+  slot,
+  onSlot,
+}: {
+  state: IdleState;
+  data: IdleData;
+  weapon: { name: string; iconUrl: string | null } | null;
+  slot: SlotKey;
+  onSlot: (slot: SlotKey) => void;
+}) {
+  return (
+    <div role="group" aria-label="部位" className="grid grid-cols-5 gap-1.5 sm:gap-2">
+      {SLOTS.map(({ key, label, icon: Icon }) => {
+        const blocked = key === "left" && data.twoHanded;
+        const item = key === "weapon" ? weapon : wornGearAt(state, data, key);
+        const name = blocked ? "雙手武器" : (item?.name ?? (key === "weapon" ? "空手" : "未裝備"));
+        const active = slot === key;
+        return (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={active}
+            aria-label={`${label}：${name}`}
+            onClick={() => onSlot(key)}
+            className={cn(
+              "border-border/60 bg-muted/50 hover:bg-muted grid min-h-[86px] content-start justify-items-center gap-0.5 rounded-lg border px-1 pt-2 pb-1.5 transition-colors",
+              "focus-visible:ring-ring outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+              active && "border-foreground bg-card hover:bg-card",
+            )}
+          >
+            <span className="text-muted-foreground text-[11px]">{label}</span>
+            <span className="grid size-9 place-items-center">
+              {item?.iconUrl && !blocked ? (
+                // eslint-disable-next-line @next/next/no-img-element -- hotlink 直連 img.hanshino.dev（同 ItemIcon）
+                <img src={item.iconUrl} alt="" className="size-8 [image-rendering:pixelated]" />
+              ) : blocked ? (
+                <LockIcon className="text-muted-foreground size-5 opacity-50" aria-hidden />
+              ) : (
+                <Icon className="text-muted-foreground size-5 opacity-55" aria-hidden />
+              )}
+            </span>
+            <span className={cn("max-w-full truncate text-xs", (!item || blocked) && "text-muted-foreground")}>{name}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** 身上防具的素質合計，加上面板的防禦與體力上限。 */
+function GearTotals({ state, data, defense }: { state: IdleState; data: IdleData; defense: { def: number; hpMax: number } }) {
+  const sum: PanelBonus = {};
+  for (const slot of ["body", "cap", "foot", "left"] as const) {
+    if (slot === "left" && data.twoHanded) continue;
+    const item = wornGearAt(state, data, slot);
+    for (const [k, v] of statParts(item?.stats ?? {})) sum[k] = (sum[k] ?? 0) + v;
+  }
+  const parts = statParts(sum);
+  return (
+    <p className="text-muted-foreground flex flex-wrap gap-x-3.5 gap-y-0.5 text-xs">
+      <span>身上防具合計</span>
+      {parts.length === 0 ? (
+        <span>還沒有穿防具</span>
+      ) : (
+        parts.map(([k, v]) => (
+          <span key={k}>
+            {STAT_LABELS[k]} <b className="text-foreground font-medium tabular-nums">+{formatNumber(v)}</b>
+          </span>
+        ))
+      )}
+      <span>
+        面板防禦 <b className="text-foreground font-medium tabular-nums">{formatNumber(Math.floor(defense.def))}</b>
+      </span>
+      <span>
+        體力上限 <b className="text-foreground font-medium tabular-nums">{formatNumber(defense.hpMax)}</b>
+      </span>
+    </p>
+  );
+}
+
+const SLOT_LABEL: Record<IdleGearSlot, string> = { body: "身", cap: "頭", foot: "腳", left: "左手" };
+const BODY_LINES = (Object.keys(IDLE_GEAR_LINES) as IdleGearLine[]).filter((l) => IDLE_GEAR_LINES[l].slot === "body");
+const LINE_HINT: Partial<Record<IdleGearLine, string>> = { armor: "防禦高", robe: "護勁高" };
+
+/** 一個防具部位：身上這件 + 兌換清單（一件一件往上換，等級不到上鎖）。身那格多一個甲／袍切換。 */
+function GearPanel({
+  state,
+  data,
+  slot,
+  busy,
+  onTake,
+}: {
+  state: IdleState;
+  data: IdleData;
+  slot: IdleGearSlot;
+  busy: boolean;
+  onTake: (item: IdleGearInfo) => void;
+}) {
+  const worn = wornGearAt(state, data, slot);
+  const [bodyLine, setBodyLine] = useState<IdleGearLine>(() =>
+    worn && slot === "body" ? worn.line : (BODY_LINES[0] ?? "armor"),
+  );
+
+  if (slot === "left" && data.twoHanded) {
+    return (
+      <div className="border-border text-muted-foreground flex items-start gap-2.5 rounded-lg border border-dashed p-3.5 text-[13px]">
+        <LockIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <p>
+          <b className="text-foreground font-medium">拳套用雙手，不能裝盾。</b>
+          <br />
+          換成刀、劍或匕首流派後就能兌換盾牌。
+        </p>
+      </div>
+    );
+  }
+
+  const lineKey: IdleGearLine =
+    slot === "body" ? bodyLine : ((Object.keys(IDLE_GEAR_LINES) as IdleGearLine[]).find((l) => IDLE_GEAR_LINES[l].slot === slot) ?? "cap");
+  const line = gearLine(data, lineKey);
+  const wornHere = worn && worn.line === lineKey ? worn : null;
+  const wornIndex = wornHere ? line.findIndex((g) => g.id === wornHere.id) : -1;
+  const owned = ownedArmors(state);
+  // 比身上這件弱、已經擁有的（含新手裝）不列；太遠的等級先藏起來。
+  const candidates = line.filter((g, i) => g.id !== wornHere?.id && !(i < wornIndex && owned.includes(g.id)));
+  const near = candidates.filter((g) => g.level <= state.level + LEVEL_AHEAD);
+  // 附近等級都沒有東西（例如 Lv1 的甲線）時，至少列出下一件，看得到要練到幾級。
+  const listed = near.length > 0 ? near : candidates.slice(0, 1);
+  const firstHidden = candidates.find((g) => !listed.includes(g));
+  const refine = state.refine ?? 0;
+  const FallbackIcon = SLOTS.find((s) => s.key === slot)?.icon ?? ShirtIcon;
+
+  return (
+    <>
+      {slot === "body" && BODY_LINES.length > 1 && (
+        <div role="group" aria-label="衣服種類" className="border-border bg-muted/50 inline-flex gap-0.5 rounded-lg border p-0.5">
+          {BODY_LINES.map((l) => (
+            <button
+              key={l}
+              type="button"
+              aria-pressed={bodyLine === l}
+              onClick={() => setBodyLine(l)}
+              className={cn(
+                "text-muted-foreground rounded-md px-3 py-1 text-[13px] max-sm:py-2",
+                "focus-visible:ring-ring outline-none focus-visible:ring-2",
+                bodyLine === l && "bg-card text-foreground font-medium shadow-xs",
+              )}
+            >
+              {IDLE_GEAR_LINES[l].label}
+              {LINE_HINT[l] && <small className="ml-1 text-[11px] opacity-85">{LINE_HINT[l]}</small>}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="border-border/60 bg-muted/50 flex items-center gap-3.5 rounded-lg border p-3.5">
+        {wornHere ? (
+          <ItemIcon image={icon(wornHere.iconUrl)} alt="" className="bg-card size-14" pixelated />
+        ) : (
+          <span className="border-border bg-card grid size-14 shrink-0 place-items-center rounded-lg border">
+            <FallbackIcon className="text-muted-foreground size-6 opacity-50" aria-hidden />
+          </span>
+        )}
+        <div className="min-w-0">
+          <div className="text-muted-foreground text-xs">{SLOT_LABEL[slot]}</div>
+          {wornHere ? (
+            <>
+              <div className="text-base font-bold">{wornHere.name}</div>
+              <div className="text-muted-foreground text-xs">{statText(wornHere.stats)}</div>
+            </>
+          ) : (
+            <>
+              <div className="text-base font-medium">
+                {slot === "body" && worn ? `${IDLE_GEAR_LINES[lineKey].label}線還沒有換過` : "空著"}
+              </div>
+              <div className="text-muted-foreground text-xs">
+                {slot === "body" && worn ? `身上穿的是${worn.name}` : "兌換下面的防具就會穿上"}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      {line.length === 0 ? (
+        <p className="text-muted-foreground text-sm">這個部位還沒有可以兌換的防具。</p>
+      ) : (
+        <ul className="divide-border/70 divide-y">
+          {listed.map((g) => {
+            const status = gearStatus(g, state, data);
+            if (status === "blocked") return null;
+            const dim = status === "locked" || status === "needs-prev";
+            const delta = statParts(g.stats).flatMap(([k, v]) => {
+              const d = v - (worn?.stats[k] ?? 0);
+              return d === 0 ? [] : [[k, d] as [StatKey, number]];
+            });
+            return (
+              <li key={g.id} className="flex min-h-14 items-center gap-3 py-2.5">
+                <ItemIcon image={icon(g.iconUrl)} alt="" className={cn("size-9 border-0 bg-transparent", dim && "opacity-45 grayscale")} pixelated />
+                <div className="min-w-0 flex-1">
+                  <div className={cn("text-sm", dim ? "text-muted-foreground font-normal" : "font-medium")}>{g.name}</div>
+                  <div className="text-muted-foreground text-xs">
+                    <span className="tabular-nums">Lv{g.level}</span> · {statText(g.stats)}
+                    {!dim &&
+                      delta.map(([k, d]) => (
+                        <span key={k} className={cn("ml-1.5 whitespace-nowrap tabular-nums", d > 0 ? "text-celadon-ink" : "text-muted-foreground")}>
+                          {STAT_LABELS[k]} <span className="font-mono">{d > 0 ? `+${d}` : d}</span>
+                        </span>
+                      ))}
+                  </div>
+                </div>
+                <WeaponAction
+                  weapon={g}
+                  status={status}
+                  prevName={previousGear(g, data)?.name ?? null}
+                  refine={refine}
+                  busy={busy}
+                  onTake={() => onTake(g)}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {firstHidden && <p className="text-muted-foreground px-1 text-xs">Lv{firstHidden.level} 以上的防具先不列出。</p>}
+    </>
+  );
 }

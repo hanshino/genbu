@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogPopup, DialogTitle } from "@/components/ui/dialog";
 import { bagEntries } from "@/lib/idle/armory";
 import type { IdleData, IdleSummary } from "@/lib/idle/types";
-import { formatNumber, formatOfflineDuration } from "@/lib/idle/view";
+import { DOWN_TICKS } from "@/configs/idle";
+import { formatNumber, formatOfflineDuration, ticksToMs } from "@/lib/idle/view";
+
+const downSeconds = Math.round(ticksToMs(DOWN_TICKS) / 1000);
 import { cn } from "@/lib/utils";
 
 function Stat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
@@ -24,12 +27,14 @@ export function OfflineDialog({
   summary,
   stageName,
   items,
+  potionName,
   onClose,
   onAllocate,
 }: {
   summary: IdleSummary | null;
   stageName: string;
   items: IdleData["items"];
+  potionName: string;
   onClose: () => void;
   onAllocate: () => void;
 }) {
@@ -62,7 +67,21 @@ export function OfflineDialog({
               />
               <Stat label="金錢" value={`+${formatNumber(summary.money)}`} />
               <Stat label="新屬性點" value={`${summary.pointsGained} 點`} accent={summary.pointsGained > 0} />
+              {summary.deaths > 0 && (
+                <div className="border-border/60 col-span-2 flex items-center justify-between gap-3 rounded-lg border p-3">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-muted-foreground text-xs">倒地</span>
+                    <small className="text-muted-foreground text-xs">每次約 {downSeconds} 秒沒在練</small>
+                  </div>
+                  <b className="text-xl tabular-nums">{formatNumber(summary.deaths)} 次</b>
+                </div>
+              )}
             </div>
+            {summary.potions > 0 && (
+              <p className="text-muted-foreground mt-3 text-[13px]">
+                喝掉{potionName} {formatNumber(summary.potions)} 瓶。
+              </p>
+            )}
             {loot.length > 0 && (
               <div className="border-border/60 mt-3 rounded-lg border p-3">
                 <span className="text-muted-foreground text-xs">掉落物，已收進背包</span>
