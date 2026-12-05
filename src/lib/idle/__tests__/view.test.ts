@@ -186,6 +186,8 @@ describe("離線摘要", () => {
     pointsGained: 3,
     blocked: false,
     loot: {},
+    deaths: 0,
+    potions: 0,
   };
   it("太短或沒事發生不打擾", () => {
     expect(offlineWorthShowing(base)).toBe(true);

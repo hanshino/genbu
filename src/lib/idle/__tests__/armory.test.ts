@@ -6,13 +6,19 @@ import {
   bagEntries,
   bagValue,
   bestOwnedWeapon,
+  gearLine,
+  gearStatus,
   levelAfterFailure,
   nextAwakenStep,
+  potionCount,
+  previousGear,
   refineItems,
+  takeGear,
   takeWeapon,
   weaponStatus,
+  wornGearAt,
 } from "../armory";
-import type { IdleState } from "../types";
+import type { IdleGearInfo, IdleState } from "../types";
 import { SWORD_ARMORY, makeData, makeState } from "./fixtures";
 
 const data = makeData();
@@ -170,5 +176,90 @@ describe("bestOwnedWeapon", () => {
     expect(bestOwnedWeapon([20002, 20008, 20101], "BLADE", 20001)).toBe(20002);
     expect(bestOwnedWeapon([20102, 20121], "SWORD", 20101)).toBe(20121);
     expect(IDLE_WEAPON_LADDERS.BLADE.indexOf(20002)).toBeGreaterThan(IDLE_WEAPON_LADDERS.BLADE.indexOf(20008));
+  });
+});
+
+describe("防具", () => {
+  const g = (id: number, name: string, slot: IdleGearInfo["slot"], line: IdleGearInfo["line"], level: number, value: number): IdleGearInfo => ({
+    id, name, slot, line, level, value, iconUrl: null, typeName: null, stats: { def: level },
+  });
+  const LEATHER = g(21042, "短皮衣", "body", "armor", 7, 75);
+  const LIGHT = g(21043, "輕布衣", "body", "armor", 12, 300);
+  const VINE = g(21062, "藤布袍", "body", "robe", 7, 80);
+  const HAT = g(20901, "布帽", "cap", "cap", 1, 10);
+  const SHIELD = g(20801, "木盾", "left", "shield", 1, 20);
+  const gearData = makeData({ gear: [LEATHER, LIGHT, VINE, HAT, SHIELD], twoHanded: false });
+  const base = { level: 12, refine: 1000 };
+
+  it("每條線各自排序；前一件只看同一條線", () => {
+    expect(gearLine(gearData, "armor")).toEqual([LEATHER, LIGHT]);
+    expect(previousGear(LIGHT, gearData)).toBe(LEATHER);
+    expect(previousGear(LEATHER, gearData)).toBeNull();
+    expect(previousGear(VINE, gearData)).toBeNull();
+  });
+
+  it("狀態：穿著、擁有、等級不足、要先換前一件、可兌換、煉化值不夠、雙手武器擋盾", () => {
+    const state = { ...base, gear: { body: LEATHER.id }, armors: [LEATHER.id, VINE.id] };
+    expect(gearStatus(LEATHER, state, gearData)).toBe("worn");
+    expect(gearStatus(VINE, state, gearData)).toBe("owned");
+    expect(gearStatus(LIGHT, { ...state, level: 11 }, gearData)).toBe("locked");
+    expect(gearStatus(LIGHT, { ...base }, gearData)).toBe("needs-prev");
+    expect(gearStatus(LIGHT, state, gearData)).toBe("buyable");
+    expect(gearStatus(LIGHT, { ...state, refine: 299 }, gearData)).toBe("short");
+    expect(gearStatus(SHIELD, state, gearData)).toBe("buyable");
+    expect(gearStatus(SHIELD, state, { ...gearData, twoHanded: true })).toBe("blocked");
+  });
+
+  it("兌換：扣煉化值、記進已兌換、穿上；別的部位不動", () => {
+    const result = takeGear({ ...base, gear: { cap: HAT.id }, armors: [HAT.id] }, gearData, LEATHER.id);
+    expect(result).toEqual({
+      changes: { gear: { cap: HAT.id, body: LEATHER.id }, armors: [HAT.id, LEATHER.id], refine: 925 },
+      bought: true,
+      item: LEATHER,
+    });
+  });
+
+  it("換回已擁有的：不扣煉化值；甲袍共用身這格", () => {
+    const state = { ...base, gear: { body: VINE.id }, armors: [LEATHER.id, VINE.id] };
+    expect(takeGear(state, gearData, LEATHER.id)).toEqual({
+      changes: { gear: { body: LEATHER.id }, armors: [LEATHER.id, VINE.id], refine: 1000 },
+      bought: false,
+      item: LEATHER,
+    });
+    expect(wornGearAt(state, gearData, "body")).toBe(VINE);
+    expect(wornGearAt(state, gearData, "cap")).toBeNull();
+    expect(wornGearAt({ gear: { cap: 99999 } }, gearData, "cap")).toBeNull();
+  });
+
+  it("拒絕：不在清單、雙手武器裝盾、已穿著、等級不足、要先換前一件、煉化值不夠", () => {
+    const state = { ...base, gear: { body: LEATHER.id }, armors: [LEATHER.id] };
+    expect(takeGear(state, gearData, 20101)).toBe("這件防具不能兌換。");
+    expect(takeGear(state, { ...gearData, twoHanded: true }, SHIELD.id)).toBe("拳套用雙手，不能裝盾。");
+    expect(takeGear(state, gearData, LEATHER.id)).toBe("已經穿著短皮衣了。");
+    expect(takeGear({ ...state, level: 7 }, gearData, LIGHT.id)).toBe("需要 Lv12 才能穿輕布衣。");
+    expect(takeGear({ ...base }, gearData, LIGHT.id)).toBe("要先兌換短皮衣。");
+    expect(takeGear({ ...state, refine: 100 }, gearData, LIGHT.id)).toBe("煉化值不夠，還差 200。");
+  });
+});
+
+describe("回血藥", () => {
+  const potionData = makeData({ potions: { 26069: 30 } });
+
+  it("藥排最前面、標成先收著、不算進可煉的煉化值；potionCount 只數藥", () => {
+    const entries = bagEntries({ bag: { "26069": 4, "26861": 1, "12345": 2 } }, potionData);
+    expect(entries.map((e) => [e.itemId, e.potion, e.kept])).toEqual([
+      [26069, 30, true],
+      [26861, null, true],
+      [12345, null, false],
+    ]);
+    expect(bagValue(entries)).toBe(0);
+    expect(potionCount({ bag: { "26069": 4, "26861": 1 } }, potionData)).toBe(4);
+    expect(potionCount({}, potionData)).toBe(0);
+  });
+
+  it("全部煉化跳過藥；指定煉藥被拒絕", () => {
+    expect(refineItems({ bag: { "26069": 4 } }, potionData, null)).toBe("背包裡沒有可以煉化的道具。");
+    const name = potionData.items[26069].name;
+    expect(refineItems({ bag: { "26069": 4 } }, potionData, 26069)).toBe(`${name}留著自動喝，不能煉化。`);
   });
 });

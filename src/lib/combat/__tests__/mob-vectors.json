@@ -1,0 +1,13544 @@
+{
+ "chance": [
+  {
+   "BaseHit": 1,
+   "Dodge": 0,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 0,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 0,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 0,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 0,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 0,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 1,
+   "Parry": 0,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 1,
+   "Parry": 1,
+   "Expected": 94
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 1,
+   "Parry": 7,
+   "Expected": 88
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 1,
+   "Parry": 30,
+   "Expected": 66
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 1,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 1,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 30,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 30,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 30,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 30,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 30,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 30,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 51,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 51,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 51,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 51,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 51,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 51,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 61,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 61,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 61,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 61,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 61,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 61,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 67,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 67,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 67,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 67,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 67,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 67,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 90,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 90,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 90,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 90,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 90,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 90,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 130,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 130,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 130,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 130,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 130,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 130,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 400,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 400,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 400,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 400,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 400,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 400,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 3000,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 3000,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 3000,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 3000,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 3000,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1,
+   "Dodge": 3000,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 0,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 0,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 0,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 0,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 0,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 0,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 1,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 1,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 1,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 1,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 1,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 1,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 30,
+   "Parry": 0,
+   "Expected": 27
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 30,
+   "Parry": 1,
+   "Expected": 26
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 30,
+   "Parry": 7,
+   "Expected": 25
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 30,
+   "Parry": 30,
+   "Expected": 18
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 30,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 30,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 51,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 51,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 51,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 51,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 51,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 51,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 61,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 61,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 61,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 61,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 61,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 61,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 67,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 67,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 67,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 67,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 67,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 67,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 90,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 90,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 90,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 90,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 90,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 90,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 130,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 130,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 130,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 130,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 130,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 130,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 400,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 400,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 400,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 400,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 400,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 400,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 3000,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 3000,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 3000,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 3000,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 3000,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 20,
+   "Dodge": 3000,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 0,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 0,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 0,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 0,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 0,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 0,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 1,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 1,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 1,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 1,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 1,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 1,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 30,
+   "Parry": 0,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 30,
+   "Parry": 1,
+   "Expected": 94
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 30,
+   "Parry": 7,
+   "Expected": 88
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 30,
+   "Parry": 30,
+   "Expected": 66
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 30,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 30,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 51,
+   "Parry": 0,
+   "Expected": 77
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 51,
+   "Parry": 1,
+   "Expected": 76
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 51,
+   "Parry": 7,
+   "Expected": 71
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 51,
+   "Parry": 30,
+   "Expected": 53
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 51,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 51,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 61,
+   "Parry": 0,
+   "Expected": 36
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 61,
+   "Parry": 1,
+   "Expected": 35
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 61,
+   "Parry": 7,
+   "Expected": 33
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 61,
+   "Parry": 30,
+   "Expected": 25
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 61,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 61,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 67,
+   "Parry": 0,
+   "Expected": 32
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 67,
+   "Parry": 1,
+   "Expected": 31
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 67,
+   "Parry": 7,
+   "Expected": 29
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 67,
+   "Parry": 30,
+   "Expected": 22
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 67,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 67,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 90,
+   "Parry": 0,
+   "Expected": 14
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 90,
+   "Parry": 1,
+   "Expected": 13
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 90,
+   "Parry": 7,
+   "Expected": 13
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 90,
+   "Parry": 30,
+   "Expected": 9
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 90,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 90,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 130,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 130,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 130,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 130,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 130,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 130,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 400,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 400,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 400,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 400,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 400,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 400,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 3000,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 3000,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 3000,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 3000,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 3000,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 46,
+   "Dodge": 3000,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 0,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 0,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 0,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 0,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 0,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 0,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 1,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 1,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 1,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 1,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 1,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 1,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 30,
+   "Parry": 0,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 30,
+   "Parry": 1,
+   "Expected": 94
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 30,
+   "Parry": 7,
+   "Expected": 88
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 30,
+   "Parry": 30,
+   "Expected": 66
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 30,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 30,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 51,
+   "Parry": 0,
+   "Expected": 80
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 51,
+   "Parry": 1,
+   "Expected": 79
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 51,
+   "Parry": 7,
+   "Expected": 74
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 51,
+   "Parry": 30,
+   "Expected": 56
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 51,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 51,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 61,
+   "Parry": 0,
+   "Expected": 36
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 61,
+   "Parry": 1,
+   "Expected": 35
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 61,
+   "Parry": 7,
+   "Expected": 33
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 61,
+   "Parry": 30,
+   "Expected": 25
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 61,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 61,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 67,
+   "Parry": 0,
+   "Expected": 36
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 67,
+   "Parry": 1,
+   "Expected": 35
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 67,
+   "Parry": 7,
+   "Expected": 33
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 67,
+   "Parry": 30,
+   "Expected": 25
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 67,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 67,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 90,
+   "Parry": 0,
+   "Expected": 14
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 90,
+   "Parry": 1,
+   "Expected": 13
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 90,
+   "Parry": 7,
+   "Expected": 13
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 90,
+   "Parry": 30,
+   "Expected": 9
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 90,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 90,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 130,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 130,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 130,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 130,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 130,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 130,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 400,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 400,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 400,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 400,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 400,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 400,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 3000,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 3000,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 3000,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 3000,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 3000,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 48,
+   "Dodge": 3000,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 0,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 0,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 0,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 0,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 0,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 0,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 1,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 1,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 1,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 1,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 1,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 1,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 30,
+   "Parry": 0,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 30,
+   "Parry": 1,
+   "Expected": 94
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 30,
+   "Parry": 7,
+   "Expected": 88
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 30,
+   "Parry": 30,
+   "Expected": 66
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 30,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 30,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 51,
+   "Parry": 0,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 51,
+   "Parry": 1,
+   "Expected": 94
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 51,
+   "Parry": 7,
+   "Expected": 88
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 51,
+   "Parry": 30,
+   "Expected": 66
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 51,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 51,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 61,
+   "Parry": 0,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 61,
+   "Parry": 1,
+   "Expected": 94
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 61,
+   "Parry": 7,
+   "Expected": 88
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 61,
+   "Parry": 30,
+   "Expected": 66
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 61,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 61,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 67,
+   "Parry": 0,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 67,
+   "Parry": 1,
+   "Expected": 94
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 67,
+   "Parry": 7,
+   "Expected": 88
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 67,
+   "Parry": 30,
+   "Expected": 66
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 67,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 67,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 90,
+   "Parry": 0,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 90,
+   "Parry": 1,
+   "Expected": 94
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 90,
+   "Parry": 7,
+   "Expected": 88
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 90,
+   "Parry": 30,
+   "Expected": 66
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 90,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 90,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 130,
+   "Parry": 0,
+   "Expected": 36
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 130,
+   "Parry": 1,
+   "Expected": 35
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 130,
+   "Parry": 7,
+   "Expected": 33
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 130,
+   "Parry": 30,
+   "Expected": 25
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 130,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 130,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 400,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 400,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 400,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 400,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 400,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 400,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 3000,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 3000,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 3000,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 3000,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 3000,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 100,
+   "Dodge": 3000,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 0,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 0,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 0,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 0,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 0,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 0,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 1,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 1,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 1,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 1,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 1,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 1,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 30,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 30,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 30,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 30,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 30,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 30,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 51,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 51,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 51,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 51,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 51,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 51,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 61,
+   "Parry": 0,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 61,
+   "Parry": 1,
+   "Expected": 94
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 61,
+   "Parry": 7,
+   "Expected": 88
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 61,
+   "Parry": 30,
+   "Expected": 66
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 61,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 61,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 67,
+   "Parry": 0,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 67,
+   "Parry": 1,
+   "Expected": 94
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 67,
+   "Parry": 7,
+   "Expected": 88
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 67,
+   "Parry": 30,
+   "Expected": 66
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 67,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 67,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 90,
+   "Parry": 0,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 90,
+   "Parry": 1,
+   "Expected": 94
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 90,
+   "Parry": 7,
+   "Expected": 88
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 90,
+   "Parry": 30,
+   "Expected": 66
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 90,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 90,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 130,
+   "Parry": 0,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 130,
+   "Parry": 1,
+   "Expected": 94
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 130,
+   "Parry": 7,
+   "Expected": 88
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 130,
+   "Parry": 30,
+   "Expected": 66
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 130,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 130,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 400,
+   "Parry": 0,
+   "Expected": 36
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 400,
+   "Parry": 1,
+   "Expected": 35
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 400,
+   "Parry": 7,
+   "Expected": 33
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 400,
+   "Parry": 30,
+   "Expected": 25
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 400,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 400,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 3000,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 3000,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 3000,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 3000,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 3000,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 300,
+   "Dodge": 3000,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 0,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 0,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 0,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 0,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 0,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 0,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 1,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 1,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 1,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 1,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 1,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 1,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 30,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 30,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 30,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 30,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 30,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 30,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 51,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 51,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 51,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 51,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 51,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 51,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 61,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 61,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 61,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 61,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 61,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 61,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 67,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 67,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 67,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 67,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 67,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 67,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 90,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 90,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 90,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 90,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 90,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 90,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 130,
+   "Parry": 0,
+   "Expected": 96
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 130,
+   "Parry": 1,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 130,
+   "Parry": 7,
+   "Expected": 89
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 130,
+   "Parry": 30,
+   "Expected": 67
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 130,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 130,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 400,
+   "Parry": 0,
+   "Expected": 95
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 400,
+   "Parry": 1,
+   "Expected": 94
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 400,
+   "Parry": 7,
+   "Expected": 88
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 400,
+   "Parry": 30,
+   "Expected": 66
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 400,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 400,
+   "Parry": 150,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 3000,
+   "Parry": 0,
+   "Expected": 5
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 3000,
+   "Parry": 1,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 3000,
+   "Parry": 7,
+   "Expected": 4
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 3000,
+   "Parry": 30,
+   "Expected": 3
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 3000,
+   "Parry": 100,
+   "Expected": 0
+  },
+  {
+   "BaseHit": 1200,
+   "Dodge": 3000,
+   "Parry": 150,
+   "Expected": 0
+  }
+ ],
+ "physical": [
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 0,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 3,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 15,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 47,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 0,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 3,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 15,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 47,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 0,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 3,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 15,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 47,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 0,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 3,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 15,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 47,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 0,
+   "Expected": 2
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 3,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 15,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 47,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 0,
+   "Expected": 2
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 3,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 15,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 47,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 0,
+   "Expected": 2
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 3,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 15,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 47,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 0,
+   "Expected": 2
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 3,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 15,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 47,
+   "Expected": 1
+  },
+  {
+   "Base": 1,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 0,
+   "Expected": 17
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 3,
+   "Expected": 15
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 15,
+   "Expected": 9
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 47,
+   "Expected": 1
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 0,
+   "Expected": 17
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 3,
+   "Expected": 15
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 15,
+   "Expected": 9
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 47,
+   "Expected": 1
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 0,
+   "Expected": 17
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 3,
+   "Expected": 15
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 15,
+   "Expected": 9
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 47,
+   "Expected": 1
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 0,
+   "Expected": 17
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 3,
+   "Expected": 15
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 15,
+   "Expected": 9
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 47,
+   "Expected": 1
+  },
+  {
+   "Base": 17,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 0,
+   "Expected": 34
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 3,
+   "Expected": 32
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 15,
+   "Expected": 26
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 47,
+   "Expected": 8
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 0,
+   "Expected": 34
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 3,
+   "Expected": 32
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 15,
+   "Expected": 26
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 47,
+   "Expected": 8
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 0,
+   "Expected": 34
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 3,
+   "Expected": 32
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 15,
+   "Expected": 26
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 47,
+   "Expected": 8
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 0,
+   "Expected": 34
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 3,
+   "Expected": 32
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 15,
+   "Expected": 26
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 47,
+   "Expected": 9
+  },
+  {
+   "Base": 17,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 0,
+   "Expected": 21
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 3,
+   "Expected": 19
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 15,
+   "Expected": 13
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 47,
+   "Expected": 1
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 0,
+   "Expected": 21
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 3,
+   "Expected": 19
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 15,
+   "Expected": 13
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 47,
+   "Expected": 1
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 0,
+   "Expected": 21
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 3,
+   "Expected": 19
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 15,
+   "Expected": 13
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 47,
+   "Expected": 1
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 0,
+   "Expected": 21
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 3,
+   "Expected": 19
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 15,
+   "Expected": 13
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 47,
+   "Expected": 1
+  },
+  {
+   "Base": 21,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 0,
+   "Expected": 42
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 3,
+   "Expected": 40
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 15,
+   "Expected": 33
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 47,
+   "Expected": 15
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 0,
+   "Expected": 42
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 3,
+   "Expected": 40
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 15,
+   "Expected": 33
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 47,
+   "Expected": 15
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 0,
+   "Expected": 42
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 3,
+   "Expected": 40
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 15,
+   "Expected": 33
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 47,
+   "Expected": 15
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 0,
+   "Expected": 42
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 3,
+   "Expected": 40
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 15,
+   "Expected": 34
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 47,
+   "Expected": 17
+  },
+  {
+   "Base": 21,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 300,
+   "Expected": 1
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 0,
+   "Expected": 250
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 3,
+   "Expected": 247
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 15,
+   "Expected": 235
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 47,
+   "Expected": 205
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 300,
+   "Expected": 6
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 0,
+   "Expected": 250
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 3,
+   "Expected": 247
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 15,
+   "Expected": 236
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 47,
+   "Expected": 206
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 300,
+   "Expected": 10
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 0,
+   "Expected": 250
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 3,
+   "Expected": 247
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 15,
+   "Expected": 236
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 47,
+   "Expected": 208
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 300,
+   "Expected": 16
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 0,
+   "Expected": 250
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 3,
+   "Expected": 248
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 15,
+   "Expected": 239
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 47,
+   "Expected": 216
+  },
+  {
+   "Base": 250,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 300,
+   "Expected": 46
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 0,
+   "Expected": 500
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 3,
+   "Expected": 496
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 15,
+   "Expected": 478
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 47,
+   "Expected": 434
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 300,
+   "Expected": 163
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 0,
+   "Expected": 500
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 3,
+   "Expected": 496
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 15,
+   "Expected": 479
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 47,
+   "Expected": 436
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 300,
+   "Expected": 171
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 0,
+   "Expected": 500
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 3,
+   "Expected": 496
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 15,
+   "Expected": 480
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 47,
+   "Expected": 440
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 300,
+   "Expected": 183
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 0,
+   "Expected": 500
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 3,
+   "Expected": 497
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 15,
+   "Expected": 486
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 47,
+   "Expected": 456
+  },
+  {
+   "Base": 250,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 300,
+   "Expected": 242
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 0,
+   "Expected": 4000
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 3,
+   "Expected": 3975
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 15,
+   "Expected": 3877
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 47,
+   "Expected": 3636
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 1,
+   "Defence": 300,
+   "Expected": 2359
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 0,
+   "Expected": 4000
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 3,
+   "Expected": 3976
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 15,
+   "Expected": 3884
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 47,
+   "Expected": 3656
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 8,
+   "Defence": 300,
+   "Expected": 2421
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 0,
+   "Expected": 4000
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 3,
+   "Expected": 3979
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 15,
+   "Expected": 3895
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 47,
+   "Expected": 3686
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 20,
+   "Defence": 300,
+   "Expected": 2516
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 0,
+   "Expected": 4000
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 3,
+   "Expected": 3988
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 15,
+   "Expected": 3939
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 47,
+   "Expected": 3813
+  },
+  {
+   "Base": 4000,
+   "Mult": 100,
+   "Level": 120,
+   "Defence": 300,
+   "Expected": 2992
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 0,
+   "Expected": 8000
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 3,
+   "Expected": 7951
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 15,
+   "Expected": 7762
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 47,
+   "Expected": 7295
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 1,
+   "Defence": 300,
+   "Expected": 4868
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 0,
+   "Expected": 8000
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 3,
+   "Expected": 7954
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 15,
+   "Expected": 7776
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 47,
+   "Expected": 7336
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 8,
+   "Defence": 300,
+   "Expected": 4992
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 0,
+   "Expected": 8000
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 3,
+   "Expected": 7959
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 15,
+   "Expected": 7797
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 47,
+   "Expected": 7395
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 20,
+   "Defence": 300,
+   "Expected": 5183
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 0,
+   "Expected": 8000
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 3,
+   "Expected": 7977
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 15,
+   "Expected": 7885
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 47,
+   "Expected": 7649
+  },
+  {
+   "Base": 4000,
+   "Mult": 200,
+   "Level": 120,
+   "Defence": 300,
+   "Expected": 6135
+  }
+ ],
+ "hit": [
+  {
+   "DamageMin": 19,
+   "DamageMax": 25,
+   "Hit": 175,
+   "Critical": 10,
+   "Level": 19,
+   "Def": 103,
+   "Dodge": 41,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     85
+    ],
+    [
+     100,
+     13
+    ],
+    [
+     7,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 24,
+   "DamageMax": 25,
+   "Hit": 62,
+   "Critical": 11,
+   "Level": 9,
+   "Def": 38,
+   "Dodge": 87,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     55
+    ],
+    [
+     100,
+     18
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 3
+  },
+  {
+   "DamageMin": 33,
+   "DamageMax": 41,
+   "Hit": 44,
+   "Critical": 10,
+   "Level": 19,
+   "Def": 62,
+   "Dodge": 57,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     46
+    ],
+    [
+     100,
+     48
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 41,
+   "DamageMax": 47,
+   "Hit": 141,
+   "Critical": 10,
+   "Level": 25,
+   "Def": 55,
+   "Dodge": 128,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     83
+    ],
+    [
+     100,
+     15
+    ],
+    [
+     7,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 10
+  },
+  {
+   "DamageMin": 18,
+   "DamageMax": 20,
+   "Hit": 81,
+   "Critical": 8,
+   "Level": 11,
+   "Def": 57,
+   "Dodge": 51,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     47
+    ],
+    [
+     100,
+     26
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 29,
+   "DamageMax": 30,
+   "Hit": 119,
+   "Critical": 7,
+   "Level": 19,
+   "Def": 11,
+   "Dodge": 197,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     19
+    ],
+    [
+     100,
+     28
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 59,
+   "DamageMax": 68,
+   "Hit": 23,
+   "Critical": 1,
+   "Level": 40,
+   "Def": 29,
+   "Dodge": 151,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     77
+    ],
+    [
+     100,
+     86
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 21,
+   "DamageMax": 24,
+   "Hit": 12,
+   "Critical": 9,
+   "Level": 19,
+   "Def": 41,
+   "Dodge": 64,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     96
+    ],
+    [
+     100,
+     1
+    ],
+    [
+     4,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 2
+  },
+  {
+   "DamageMin": 21,
+   "DamageMax": 21,
+   "Hit": 13,
+   "Critical": 5,
+   "Level": 16,
+   "Def": 96,
+   "Dodge": 84,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     62
+    ],
+    [
+     100,
+     78
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 5,
+   "DamageMax": 7,
+   "Hit": 147,
+   "Critical": 9,
+   "Level": 37,
+   "Def": 80,
+   "Dodge": 168,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     36
+    ],
+    [
+     100,
+     56
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 28,
+   "DamageMax": 31,
+   "Hit": 32,
+   "Critical": 7,
+   "Level": 15,
+   "Def": 37,
+   "Dodge": 29,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     94
+    ],
+    [
+     100,
+     20
+    ],
+    [
+     4,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 8
+  },
+  {
+   "DamageMin": 40,
+   "DamageMax": 44,
+   "Hit": 191,
+   "Critical": 10,
+   "Level": 37,
+   "Def": 28,
+   "Dodge": 31,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     99
+    ],
+    [
+     100,
+     43
+    ],
+    [
+     5,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 26
+  },
+  {
+   "DamageMin": 58,
+   "DamageMax": 60,
+   "Hit": 25,
+   "Critical": 11,
+   "Level": 31,
+   "Def": 26,
+   "Dodge": 52,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     96
+    ],
+    [
+     100,
+     16
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 46,
+   "DamageMax": 54,
+   "Hit": 143,
+   "Critical": 11,
+   "Level": 23,
+   "Def": 112,
+   "Dodge": 135,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     92
+    ],
+    [
+     100,
+     11
+    ],
+    [
+     9,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 44,
+   "DamageMax": 48,
+   "Hit": 30,
+   "Critical": 0,
+   "Level": 1,
+   "Def": 6,
+   "Dodge": 129,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     22
+    ],
+    [
+     100,
+     90
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 1,
+   "DamageMax": 9,
+   "Hit": 139,
+   "Critical": 2,
+   "Level": 14,
+   "Def": 14,
+   "Dodge": 133,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     8
+    ],
+    [
+     100,
+     97
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 40,
+   "DamageMax": 41,
+   "Hit": 154,
+   "Critical": 11,
+   "Level": 14,
+   "Def": 53,
+   "Dodge": 88,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     13
+    ],
+    [
+     100,
+     24
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 11
+  },
+  {
+   "DamageMin": 59,
+   "DamageMax": 65,
+   "Hit": 22,
+   "Critical": 9,
+   "Level": 12,
+   "Def": 69,
+   "Dodge": 115,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     10
+    ],
+    [
+     100,
+     60
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 33,
+   "DamageMax": 42,
+   "Hit": 17,
+   "Critical": 10,
+   "Level": 12,
+   "Def": 19,
+   "Dodge": 175,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     43
+    ],
+    [
+     100,
+     83
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 42,
+   "DamageMax": 44,
+   "Hit": 188,
+   "Critical": 7,
+   "Level": 40,
+   "Def": 6,
+   "Dodge": 113,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     63
+    ],
+    [
+     100,
+     63
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 38
+  },
+  {
+   "DamageMin": 23,
+   "DamageMax": 30,
+   "Hit": 92,
+   "Critical": 2,
+   "Level": 13,
+   "Def": 5,
+   "Dodge": 121,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     45
+    ],
+    [
+     100,
+     65
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 7,
+   "DamageMax": 10,
+   "Hit": 88,
+   "Critical": 5,
+   "Level": 36,
+   "Def": 51,
+   "Dodge": 98,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     79
+    ],
+    [
+     100,
+     7
+    ],
+    [
+     4,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 23,
+   "DamageMax": 26,
+   "Hit": 130,
+   "Critical": 10,
+   "Level": 15,
+   "Def": 67,
+   "Dodge": 48,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     37
+    ],
+    [
+     100,
+     84
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 27,
+   "DamageMax": 35,
+   "Hit": 23,
+   "Critical": 8,
+   "Level": 14,
+   "Def": 29,
+   "Dodge": 19,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     57
+    ],
+    [
+     100,
+     27
+    ],
+    [
+     9,
+     7
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 18
+  },
+  {
+   "DamageMin": 18,
+   "DamageMax": 18,
+   "Hit": 124,
+   "Critical": 5,
+   "Level": 38,
+   "Def": 28,
+   "Dodge": 91,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     99
+    ],
+    [
+     100,
+     18
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 3
+  },
+  {
+   "DamageMin": 55,
+   "DamageMax": 58,
+   "Hit": 130,
+   "Critical": 3,
+   "Level": 30,
+   "Def": 19,
+   "Dodge": 7,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     45
+    ],
+    [
+     100,
+     65
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 46
+  },
+  {
+   "DamageMin": 31,
+   "DamageMax": 31,
+   "Hit": 2,
+   "Critical": 2,
+   "Level": 31,
+   "Def": 60,
+   "Dodge": 96,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     75
+    ],
+    [
+     100,
+     73
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 54,
+   "DamageMax": 55,
+   "Hit": 21,
+   "Critical": 4,
+   "Level": 29,
+   "Def": 8,
+   "Dodge": 54,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     48
+    ],
+    [
+     100,
+     36
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 23,
+   "DamageMax": 32,
+   "Hit": 98,
+   "Critical": 2,
+   "Level": 23,
+   "Def": 106,
+   "Dodge": 144,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     11
+    ],
+    [
+     100,
+     71
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 23,
+   "DamageMax": 23,
+   "Hit": 178,
+   "Critical": 11,
+   "Level": 19,
+   "Def": 98,
+   "Dodge": 40,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     63
+    ],
+    [
+     100,
+     0
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 13,
+   "DamageMax": 18,
+   "Hit": 159,
+   "Critical": 5,
+   "Level": 16,
+   "Def": 114,
+   "Dodge": 157,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     39
+    ],
+    [
+     100,
+     0
+    ],
+    [
+     6,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 35,
+   "DamageMax": 36,
+   "Hit": 177,
+   "Critical": 6,
+   "Level": 24,
+   "Def": 93,
+   "Dodge": 175,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     32
+    ],
+    [
+     100,
+     26
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 21,
+   "DamageMax": 29,
+   "Hit": 92,
+   "Critical": 8,
+   "Level": 36,
+   "Def": 53,
+   "Dodge": 5,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     41
+    ],
+    [
+     100,
+     41
+    ],
+    [
+     9,
+     4
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 29,
+   "DamageMax": 37,
+   "Hit": 67,
+   "Critical": 6,
+   "Level": 12,
+   "Def": 57,
+   "Dodge": 76,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     20
+    ],
+    [
+     100,
+     10
+    ],
+    [
+     9,
+     5
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 2
+  },
+  {
+   "DamageMin": 39,
+   "DamageMax": 40,
+   "Hit": 148,
+   "Critical": 0,
+   "Level": 37,
+   "Def": 31,
+   "Dodge": 186,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     93
+    ],
+    [
+     100,
+     93
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 18,
+   "DamageMax": 23,
+   "Hit": 47,
+   "Critical": 2,
+   "Level": 21,
+   "Def": 102,
+   "Dodge": 138,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     22
+    ],
+    [
+     100,
+     77
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 20,
+   "DamageMax": 26,
+   "Hit": 25,
+   "Critical": 6,
+   "Level": 30,
+   "Def": 24,
+   "Dodge": 193,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     16
+    ],
+    [
+     100,
+     16
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 13,
+   "DamageMax": 14,
+   "Hit": 64,
+   "Critical": 7,
+   "Level": 25,
+   "Def": 48,
+   "Dodge": 182,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     31
+    ],
+    [
+     100,
+     32
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 10,
+   "DamageMax": 19,
+   "Hit": 73,
+   "Critical": 9,
+   "Level": 9,
+   "Def": 89,
+   "Dodge": 166,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     45
+    ],
+    [
+     100,
+     10
+    ],
+    [
+     10,
+     8
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 9,
+   "DamageMax": 12,
+   "Hit": 73,
+   "Critical": 5,
+   "Level": 17,
+   "Def": 53,
+   "Dodge": 147,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     61
+    ],
+    [
+     100,
+     69
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 20,
+   "DamageMax": 26,
+   "Hit": 38,
+   "Critical": 0,
+   "Level": 15,
+   "Def": 29,
+   "Dodge": 10,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     43
+    ],
+    [
+     100,
+     7
+    ],
+    [
+     7,
+     5
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 9
+  },
+  {
+   "DamageMin": 58,
+   "DamageMax": 64,
+   "Hit": 121,
+   "Critical": 7,
+   "Level": 38,
+   "Def": 1,
+   "Dodge": 97,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     46
+    ],
+    [
+     100,
+     66
+    ],
+    [
+     7,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 60
+  },
+  {
+   "DamageMin": 31,
+   "DamageMax": 32,
+   "Hit": 58,
+   "Critical": 6,
+   "Level": 1,
+   "Def": 54,
+   "Dodge": 1,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     71
+    ],
+    [
+     100,
+     51
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 37,
+   "DamageMax": 38,
+   "Hit": 137,
+   "Critical": 6,
+   "Level": 35,
+   "Def": 98,
+   "Dodge": 133,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     73
+    ],
+    [
+     100,
+     92
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 52,
+   "DamageMax": 61,
+   "Hit": 169,
+   "Critical": 10,
+   "Level": 37,
+   "Def": 48,
+   "Dodge": 124,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     6
+    ],
+    [
+     10,
+     6
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 84
+  },
+  {
+   "DamageMin": 30,
+   "DamageMax": 37,
+   "Hit": 86,
+   "Critical": 4,
+   "Level": 17,
+   "Def": 97,
+   "Dodge": 32,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     66
+    ],
+    [
+     100,
+     98
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 29,
+   "DamageMax": 30,
+   "Hit": 182,
+   "Critical": 5,
+   "Level": 10,
+   "Def": 98,
+   "Dodge": 28,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     27
+    ],
+    [
+     100,
+     64
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 40,
+   "DamageMax": 47,
+   "Hit": 83,
+   "Critical": 7,
+   "Level": 38,
+   "Def": 89,
+   "Dodge": 96,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     48
+    ],
+    [
+     100,
+     48
+    ],
+    [
+     8,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 21,
+   "DamageMax": 28,
+   "Hit": 149,
+   "Critical": 7,
+   "Level": 24,
+   "Def": 113,
+   "Dodge": 25,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     21
+    ],
+    [
+     100,
+     52
+    ],
+    [
+     8,
+     5
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 58,
+   "DamageMax": 67,
+   "Hit": 18,
+   "Critical": 4,
+   "Level": 7,
+   "Def": 75,
+   "Dodge": 79,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     77
+    ],
+    [
+     100,
+     72
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 15,
+   "DamageMax": 24,
+   "Hit": 198,
+   "Critical": 11,
+   "Level": 19,
+   "Def": 103,
+   "Dodge": 62,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     35
+    ],
+    [
+     100,
+     1
+    ],
+    [
+     10,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 54,
+   "DamageMax": 63,
+   "Hit": 199,
+   "Critical": 5,
+   "Level": 16,
+   "Def": 114,
+   "Dodge": 110,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     77
+    ],
+    [
+     100,
+     98
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 33,
+   "DamageMax": 35,
+   "Hit": 24,
+   "Critical": 2,
+   "Level": 8,
+   "Def": 66,
+   "Dodge": 197,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     71
+    ],
+    [
+     100,
+     52
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 10,
+   "DamageMax": 19,
+   "Hit": 171,
+   "Critical": 3,
+   "Level": 21,
+   "Def": 39,
+   "Dodge": 98,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     50
+    ],
+    [
+     100,
+     18
+    ],
+    [
+     10,
+     9
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 49,
+   "DamageMax": 51,
+   "Hit": 9,
+   "Critical": 4,
+   "Level": 16,
+   "Def": 69,
+   "Dodge": 79,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     86
+    ],
+    [
+     100,
+     11
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 42,
+   "DamageMax": 45,
+   "Hit": 127,
+   "Critical": 8,
+   "Level": 2,
+   "Def": 90,
+   "Dodge": 154,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     64
+    ],
+    [
+     100,
+     58
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 7,
+   "DamageMax": 15,
+   "Hit": 108,
+   "Critical": 5,
+   "Level": 5,
+   "Def": 106,
+   "Dodge": 22,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     98
+    ],
+    [
+     100,
+     50
+    ],
+    [
+     9,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 15,
+   "DamageMax": 20,
+   "Hit": 19,
+   "Critical": 6,
+   "Level": 16,
+   "Def": 108,
+   "Dodge": 69,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     89
+    ],
+    [
+     100,
+     39
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 10,
+   "DamageMax": 14,
+   "Hit": 36,
+   "Critical": 8,
+   "Level": 1,
+   "Def": 78,
+   "Dodge": 132,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     45
+    ],
+    [
+     100,
+     73
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 21,
+   "DamageMax": 21,
+   "Hit": 96,
+   "Critical": 1,
+   "Level": 13,
+   "Def": 53,
+   "Dodge": 108,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     71
+    ],
+    [
+     100,
+     75
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 20,
+   "DamageMax": 27,
+   "Hit": 127,
+   "Critical": 3,
+   "Level": 27,
+   "Def": 52,
+   "Dodge": 124,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     64
+    ],
+    [
+     100,
+     2
+    ],
+    [
+     8,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 29,
+   "DamageMax": 33,
+   "Hit": 146,
+   "Critical": 0,
+   "Level": 17,
+   "Def": 76,
+   "Dodge": 9,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     41
+    ],
+    [
+     100,
+     14
+    ],
+    [
+     5,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 5,
+   "DamageMax": 5,
+   "Hit": 78,
+   "Critical": 1,
+   "Level": 7,
+   "Def": 37,
+   "Dodge": 185,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     48
+    ],
+    [
+     100,
+     92
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 50,
+   "DamageMax": 57,
+   "Hit": 82,
+   "Critical": 4,
+   "Level": 40,
+   "Def": 73,
+   "Dodge": 20,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     6
+    ],
+    [
+     100,
+     61
+    ],
+    [
+     8,
+     4
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 12
+  },
+  {
+   "DamageMin": 28,
+   "DamageMax": 30,
+   "Hit": 45,
+   "Critical": 9,
+   "Level": 7,
+   "Def": 91,
+   "Dodge": 89,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     23
+    ],
+    [
+     100,
+     42
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 18,
+   "DamageMax": 21,
+   "Hit": 99,
+   "Critical": 7,
+   "Level": 35,
+   "Def": 3,
+   "Dodge": 157,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     88
+    ],
+    [
+     100,
+     14
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 18
+  },
+  {
+   "DamageMin": 5,
+   "DamageMax": 5,
+   "Hit": 89,
+   "Critical": 5,
+   "Level": 37,
+   "Def": 17,
+   "Dodge": 19,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     49
+    ],
+    [
+     100,
+     13
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 40,
+   "DamageMax": 48,
+   "Hit": 91,
+   "Critical": 8,
+   "Level": 25,
+   "Def": 71,
+   "Dodge": 66,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     48
+    ],
+    [
+     100,
+     56
+    ],
+    [
+     9,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 36,
+   "DamageMax": 42,
+   "Hit": 104,
+   "Critical": 9,
+   "Level": 18,
+   "Def": 81,
+   "Dodge": 81,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     34
+    ],
+    [
+     100,
+     7
+    ],
+    [
+     7,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 24,
+   "DamageMax": 32,
+   "Hit": 163,
+   "Critical": 1,
+   "Level": 40,
+   "Def": 82,
+   "Dodge": 148,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     88
+    ],
+    [
+     100,
+     42
+    ],
+    [
+     9,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 59,
+   "DamageMax": 68,
+   "Hit": 106,
+   "Critical": 10,
+   "Level": 22,
+   "Def": 69,
+   "Dodge": 174,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     65
+    ],
+    [
+     100,
+     34
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 9,
+   "DamageMax": 10,
+   "Hit": 58,
+   "Critical": 7,
+   "Level": 17,
+   "Def": 63,
+   "Dodge": 85,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     2
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 39,
+   "DamageMax": 42,
+   "Hit": 67,
+   "Critical": 10,
+   "Level": 16,
+   "Def": 17,
+   "Dodge": 66,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     60
+    ],
+    [
+     100,
+     10
+    ],
+    [
+     4,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 32
+  },
+  {
+   "DamageMin": 44,
+   "DamageMax": 44,
+   "Hit": 99,
+   "Critical": 7,
+   "Level": 24,
+   "Def": 49,
+   "Dodge": 159,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     58
+    ],
+    [
+     100,
+     70
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 16,
+   "DamageMax": 18,
+   "Hit": 177,
+   "Critical": 4,
+   "Level": 2,
+   "Def": 119,
+   "Dodge": 108,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     46
+    ],
+    [
+     100,
+     87
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 40,
+   "DamageMax": 49,
+   "Hit": 36,
+   "Critical": 5,
+   "Level": 18,
+   "Def": 41,
+   "Dodge": 176,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     49
+    ],
+    [
+     100,
+     12
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 22,
+   "DamageMax": 26,
+   "Hit": 171,
+   "Critical": 6,
+   "Level": 12,
+   "Def": 58,
+   "Dodge": 73,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     18
+    ],
+    [
+     100,
+     67
+    ],
+    [
+     5,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 29,
+   "DamageMax": 34,
+   "Hit": 114,
+   "Critical": 1,
+   "Level": 2,
+   "Def": 62,
+   "Dodge": 77,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     67
+    ],
+    [
+     100,
+     83
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 25,
+   "DamageMax": 30,
+   "Hit": 7,
+   "Critical": 4,
+   "Level": 12,
+   "Def": 55,
+   "Dodge": 113,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     64
+    ],
+    [
+     100,
+     54
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 6,
+   "DamageMax": 6,
+   "Hit": 76,
+   "Critical": 6,
+   "Level": 18,
+   "Def": 36,
+   "Dodge": 90,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     4
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 26,
+   "DamageMax": 35,
+   "Hit": 56,
+   "Critical": 10,
+   "Level": 11,
+   "Def": 37,
+   "Dodge": 128,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     87
+    ],
+    [
+     100,
+     49
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 39,
+   "DamageMax": 48,
+   "Hit": 72,
+   "Critical": 5,
+   "Level": 20,
+   "Def": 88,
+   "Dodge": 130,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     4
+    ],
+    [
+     10,
+     8
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 37
+  },
+  {
+   "DamageMin": 52,
+   "DamageMax": 61,
+   "Hit": 142,
+   "Critical": 2,
+   "Level": 29,
+   "Def": 67,
+   "Dodge": 175,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     94
+    ],
+    [
+     100,
+     23
+    ],
+    [
+     10,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 16
+  },
+  {
+   "DamageMin": 35,
+   "DamageMax": 44,
+   "Hit": 158,
+   "Critical": 5,
+   "Level": 3,
+   "Def": 88,
+   "Dodge": 124,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     19
+    ],
+    [
+     100,
+     32
+    ],
+    [
+     10,
+     5
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 2,
+   "DamageMax": 2,
+   "Hit": 7,
+   "Critical": 0,
+   "Level": 24,
+   "Def": 54,
+   "Dodge": 183,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     21
+    ],
+    [
+     100,
+     45
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 52,
+   "DamageMax": 60,
+   "Hit": 116,
+   "Critical": 3,
+   "Level": 26,
+   "Def": 62,
+   "Dodge": 45,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     94
+    ],
+    [
+     100,
+     73
+    ],
+    [
+     9,
+     6
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 21
+  },
+  {
+   "DamageMin": 41,
+   "DamageMax": 46,
+   "Hit": 121,
+   "Critical": 1,
+   "Level": 27,
+   "Def": 59,
+   "Dodge": 99,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     73
+    ],
+    [
+     100,
+     75
+    ],
+    [
+     6,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 11
+  },
+  {
+   "DamageMin": 50,
+   "DamageMax": 55,
+   "Hit": 113,
+   "Critical": 8,
+   "Level": 1,
+   "Def": 91,
+   "Dodge": 108,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     31
+    ],
+    [
+     100,
+     98
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 58,
+   "DamageMax": 66,
+   "Hit": 136,
+   "Critical": 6,
+   "Level": 4,
+   "Def": 29,
+   "Dodge": 198,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     84
+    ],
+    [
+     100,
+     91
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 45,
+   "DamageMax": 54,
+   "Hit": 68,
+   "Critical": 9,
+   "Level": 36,
+   "Def": 38,
+   "Dodge": 33,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     66
+    ],
+    [
+     100,
+     24
+    ],
+    [
+     10,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 25
+  },
+  {
+   "DamageMin": 55,
+   "DamageMax": 64,
+   "Hit": 144,
+   "Critical": 11,
+   "Level": 29,
+   "Def": 62,
+   "Dodge": 38,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     72
+    ],
+    [
+     100,
+     50
+    ],
+    [
+     10,
+     9
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 27
+  },
+  {
+   "DamageMin": 28,
+   "DamageMax": 34,
+   "Hit": 13,
+   "Critical": 2,
+   "Level": 13,
+   "Def": 50,
+   "Dodge": 51,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     43
+    ],
+    [
+     100,
+     48
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 16,
+   "DamageMax": 17,
+   "Hit": 178,
+   "Critical": 3,
+   "Level": 15,
+   "Def": 30,
+   "Dodge": 48,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     82
+    ],
+    [
+     100,
+     51
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 45,
+   "DamageMax": 45,
+   "Hit": 173,
+   "Critical": 9,
+   "Level": 34,
+   "Def": 75,
+   "Dodge": 163,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     70
+    ],
+    [
+     100,
+     93
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 42,
+   "DamageMax": 50,
+   "Hit": 131,
+   "Critical": 11,
+   "Level": 4,
+   "Def": 1,
+   "Dodge": 44,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     39
+    ],
+    [
+     100,
+     78
+    ],
+    [
+     9,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 44
+  },
+  {
+   "DamageMin": 44,
+   "DamageMax": 46,
+   "Hit": 143,
+   "Critical": 8,
+   "Level": 33,
+   "Def": 79,
+   "Dodge": 79,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     12
+    ],
+    [
+     100,
+     96
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 57,
+   "DamageMax": 64,
+   "Hit": 146,
+   "Critical": 0,
+   "Level": 16,
+   "Def": 93,
+   "Dodge": 177,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     25
+    ],
+    [
+     100,
+     15
+    ],
+    [
+     8,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 3
+  },
+  {
+   "DamageMin": 29,
+   "DamageMax": 32,
+   "Hit": 105,
+   "Critical": 4,
+   "Level": 20,
+   "Def": 47,
+   "Dodge": 141,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     89
+    ],
+    [
+     100,
+     25
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 4
+  },
+  {
+   "DamageMin": 57,
+   "DamageMax": 59,
+   "Hit": 37,
+   "Critical": 11,
+   "Level": 11,
+   "Def": 41,
+   "Dodge": 115,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     58
+    ],
+    [
+     100,
+     12
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 52,
+   "DamageMax": 56,
+   "Hit": 14,
+   "Critical": 11,
+   "Level": 7,
+   "Def": 87,
+   "Dodge": 114,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     25
+    ],
+    [
+     100,
+     63
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 13,
+   "DamageMax": 15,
+   "Hit": 166,
+   "Critical": 2,
+   "Level": 32,
+   "Def": 65,
+   "Dodge": 129,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     73
+    ],
+    [
+     100,
+     84
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 47,
+   "DamageMax": 52,
+   "Hit": 55,
+   "Critical": 7,
+   "Level": 34,
+   "Def": 40,
+   "Dodge": 164,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     0
+    ],
+    [
+     6,
+     1
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 70
+  },
+  {
+   "DamageMin": 43,
+   "DamageMax": 45,
+   "Hit": 60,
+   "Critical": 3,
+   "Level": 18,
+   "Def": 9,
+   "Dodge": 169,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     92
+    ],
+    [
+     100,
+     34
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 51,
+   "DamageMax": 52,
+   "Hit": 78,
+   "Critical": 10,
+   "Level": 32,
+   "Def": 98,
+   "Dodge": 190,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     93
+    ],
+    [
+     100,
+     85
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 40,
+   "DamageMax": 44,
+   "Hit": 115,
+   "Critical": 5,
+   "Level": 36,
+   "Def": 118,
+   "Dodge": 49,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     78
+    ],
+    [
+     100,
+     63
+    ],
+    [
+     5,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 5,
+   "DamageMax": 10,
+   "Hit": 3,
+   "Critical": 11,
+   "Level": 2,
+   "Def": 15,
+   "Dodge": 76,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     29
+    ],
+    [
+     100,
+     16
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 53,
+   "DamageMax": 54,
+   "Hit": 112,
+   "Critical": 9,
+   "Level": 35,
+   "Def": 87,
+   "Dodge": 10,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     85
+    ],
+    [
+     100,
+     11
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 3
+  },
+  {
+   "DamageMin": 10,
+   "DamageMax": 16,
+   "Hit": 181,
+   "Critical": 7,
+   "Level": 1,
+   "Def": 84,
+   "Dodge": 151,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     63
+    ],
+    [
+     100,
+     43
+    ],
+    [
+     7,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 15,
+   "DamageMax": 17,
+   "Hit": 122,
+   "Critical": 1,
+   "Level": 24,
+   "Def": 45,
+   "Dodge": 28,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     73
+    ],
+    [
+     100,
+     11
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 42,
+   "DamageMax": 51,
+   "Hit": 187,
+   "Critical": 1,
+   "Level": 32,
+   "Def": 15,
+   "Dodge": 200,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     48
+    ],
+    [
+     100,
+     82
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 25,
+   "DamageMax": 29,
+   "Hit": 95,
+   "Critical": 6,
+   "Level": 2,
+   "Def": 80,
+   "Dodge": 168,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     87
+    ],
+    [
+     100,
+     49
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 26,
+   "DamageMax": 32,
+   "Hit": 14,
+   "Critical": 9,
+   "Level": 22,
+   "Def": 19,
+   "Dodge": 197,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     4
+    ],
+    [
+     7,
+     2
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 45
+  },
+  {
+   "DamageMin": 10,
+   "DamageMax": 18,
+   "Hit": 150,
+   "Critical": 4,
+   "Level": 29,
+   "Def": 80,
+   "Dodge": 11,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     3
+    ],
+    [
+     9,
+     5
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 11,
+   "DamageMax": 12,
+   "Hit": 55,
+   "Critical": 7,
+   "Level": 39,
+   "Def": 92,
+   "Dodge": 118,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     66
+    ],
+    [
+     100,
+     40
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 39,
+   "DamageMax": 44,
+   "Hit": 94,
+   "Critical": 10,
+   "Level": 15,
+   "Def": 70,
+   "Dodge": 157,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     33
+    ],
+    [
+     100,
+     91
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 14,
+   "DamageMax": 17,
+   "Hit": 123,
+   "Critical": 11,
+   "Level": 26,
+   "Def": 41,
+   "Dodge": 196,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     16
+    ],
+    [
+     100,
+     10
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 57,
+   "DamageMax": 60,
+   "Hit": 62,
+   "Critical": 2,
+   "Level": 2,
+   "Def": 14,
+   "Dodge": 138,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     64
+    ],
+    [
+     100,
+     81
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 37,
+   "DamageMax": 37,
+   "Hit": 12,
+   "Critical": 2,
+   "Level": 26,
+   "Def": 4,
+   "Dodge": 91,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     14
+    ],
+    [
+     100,
+     27
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 31,
+   "DamageMax": 40,
+   "Hit": 199,
+   "Critical": 6,
+   "Level": 25,
+   "Def": 3,
+   "Dodge": 31,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     93
+    ],
+    [
+     100,
+     65
+    ],
+    [
+     10,
+     6
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 35
+  },
+  {
+   "DamageMin": 31,
+   "DamageMax": 34,
+   "Hit": 124,
+   "Critical": 4,
+   "Level": 5,
+   "Def": 118,
+   "Dodge": 91,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     72
+    ],
+    [
+     100,
+     0
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 30,
+   "DamageMax": 39,
+   "Hit": 170,
+   "Critical": 11,
+   "Level": 15,
+   "Def": 103,
+   "Dodge": 198,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     80
+    ],
+    [
+     100,
+     19
+    ],
+    [
+     10,
+     6
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 20,
+   "DamageMax": 22,
+   "Hit": 26,
+   "Critical": 7,
+   "Level": 18,
+   "Def": 39,
+   "Dodge": 184,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     53
+    ],
+    [
+     100,
+     47
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 40,
+   "DamageMax": 43,
+   "Hit": 48,
+   "Critical": 4,
+   "Level": 13,
+   "Def": 19,
+   "Dodge": 160,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     80
+    ],
+    [
+     100,
+     21
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 53,
+   "DamageMax": 58,
+   "Hit": 121,
+   "Critical": 5,
+   "Level": 7,
+   "Def": 97,
+   "Dodge": 86,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     21
+    ],
+    [
+     100,
+     58
+    ],
+    [
+     6,
+     4
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 15,
+   "DamageMax": 16,
+   "Hit": 147,
+   "Critical": 9,
+   "Level": 20,
+   "Def": 48,
+   "Dodge": 29,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     24
+    ],
+    [
+     100,
+     38
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 12,
+   "DamageMax": 19,
+   "Hit": 18,
+   "Critical": 6,
+   "Level": 32,
+   "Def": 66,
+   "Dodge": 10,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     56
+    ],
+    [
+     100,
+     24
+    ],
+    [
+     8,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 9,
+   "DamageMax": 11,
+   "Hit": 33,
+   "Critical": 5,
+   "Level": 13,
+   "Def": 82,
+   "Dodge": 152,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     16
+    ],
+    [
+     100,
+     4
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 11,
+   "DamageMax": 12,
+   "Hit": 91,
+   "Critical": 7,
+   "Level": 36,
+   "Def": 80,
+   "Dodge": 139,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     26
+    ],
+    [
+     100,
+     19
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 32,
+   "DamageMax": 35,
+   "Hit": 95,
+   "Critical": 3,
+   "Level": 9,
+   "Def": 94,
+   "Dodge": 151,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     0
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 10
+  },
+  {
+   "DamageMin": 38,
+   "DamageMax": 39,
+   "Hit": 29,
+   "Critical": 2,
+   "Level": 18,
+   "Def": 43,
+   "Dodge": 122,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     32
+    ],
+    [
+     100,
+     5
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 21,
+   "DamageMax": 29,
+   "Hit": 200,
+   "Critical": 9,
+   "Level": 31,
+   "Def": 53,
+   "Dodge": 4,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     70
+    ],
+    [
+     100,
+     12
+    ],
+    [
+     9,
+     4
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 54,
+   "DamageMax": 58,
+   "Hit": 175,
+   "Critical": 8,
+   "Level": 3,
+   "Def": 64,
+   "Dodge": 71,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     2
+    ],
+    [
+     5,
+     2
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 67
+  },
+  {
+   "DamageMin": 2,
+   "DamageMax": 3,
+   "Hit": 100,
+   "Critical": 7,
+   "Level": 12,
+   "Def": 52,
+   "Dodge": 196,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     89
+    ],
+    [
+     100,
+     39
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 33,
+   "DamageMax": 33,
+   "Hit": 90,
+   "Critical": 1,
+   "Level": 9,
+   "Def": 20,
+   "Dodge": 131,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     98
+    ],
+    [
+     100,
+     20
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 21
+  },
+  {
+   "DamageMin": 22,
+   "DamageMax": 22,
+   "Hit": 146,
+   "Critical": 0,
+   "Level": 16,
+   "Def": 58,
+   "Dodge": 179,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     10
+    ],
+    [
+     100,
+     40
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 25,
+   "DamageMax": 32,
+   "Hit": 198,
+   "Critical": 0,
+   "Level": 15,
+   "Def": 113,
+   "Dodge": 8,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     52
+    ],
+    [
+     100,
+     93
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 58,
+   "DamageMax": 64,
+   "Hit": 168,
+   "Critical": 7,
+   "Level": 34,
+   "Def": 43,
+   "Dodge": 159,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     4
+    ],
+    [
+     7,
+     2
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 91
+  },
+  {
+   "DamageMin": 2,
+   "DamageMax": 7,
+   "Hit": 12,
+   "Critical": 10,
+   "Level": 22,
+   "Def": 81,
+   "Dodge": 6,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     77
+    ],
+    [
+     100,
+     64
+    ],
+    [
+     6,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 5,
+   "DamageMax": 12,
+   "Hit": 44,
+   "Critical": 6,
+   "Level": 31,
+   "Def": 42,
+   "Dodge": 188,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     96
+    ],
+    [
+     100,
+     11
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 48,
+   "DamageMax": 52,
+   "Hit": 176,
+   "Critical": 6,
+   "Level": 30,
+   "Def": 32,
+   "Dodge": 148,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     86
+    ],
+    [
+     100,
+     55
+    ],
+    [
+     5,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 30
+  },
+  {
+   "DamageMin": 3,
+   "DamageMax": 6,
+   "Hit": 68,
+   "Critical": 4,
+   "Level": 26,
+   "Def": 100,
+   "Dodge": 170,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     73
+    ],
+    [
+     100,
+     85
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 30,
+   "DamageMax": 38,
+   "Hit": 25,
+   "Critical": 4,
+   "Level": 21,
+   "Def": 30,
+   "Dodge": 139,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     91
+    ],
+    [
+     100,
+     42
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 49,
+   "DamageMax": 54,
+   "Hit": 115,
+   "Critical": 2,
+   "Level": 35,
+   "Def": 51,
+   "Dodge": 160,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     60
+    ],
+    [
+     100,
+     58
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 15,
+   "DamageMax": 20,
+   "Hit": 157,
+   "Critical": 11,
+   "Level": 20,
+   "Def": 35,
+   "Dodge": 18,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     61
+    ],
+    [
+     100,
+     56
+    ],
+    [
+     6,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 45,
+   "DamageMax": 52,
+   "Hit": 83,
+   "Critical": 9,
+   "Level": 7,
+   "Def": 37,
+   "Dodge": 122,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     65
+    ],
+    [
+     100,
+     69
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 51,
+   "DamageMax": 52,
+   "Hit": 171,
+   "Critical": 1,
+   "Level": 18,
+   "Def": 44,
+   "Dodge": 183,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     0
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 74
+  },
+  {
+   "DamageMin": 29,
+   "DamageMax": 36,
+   "Hit": 96,
+   "Critical": 5,
+   "Level": 38,
+   "Def": 1,
+   "Dodge": 188,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     16
+    ],
+    [
+     100,
+     22
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 14,
+   "DamageMax": 22,
+   "Hit": 62,
+   "Critical": 5,
+   "Level": 4,
+   "Def": 36,
+   "Dodge": 163,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     18
+    ],
+    [
+     100,
+     28
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 19,
+   "DamageMax": 23,
+   "Hit": 21,
+   "Critical": 6,
+   "Level": 3,
+   "Def": 28,
+   "Dodge": 159,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     52
+    ],
+    [
+     100,
+     74
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 55,
+   "DamageMax": 55,
+   "Hit": 50,
+   "Critical": 5,
+   "Level": 17,
+   "Def": 57,
+   "Dodge": 164,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     22
+    ],
+    [
+     100,
+     28
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 34,
+   "DamageMax": 35,
+   "Hit": 146,
+   "Critical": 2,
+   "Level": 30,
+   "Def": 62,
+   "Dodge": 195,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     61
+    ],
+    [
+     100,
+     75
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 21,
+   "DamageMax": 21,
+   "Hit": 31,
+   "Critical": 6,
+   "Level": 12,
+   "Def": 28,
+   "Dodge": 29,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     24
+    ],
+    [
+     100,
+     90
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 6
+  },
+  {
+   "DamageMin": 32,
+   "DamageMax": 33,
+   "Hit": 80,
+   "Critical": 11,
+   "Level": 39,
+   "Def": 22,
+   "Dodge": 127,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     50
+    ],
+    [
+     100,
+     91
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 38,
+   "DamageMax": 46,
+   "Hit": 192,
+   "Critical": 10,
+   "Level": 22,
+   "Def": 0,
+   "Dodge": 120,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     9
+    ],
+    [
+     9,
+     5
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 86
+  },
+  {
+   "DamageMin": 22,
+   "DamageMax": 30,
+   "Hit": 197,
+   "Critical": 0,
+   "Level": 10,
+   "Def": 38,
+   "Dodge": 93,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     11
+    ],
+    [
+     100,
+     0
+    ],
+    [
+     9,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 4
+  },
+  {
+   "DamageMin": 57,
+   "DamageMax": 65,
+   "Hit": 23,
+   "Critical": 6,
+   "Level": 27,
+   "Def": 86,
+   "Dodge": 11,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     43
+    ],
+    [
+     100,
+     54
+    ],
+    [
+     9,
+     8
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 14
+  },
+  {
+   "DamageMin": 41,
+   "DamageMax": 42,
+   "Hit": 157,
+   "Critical": 11,
+   "Level": 8,
+   "Def": 34,
+   "Dodge": 114,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     4
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 60
+  },
+  {
+   "DamageMin": 25,
+   "DamageMax": 25,
+   "Hit": 128,
+   "Critical": 8,
+   "Level": 28,
+   "Def": 71,
+   "Dodge": 149,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     89
+    ],
+    [
+     100,
+     18
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 37,
+   "DamageMax": 46,
+   "Hit": 17,
+   "Critical": 6,
+   "Level": 15,
+   "Def": 55,
+   "Dodge": 25,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     62
+    ],
+    [
+     100,
+     60
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 30,
+   "DamageMax": 30,
+   "Hit": 31,
+   "Critical": 7,
+   "Level": 10,
+   "Def": 115,
+   "Dodge": 122,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     62
+    ],
+    [
+     100,
+     72
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 50,
+   "DamageMax": 50,
+   "Hit": 188,
+   "Critical": 4,
+   "Level": 7,
+   "Def": 93,
+   "Dodge": 13,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     86
+    ],
+    [
+     100,
+     87
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 41,
+   "DamageMax": 46,
+   "Hit": 55,
+   "Critical": 4,
+   "Level": 34,
+   "Def": 27,
+   "Dodge": 75,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     37
+    ],
+    [
+     100,
+     6
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 31
+  },
+  {
+   "DamageMin": 38,
+   "DamageMax": 38,
+   "Hit": 25,
+   "Critical": 9,
+   "Level": 18,
+   "Def": 78,
+   "Dodge": 133,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     96
+    ],
+    [
+     100,
+     36
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 46,
+   "DamageMax": 47,
+   "Hit": 155,
+   "Critical": 3,
+   "Level": 26,
+   "Def": 80,
+   "Dodge": 16,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     99
+    ],
+    [
+     100,
+     49
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 3,
+   "DamageMax": 8,
+   "Hit": 170,
+   "Critical": 3,
+   "Level": 22,
+   "Def": 6,
+   "Dodge": 92,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     55
+    ],
+    [
+     100,
+     25
+    ],
+    [
+     6,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 35,
+   "DamageMax": 37,
+   "Hit": 34,
+   "Critical": 8,
+   "Level": 30,
+   "Def": 109,
+   "Dodge": 103,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     31
+    ],
+    [
+     100,
+     38
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 35,
+   "DamageMax": 38,
+   "Hit": 102,
+   "Critical": 4,
+   "Level": 1,
+   "Def": 100,
+   "Dodge": 137,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     78
+    ],
+    [
+     100,
+     68
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 38,
+   "DamageMax": 44,
+   "Hit": 168,
+   "Critical": 10,
+   "Level": 10,
+   "Def": 44,
+   "Dodge": 17,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     98
+    ],
+    [
+     100,
+     93
+    ],
+    [
+     7,
+     5
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 17
+  },
+  {
+   "DamageMin": 12,
+   "DamageMax": 19,
+   "Hit": 75,
+   "Critical": 9,
+   "Level": 40,
+   "Def": 103,
+   "Dodge": 150,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     38
+    ],
+    [
+     100,
+     2
+    ],
+    [
+     8,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 1,
+   "DamageMax": 3,
+   "Hit": 89,
+   "Critical": 6,
+   "Level": 23,
+   "Def": 119,
+   "Dodge": 166,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     17
+    ],
+    [
+     100,
+     54
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 29,
+   "DamageMax": 29,
+   "Hit": 29,
+   "Critical": 0,
+   "Level": 27,
+   "Def": 23,
+   "Dodge": 53,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     82
+    ],
+    [
+     100,
+     0
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 16
+  },
+  {
+   "DamageMin": 22,
+   "DamageMax": 25,
+   "Hit": 141,
+   "Critical": 7,
+   "Level": 23,
+   "Def": 24,
+   "Dodge": 27,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     43
+    ],
+    [
+     100,
+     59
+    ],
+    [
+     4,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 12
+  },
+  {
+   "DamageMin": 11,
+   "DamageMax": 20,
+   "Hit": 67,
+   "Critical": 1,
+   "Level": 30,
+   "Def": 119,
+   "Dodge": 163,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     94
+    ],
+    [
+     100,
+     83
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 32,
+   "DamageMax": 40,
+   "Hit": 60,
+   "Critical": 3,
+   "Level": 5,
+   "Def": 114,
+   "Dodge": 142,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     62
+    ],
+    [
+     100,
+     34
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 29,
+   "DamageMax": 34,
+   "Hit": 114,
+   "Critical": 1,
+   "Level": 29,
+   "Def": 33,
+   "Dodge": 70,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     89
+    ],
+    [
+     100,
+     89
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 16
+  },
+  {
+   "DamageMin": 10,
+   "DamageMax": 13,
+   "Hit": 137,
+   "Critical": 9,
+   "Level": 6,
+   "Def": 27,
+   "Dodge": 30,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     80
+    ],
+    [
+     100,
+     11
+    ],
+    [
+     4,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 38,
+   "DamageMax": 47,
+   "Hit": 175,
+   "Critical": 5,
+   "Level": 16,
+   "Def": 34,
+   "Dodge": 29,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     71
+    ],
+    [
+     100,
+     68
+    ],
+    [
+     10,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 18
+  },
+  {
+   "DamageMin": 13,
+   "DamageMax": 18,
+   "Hit": 113,
+   "Critical": 2,
+   "Level": 20,
+   "Def": 8,
+   "Dodge": 161,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     51
+    ],
+    [
+     100,
+     43
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 5,
+   "DamageMax": 11,
+   "Hit": 106,
+   "Critical": 9,
+   "Level": 20,
+   "Def": 4,
+   "Dodge": 191,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     3
+    ],
+    [
+     7,
+     5
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 17
+  },
+  {
+   "DamageMin": 33,
+   "DamageMax": 41,
+   "Hit": 170,
+   "Critical": 2,
+   "Level": 22,
+   "Def": 17,
+   "Dodge": 164,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     16
+    ],
+    [
+     100,
+     90
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 52,
+   "DamageMax": 54,
+   "Hit": 174,
+   "Critical": 9,
+   "Level": 17,
+   "Def": 81,
+   "Dodge": 92,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     85
+    ],
+    [
+     100,
+     46
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 6
+  },
+  {
+   "DamageMin": 40,
+   "DamageMax": 44,
+   "Hit": 75,
+   "Critical": 11,
+   "Level": 3,
+   "Def": 98,
+   "Dodge": 46,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     49
+    ],
+    [
+     100,
+     18
+    ],
+    [
+     5,
+     4
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 54,
+   "DamageMax": 59,
+   "Hit": 33,
+   "Critical": 9,
+   "Level": 15,
+   "Def": 95,
+   "Dodge": 53,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     26
+    ],
+    [
+     100,
+     19
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 15,
+   "DamageMax": 17,
+   "Hit": 101,
+   "Critical": 5,
+   "Level": 19,
+   "Def": 77,
+   "Dodge": 44,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     27
+    ],
+    [
+     100,
+     50
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 44,
+   "DamageMax": 53,
+   "Hit": 67,
+   "Critical": 2,
+   "Level": 10,
+   "Def": 68,
+   "Dodge": 135,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     26
+    ],
+    [
+     100,
+     5
+    ],
+    [
+     10,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 7
+  },
+  {
+   "DamageMin": 35,
+   "DamageMax": 39,
+   "Hit": 129,
+   "Critical": 5,
+   "Level": 1,
+   "Def": 40,
+   "Dodge": 72,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     34
+    ],
+    [
+     100,
+     48
+    ],
+    [
+     5,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 12
+  },
+  {
+   "DamageMin": 14,
+   "DamageMax": 17,
+   "Hit": 89,
+   "Critical": 10,
+   "Level": 26,
+   "Def": 58,
+   "Dodge": 100,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     83
+    ],
+    [
+     100,
+     45
+    ],
+    [
+     4,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 33,
+   "DamageMax": 34,
+   "Hit": 148,
+   "Critical": 7,
+   "Level": 1,
+   "Def": 3,
+   "Dodge": 1,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     88
+    ],
+    [
+     100,
+     97
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 10,
+   "DamageMax": 18,
+   "Hit": 198,
+   "Critical": 6,
+   "Level": 28,
+   "Def": 19,
+   "Dodge": 131,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     55
+    ],
+    [
+     100,
+     93
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 37,
+   "DamageMax": 40,
+   "Hit": 88,
+   "Critical": 0,
+   "Level": 33,
+   "Def": 97,
+   "Dodge": 94,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     2
+    ],
+    [
+     100,
+     96
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 34,
+   "DamageMax": 41,
+   "Hit": 34,
+   "Critical": 8,
+   "Level": 40,
+   "Def": 80,
+   "Dodge": 75,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     15
+    ],
+    [
+     100,
+     6
+    ],
+    [
+     8,
+     6
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 58,
+   "DamageMax": 64,
+   "Hit": 146,
+   "Critical": 0,
+   "Level": 6,
+   "Def": 13,
+   "Dodge": 38,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     53
+    ],
+    [
+     100,
+     38
+    ],
+    [
+     7,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 51
+  },
+  {
+   "DamageMin": 54,
+   "DamageMax": 62,
+   "Hit": 15,
+   "Critical": 5,
+   "Level": 3,
+   "Def": 5,
+   "Dodge": 8,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     20
+    ],
+    [
+     100,
+     39
+    ],
+    [
+     9,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 52
+  },
+  {
+   "DamageMin": 30,
+   "DamageMax": 38,
+   "Hit": 160,
+   "Critical": 7,
+   "Level": 27,
+   "Def": 21,
+   "Dodge": 129,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     85
+    ],
+    [
+     100,
+     93
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 36,
+   "DamageMax": 41,
+   "Hit": 184,
+   "Critical": 1,
+   "Level": 36,
+   "Def": 3,
+   "Dodge": 192,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     48
+    ],
+    [
+     100,
+     64
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 39
+  },
+  {
+   "DamageMin": 49,
+   "DamageMax": 58,
+   "Hit": 33,
+   "Critical": 2,
+   "Level": 35,
+   "Def": 107,
+   "Dodge": 92,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     59
+    ],
+    [
+     100,
+     83
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 38,
+   "DamageMax": 45,
+   "Hit": 174,
+   "Critical": 2,
+   "Level": 5,
+   "Def": 3,
+   "Dodge": 131,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     71
+    ],
+    [
+     100,
+     98
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 25,
+   "DamageMax": 25,
+   "Hit": 129,
+   "Critical": 7,
+   "Level": 24,
+   "Def": 76,
+   "Dodge": 102,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     95
+    ],
+    [
+     100,
+     21
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 17,
+   "DamageMax": 22,
+   "Hit": 148,
+   "Critical": 6,
+   "Level": 17,
+   "Def": 44,
+   "Dodge": 42,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     65
+    ],
+    [
+     100,
+     26
+    ],
+    [
+     6,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 10,
+   "DamageMax": 15,
+   "Hit": 72,
+   "Critical": 2,
+   "Level": 19,
+   "Def": 41,
+   "Dodge": 100,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     6
+    ],
+    [
+     100,
+     81
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 11,
+   "DamageMax": 12,
+   "Hit": 137,
+   "Critical": 8,
+   "Level": 13,
+   "Def": 41,
+   "Dodge": 51,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     55
+    ],
+    [
+     100,
+     60
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 46,
+   "DamageMax": 48,
+   "Hit": 125,
+   "Critical": 1,
+   "Level": 24,
+   "Def": 76,
+   "Dodge": 47,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     60
+    ],
+    [
+     100,
+     86
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 3
+  },
+  {
+   "DamageMin": 31,
+   "DamageMax": 32,
+   "Hit": 165,
+   "Critical": 5,
+   "Level": 8,
+   "Def": 21,
+   "Dodge": 136,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     66
+    ],
+    [
+     100,
+     17
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 19
+  },
+  {
+   "DamageMin": 5,
+   "DamageMax": 12,
+   "Hit": 7,
+   "Critical": 7,
+   "Level": 6,
+   "Def": 41,
+   "Dodge": 58,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     47
+    ],
+    [
+     100,
+     61
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 34,
+   "DamageMax": 38,
+   "Hit": 195,
+   "Critical": 2,
+   "Level": 1,
+   "Def": 32,
+   "Dodge": 86,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     47
+    ],
+    [
+     100,
+     98
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 20,
+   "DamageMax": 20,
+   "Hit": 117,
+   "Critical": 7,
+   "Level": 12,
+   "Def": 33,
+   "Dodge": 200,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     13
+    ],
+    [
+     100,
+     53
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 11,
+   "DamageMax": 16,
+   "Hit": 134,
+   "Critical": 3,
+   "Level": 22,
+   "Def": 74,
+   "Dodge": 9,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     41
+    ],
+    [
+     100,
+     32
+    ],
+    [
+     6,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 30,
+   "DamageMax": 34,
+   "Hit": 176,
+   "Critical": 9,
+   "Level": 32,
+   "Def": 32,
+   "Dodge": 73,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     92
+    ],
+    [
+     100,
+     66
+    ],
+    [
+     5,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 15
+  },
+  {
+   "DamageMin": 42,
+   "DamageMax": 48,
+   "Hit": 183,
+   "Critical": 9,
+   "Level": 14,
+   "Def": 10,
+   "Dodge": 39,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     48
+    ],
+    [
+     100,
+     77
+    ],
+    [
+     7,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 38
+  },
+  {
+   "DamageMin": 47,
+   "DamageMax": 54,
+   "Hit": 200,
+   "Critical": 2,
+   "Level": 31,
+   "Def": 58,
+   "Dodge": 8,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     87
+    ],
+    [
+     100,
+     58
+    ],
+    [
+     8,
+     5
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 18
+  },
+  {
+   "DamageMin": 5,
+   "DamageMax": 13,
+   "Hit": 100,
+   "Critical": 4,
+   "Level": 39,
+   "Def": 119,
+   "Dodge": 143,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     7
+    ],
+    [
+     100,
+     69
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 21,
+   "DamageMax": 25,
+   "Hit": 8,
+   "Critical": 1,
+   "Level": 28,
+   "Def": 52,
+   "Dodge": 153,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     71
+    ],
+    [
+     100,
+     77
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 13,
+   "DamageMax": 19,
+   "Hit": 147,
+   "Critical": 4,
+   "Level": 10,
+   "Def": 48,
+   "Dodge": 138,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     48
+    ],
+    [
+     100,
+     11
+    ],
+    [
+     7,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 59,
+   "DamageMax": 63,
+   "Hit": 24,
+   "Critical": 2,
+   "Level": 37,
+   "Def": 114,
+   "Dodge": 159,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     0
+    ],
+    [
+     5,
+     4
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 51
+  },
+  {
+   "DamageMin": 55,
+   "DamageMax": 56,
+   "Hit": 63,
+   "Critical": 3,
+   "Level": 25,
+   "Def": 72,
+   "Dodge": 56,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     28
+    ],
+    [
+     100,
+     4
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 13
+  },
+  {
+   "DamageMin": 23,
+   "DamageMax": 28,
+   "Hit": 145,
+   "Critical": 4,
+   "Level": 15,
+   "Def": 110,
+   "Dodge": 173,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     4
+    ],
+    [
+     100,
+     25
+    ],
+    [
+     6,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 50,
+   "DamageMax": 56,
+   "Hit": 74,
+   "Critical": 5,
+   "Level": 7,
+   "Def": 95,
+   "Dodge": 26,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     65
+    ],
+    [
+     100,
+     99
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 6,
+   "DamageMax": 8,
+   "Hit": 112,
+   "Critical": 2,
+   "Level": 15,
+   "Def": 70,
+   "Dodge": 74,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     14
+    ],
+    [
+     100,
+     93
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 54,
+   "DamageMax": 57,
+   "Hit": 151,
+   "Critical": 10,
+   "Level": 10,
+   "Def": 62,
+   "Dodge": 85,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     35
+    ],
+    [
+     100,
+     17
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 18
+  },
+  {
+   "DamageMin": 55,
+   "DamageMax": 61,
+   "Hit": 132,
+   "Critical": 0,
+   "Level": 12,
+   "Def": 95,
+   "Dodge": 26,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     94
+    ],
+    [
+     100,
+     36
+    ],
+    [
+     7,
+     6
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 5
+  },
+  {
+   "DamageMin": 15,
+   "DamageMax": 15,
+   "Hit": 58,
+   "Critical": 7,
+   "Level": 13,
+   "Def": 29,
+   "Dodge": 126,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     42
+    ],
+    [
+     100,
+     70
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 18,
+   "DamageMax": 27,
+   "Hit": 183,
+   "Critical": 3,
+   "Level": 7,
+   "Def": 34,
+   "Dodge": 9,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     23
+    ],
+    [
+     100,
+     18
+    ],
+    [
+     10,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 2
+  },
+  {
+   "DamageMin": 7,
+   "DamageMax": 8,
+   "Hit": 82,
+   "Critical": 9,
+   "Level": 18,
+   "Def": 2,
+   "Dodge": 123,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     19
+    ],
+    [
+     100,
+     65
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 11,
+   "DamageMax": 19,
+   "Hit": 5,
+   "Critical": 10,
+   "Level": 32,
+   "Def": 3,
+   "Dodge": 96,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     22
+    ],
+    [
+     100,
+     87
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 58,
+   "DamageMax": 62,
+   "Hit": 137,
+   "Critical": 8,
+   "Level": 29,
+   "Def": 13,
+   "Dodge": 152,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     29
+    ],
+    [
+     100,
+     97
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 16,
+   "DamageMax": 17,
+   "Hit": 136,
+   "Critical": 6,
+   "Level": 21,
+   "Def": 40,
+   "Dodge": 105,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     67
+    ],
+    [
+     100,
+     69
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 50,
+   "DamageMax": 55,
+   "Hit": 188,
+   "Critical": 0,
+   "Level": 1,
+   "Def": 99,
+   "Dodge": 165,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     97
+    ],
+    [
+     100,
+     75
+    ],
+    [
+     6,
+     4
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 36,
+   "DamageMax": 44,
+   "Hit": 165,
+   "Critical": 3,
+   "Level": 11,
+   "Def": 45,
+   "Dodge": 193,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     41
+    ],
+    [
+     100,
+     72
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 33,
+   "DamageMax": 35,
+   "Hit": 112,
+   "Critical": 2,
+   "Level": 7,
+   "Def": 87,
+   "Dodge": 151,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     6
+    ],
+    [
+     100,
+     13
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 50,
+   "DamageMax": 52,
+   "Hit": 188,
+   "Critical": 11,
+   "Level": 3,
+   "Def": 45,
+   "Dodge": 164,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     80
+    ],
+    [
+     100,
+     89
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 25
+  },
+  {
+   "DamageMin": 54,
+   "DamageMax": 62,
+   "Hit": 163,
+   "Critical": 3,
+   "Level": 14,
+   "Def": 2,
+   "Dodge": 39,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     75
+    ],
+    [
+     100,
+     56
+    ],
+    [
+     9,
+     7
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 59
+  },
+  {
+   "DamageMin": 9,
+   "DamageMax": 10,
+   "Hit": 27,
+   "Critical": 11,
+   "Level": 16,
+   "Def": 24,
+   "Dodge": 124,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     74
+    ],
+    [
+     100,
+     43
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 14,
+   "DamageMax": 21,
+   "Hit": 85,
+   "Critical": 3,
+   "Level": 36,
+   "Def": 56,
+   "Dodge": 111,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     60
+    ],
+    [
+     100,
+     78
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 25,
+   "DamageMax": 31,
+   "Hit": 7,
+   "Critical": 1,
+   "Level": 22,
+   "Def": 48,
+   "Dodge": 184,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     91
+    ],
+    [
+     100,
+     20
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 16,
+   "DamageMax": 21,
+   "Hit": 5,
+   "Critical": 7,
+   "Level": 2,
+   "Def": 47,
+   "Dodge": 139,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     91
+    ],
+    [
+     100,
+     31
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 51,
+   "DamageMax": 53,
+   "Hit": 152,
+   "Critical": 4,
+   "Level": 28,
+   "Def": 40,
+   "Dodge": 46,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     19
+    ],
+    [
+     100,
+     9
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 29
+  },
+  {
+   "DamageMin": 33,
+   "DamageMax": 40,
+   "Hit": 30,
+   "Critical": 2,
+   "Level": 10,
+   "Def": 113,
+   "Dodge": 126,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     56
+    ],
+    [
+     100,
+     86
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 16,
+   "DamageMax": 21,
+   "Hit": 57,
+   "Critical": 8,
+   "Level": 24,
+   "Def": 96,
+   "Dodge": 6,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     54
+    ],
+    [
+     100,
+     52
+    ],
+    [
+     6,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 23,
+   "DamageMax": 28,
+   "Hit": 74,
+   "Critical": 1,
+   "Level": 34,
+   "Def": 79,
+   "Dodge": 92,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     54
+    ],
+    [
+     100,
+     91
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 44,
+   "DamageMax": 53,
+   "Hit": 189,
+   "Critical": 1,
+   "Level": 4,
+   "Def": 24,
+   "Dodge": 151,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     4
+    ],
+    [
+     100,
+     75
+    ],
+    [
+     10,
+     5
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 34
+  },
+  {
+   "DamageMin": 26,
+   "DamageMax": 28,
+   "Hit": 66,
+   "Critical": 1,
+   "Level": 22,
+   "Def": 45,
+   "Dodge": 186,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     85
+    ],
+    [
+     100,
+     96
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 16,
+   "DamageMax": 24,
+   "Hit": 47,
+   "Critical": 3,
+   "Level": 23,
+   "Def": 31,
+   "Dodge": 67,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     26
+    ],
+    [
+     100,
+     77
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 9,
+   "DamageMax": 17,
+   "Hit": 135,
+   "Critical": 0,
+   "Level": 12,
+   "Def": 26,
+   "Dodge": 123,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     57
+    ],
+    [
+     100,
+     80
+    ],
+    [
+     9,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 24,
+   "DamageMax": 25,
+   "Hit": 177,
+   "Critical": 5,
+   "Level": 38,
+   "Def": 107,
+   "Dodge": 175,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     26
+    ],
+    [
+     100,
+     22
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 38,
+   "DamageMax": 39,
+   "Hit": 36,
+   "Critical": 2,
+   "Level": 26,
+   "Def": 113,
+   "Dodge": 102,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     81
+    ],
+    [
+     100,
+     41
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 3,
+   "DamageMax": 11,
+   "Hit": 157,
+   "Critical": 3,
+   "Level": 8,
+   "Def": 103,
+   "Dodge": 60,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     37
+    ],
+    [
+     100,
+     98
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 40,
+   "DamageMax": 48,
+   "Hit": 56,
+   "Critical": 3,
+   "Level": 2,
+   "Def": 21,
+   "Dodge": 96,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     53
+    ],
+    [
+     100,
+     89
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 31,
+   "DamageMax": 35,
+   "Hit": 155,
+   "Critical": 0,
+   "Level": 40,
+   "Def": 106,
+   "Dodge": 194,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     21
+    ],
+    [
+     100,
+     48
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 50,
+   "DamageMax": 58,
+   "Hit": 191,
+   "Critical": 4,
+   "Level": 23,
+   "Def": 75,
+   "Dodge": 128,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     89
+    ],
+    [
+     100,
+     12
+    ],
+    [
+     9,
+     6
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 12
+  },
+  {
+   "DamageMin": 14,
+   "DamageMax": 22,
+   "Hit": 80,
+   "Critical": 4,
+   "Level": 25,
+   "Def": 107,
+   "Dodge": 109,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     66
+    ],
+    [
+     100,
+     50
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 11,
+   "DamageMax": 16,
+   "Hit": 162,
+   "Critical": 0,
+   "Level": 1,
+   "Def": 65,
+   "Dodge": 64,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     73
+    ],
+    [
+     100,
+     7
+    ],
+    [
+     6,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 22,
+   "DamageMax": 25,
+   "Hit": 21,
+   "Critical": 1,
+   "Level": 36,
+   "Def": 24,
+   "Dodge": 5,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     62
+    ],
+    [
+     100,
+     52
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 11
+  },
+  {
+   "DamageMin": 16,
+   "DamageMax": 25,
+   "Hit": 19,
+   "Critical": 4,
+   "Level": 29,
+   "Def": 33,
+   "Dodge": 116,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     65
+    ],
+    [
+     100,
+     16
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 45,
+   "DamageMax": 54,
+   "Hit": 194,
+   "Critical": 9,
+   "Level": 10,
+   "Def": 56,
+   "Dodge": 148,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     91
+    ],
+    [
+     100,
+     26
+    ],
+    [
+     10,
+     6
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 18
+  },
+  {
+   "DamageMin": 52,
+   "DamageMax": 57,
+   "Hit": 92,
+   "Critical": 5,
+   "Level": 34,
+   "Def": 0,
+   "Dodge": 180,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     55
+    ],
+    [
+     100,
+     97
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 24,
+   "DamageMax": 28,
+   "Hit": 22,
+   "Critical": 6,
+   "Level": 39,
+   "Def": 101,
+   "Dodge": 118,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     91
+    ],
+    [
+     100,
+     37
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 29,
+   "DamageMax": 37,
+   "Hit": 71,
+   "Critical": 9,
+   "Level": 25,
+   "Def": 59,
+   "Dodge": 31,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     70
+    ],
+    [
+     100,
+     36
+    ],
+    [
+     9,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 26,
+   "DamageMax": 30,
+   "Hit": 46,
+   "Critical": 0,
+   "Level": 37,
+   "Def": 74,
+   "Dodge": 154,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     56
+    ],
+    [
+     100,
+     98
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 35,
+   "DamageMax": 39,
+   "Hit": 194,
+   "Critical": 1,
+   "Level": 28,
+   "Def": 59,
+   "Dodge": 195,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     12
+    ],
+    [
+     100,
+     46
+    ],
+    [
+     5,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 3
+  },
+  {
+   "DamageMin": 58,
+   "DamageMax": 60,
+   "Hit": 152,
+   "Critical": 8,
+   "Level": 26,
+   "Def": 4,
+   "Dodge": 142,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     0
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 113
+  },
+  {
+   "DamageMin": 43,
+   "DamageMax": 47,
+   "Hit": 163,
+   "Critical": 5,
+   "Level": 24,
+   "Def": 107,
+   "Dodge": 146,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     30
+    ],
+    [
+     100,
+     41
+    ],
+    [
+     5,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 54,
+   "DamageMax": 61,
+   "Hit": 76,
+   "Critical": 3,
+   "Level": 12,
+   "Def": 43,
+   "Dodge": 15,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     16
+    ],
+    [
+     100,
+     50
+    ],
+    [
+     8,
+     4
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 32
+  },
+  {
+   "DamageMin": 8,
+   "DamageMax": 10,
+   "Hit": 22,
+   "Critical": 0,
+   "Level": 16,
+   "Def": 118,
+   "Dodge": 19,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     1
+    ],
+    [
+     100,
+     90
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 32,
+   "DamageMax": 41,
+   "Hit": 139,
+   "Critical": 0,
+   "Level": 35,
+   "Def": 41,
+   "Dodge": 158,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     90
+    ],
+    [
+     100,
+     1
+    ],
+    [
+     10,
+     5
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 14
+  },
+  {
+   "DamageMin": 54,
+   "DamageMax": 59,
+   "Hit": 27,
+   "Critical": 4,
+   "Level": 19,
+   "Def": 58,
+   "Dodge": 189,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     49
+    ],
+    [
+     100,
+     4
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 27,
+   "DamageMax": 28,
+   "Hit": 134,
+   "Critical": 7,
+   "Level": 19,
+   "Def": 63,
+   "Dodge": 33,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     21
+    ],
+    [
+     100,
+     16
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 3,
+   "DamageMax": 8,
+   "Hit": 105,
+   "Critical": 2,
+   "Level": 15,
+   "Def": 49,
+   "Dodge": 119,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     96
+    ],
+    [
+     100,
+     52
+    ],
+    [
+     6,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 13,
+   "DamageMax": 20,
+   "Hit": 109,
+   "Critical": 10,
+   "Level": 33,
+   "Def": 101,
+   "Dodge": 31,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     80
+    ],
+    [
+     100,
+     45
+    ],
+    [
+     8,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 15,
+   "DamageMax": 15,
+   "Hit": 162,
+   "Critical": 9,
+   "Level": 37,
+   "Def": 8,
+   "Dodge": 8,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     17
+    ],
+    [
+     100,
+     12
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 10
+  },
+  {
+   "DamageMin": 16,
+   "DamageMax": 16,
+   "Hit": 122,
+   "Critical": 9,
+   "Level": 7,
+   "Def": 84,
+   "Dodge": 119,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     75
+    ],
+    [
+     100,
+     53
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 13,
+   "DamageMax": 16,
+   "Hit": 146,
+   "Critical": 0,
+   "Level": 23,
+   "Def": 73,
+   "Dodge": 56,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     73
+    ],
+    [
+     100,
+     54
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 60,
+   "DamageMax": 69,
+   "Hit": 41,
+   "Critical": 4,
+   "Level": 28,
+   "Def": 32,
+   "Dodge": 55,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     21
+    ],
+    [
+     100,
+     54
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 20,
+   "DamageMax": 29,
+   "Hit": 128,
+   "Critical": 9,
+   "Level": 22,
+   "Def": 105,
+   "Dodge": 68,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     76
+    ],
+    [
+     100,
+     57
+    ],
+    [
+     10,
+     4
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 12,
+   "DamageMax": 18,
+   "Hit": 152,
+   "Critical": 9,
+   "Level": 4,
+   "Def": 86,
+   "Dodge": 17,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     31
+    ],
+    [
+     100,
+     30
+    ],
+    [
+     7,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 11,
+   "DamageMax": 14,
+   "Hit": 158,
+   "Critical": 5,
+   "Level": 28,
+   "Def": 118,
+   "Dodge": 136,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     9
+    ],
+    [
+     100,
+     84
+    ],
+    [
+     4,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 32,
+   "DamageMax": 39,
+   "Hit": 143,
+   "Critical": 1,
+   "Level": 20,
+   "Def": 10,
+   "Dodge": 130,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     21
+    ],
+    [
+     100,
+     40
+    ],
+    [
+     8,
+     5
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 31
+  },
+  {
+   "DamageMin": 20,
+   "DamageMax": 29,
+   "Hit": 107,
+   "Critical": 7,
+   "Level": 9,
+   "Def": 49,
+   "Dodge": 148,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     31
+    ],
+    [
+     100,
+     88
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 48,
+   "DamageMax": 56,
+   "Hit": 115,
+   "Critical": 0,
+   "Level": 13,
+   "Def": 87,
+   "Dodge": 186,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     26
+    ],
+    [
+     100,
+     90
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 5,
+   "DamageMax": 14,
+   "Hit": 111,
+   "Critical": 1,
+   "Level": 36,
+   "Def": 18,
+   "Dodge": 135,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     39
+    ],
+    [
+     100,
+     39
+    ],
+    [
+     10,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 21,
+   "DamageMax": 26,
+   "Hit": 33,
+   "Critical": 6,
+   "Level": 9,
+   "Def": 1,
+   "Dodge": 110,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     27
+    ],
+    [
+     100,
+     9
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 8,
+   "DamageMax": 11,
+   "Hit": 119,
+   "Critical": 3,
+   "Level": 9,
+   "Def": 64,
+   "Dodge": 46,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     9
+    ],
+    [
+     100,
+     58
+    ],
+    [
+     4,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 44,
+   "DamageMax": 50,
+   "Hit": 57,
+   "Critical": 6,
+   "Level": 10,
+   "Def": 32,
+   "Dodge": 193,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     44
+    ],
+    [
+     100,
+     39
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 4,
+   "DamageMax": 9,
+   "Hit": 11,
+   "Critical": 11,
+   "Level": 9,
+   "Def": 73,
+   "Dodge": 79,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     58
+    ],
+    [
+     100,
+     14
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 33,
+   "DamageMax": 38,
+   "Hit": 69,
+   "Critical": 0,
+   "Level": 21,
+   "Def": 52,
+   "Dodge": 111,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     7
+    ],
+    [
+     100,
+     50
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 21,
+   "DamageMax": 30,
+   "Hit": 76,
+   "Critical": 8,
+   "Level": 10,
+   "Def": 47,
+   "Dodge": 24,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     55
+    ],
+    [
+     100,
+     32
+    ],
+    [
+     10,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 5,
+   "DamageMax": 5,
+   "Hit": 182,
+   "Critical": 10,
+   "Level": 34,
+   "Def": 33,
+   "Dodge": 104,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     31
+    ],
+    [
+     100,
+     74
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 11,
+   "DamageMax": 14,
+   "Hit": 180,
+   "Critical": 3,
+   "Level": 16,
+   "Def": 59,
+   "Dodge": 156,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     46
+    ],
+    [
+     100,
+     66
+    ],
+    [
+     4,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 49,
+   "DamageMax": 54,
+   "Hit": 82,
+   "Critical": 1,
+   "Level": 9,
+   "Def": 68,
+   "Dodge": 182,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     22
+    ],
+    [
+     100,
+     43
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 53,
+   "DamageMax": 61,
+   "Hit": 104,
+   "Critical": 2,
+   "Level": 40,
+   "Def": 114,
+   "Dodge": 117,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     2
+    ],
+    [
+     100,
+     92
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 21,
+   "DamageMax": 22,
+   "Hit": 34,
+   "Critical": 4,
+   "Level": 6,
+   "Def": 0,
+   "Dodge": 122,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     21
+    ],
+    [
+     100,
+     68
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 47,
+   "DamageMax": 53,
+   "Hit": 93,
+   "Critical": 3,
+   "Level": 20,
+   "Def": 71,
+   "Dodge": 25,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     5
+    ],
+    [
+     100,
+     1
+    ],
+    [
+     7,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 8
+  },
+  {
+   "DamageMin": 21,
+   "DamageMax": 21,
+   "Hit": 59,
+   "Critical": 4,
+   "Level": 9,
+   "Def": 21,
+   "Dodge": 147,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     55
+    ],
+    [
+     100,
+     84
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 8,
+   "DamageMax": 16,
+   "Hit": 174,
+   "Critical": 5,
+   "Level": 27,
+   "Def": 33,
+   "Dodge": 25,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     89
+    ],
+    [
+     100,
+     68
+    ],
+    [
+     9,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 45,
+   "DamageMax": 46,
+   "Hit": 119,
+   "Critical": 9,
+   "Level": 9,
+   "Def": 57,
+   "Dodge": 97,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     72
+    ],
+    [
+     100,
+     11
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 13
+  },
+  {
+   "DamageMin": 45,
+   "DamageMax": 54,
+   "Hit": 67,
+   "Critical": 3,
+   "Level": 15,
+   "Def": 65,
+   "Dodge": 37,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     12
+    ],
+    [
+     100,
+     50
+    ],
+    [
+     10,
+     8
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 15
+  },
+  {
+   "DamageMin": 40,
+   "DamageMax": 46,
+   "Hit": 61,
+   "Critical": 6,
+   "Level": 2,
+   "Def": 64,
+   "Dodge": 148,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     9
+    ],
+    [
+     100,
+     63
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 44,
+   "DamageMax": 46,
+   "Hit": 30,
+   "Critical": 1,
+   "Level": 40,
+   "Def": 73,
+   "Dodge": 122,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     63
+    ],
+    [
+     100,
+     39
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 23,
+   "DamageMax": 25,
+   "Hit": 77,
+   "Critical": 5,
+   "Level": 35,
+   "Def": 93,
+   "Dodge": 27,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     56
+    ],
+    [
+     100,
+     36
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 14,
+   "DamageMax": 21,
+   "Hit": 90,
+   "Critical": 1,
+   "Level": 15,
+   "Def": 43,
+   "Dodge": 99,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     64
+    ],
+    [
+     100,
+     26
+    ],
+    [
+     8,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 41,
+   "DamageMax": 46,
+   "Hit": 61,
+   "Critical": 2,
+   "Level": 10,
+   "Def": 27,
+   "Dodge": 5,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     58
+    ],
+    [
+     100,
+     81
+    ],
+    [
+     6,
+     4
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 29
+  },
+  {
+   "DamageMin": 12,
+   "DamageMax": 20,
+   "Hit": 18,
+   "Critical": 8,
+   "Level": 1,
+   "Def": 119,
+   "Dodge": 126,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     72
+    ],
+    [
+     100,
+     51
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 7,
+   "DamageMax": 10,
+   "Hit": 88,
+   "Critical": 6,
+   "Level": 12,
+   "Def": 75,
+   "Dodge": 136,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     6
+    ],
+    [
+     100,
+     55
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 51,
+   "DamageMax": 56,
+   "Hit": 96,
+   "Critical": 8,
+   "Level": 13,
+   "Def": 98,
+   "Dodge": 87,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     36
+    ],
+    [
+     100,
+     49
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 35,
+   "DamageMax": 39,
+   "Hit": 71,
+   "Critical": 5,
+   "Level": 31,
+   "Def": 109,
+   "Dodge": 53,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     37
+    ],
+    [
+     100,
+     11
+    ],
+    [
+     5,
+     4
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 16,
+   "DamageMax": 24,
+   "Hit": 40,
+   "Critical": 0,
+   "Level": 19,
+   "Def": 11,
+   "Dodge": 124,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     61
+    ],
+    [
+     100,
+     3
+    ],
+    [
+     9,
+     7
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 17
+  },
+  {
+   "DamageMin": 15,
+   "DamageMax": 15,
+   "Hit": 61,
+   "Critical": 4,
+   "Level": 32,
+   "Def": 109,
+   "Dodge": 82,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     41
+    ],
+    [
+     100,
+     23
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 21,
+   "DamageMax": 21,
+   "Hit": 107,
+   "Critical": 4,
+   "Level": 32,
+   "Def": 45,
+   "Dodge": 148,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     35
+    ],
+    [
+     100,
+     53
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 48,
+   "DamageMax": 50,
+   "Hit": 72,
+   "Critical": 1,
+   "Level": 20,
+   "Def": 28,
+   "Dodge": 168,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     40
+    ],
+    [
+     100,
+     10
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 1,
+   "DamageMax": 2,
+   "Hit": 22,
+   "Critical": 8,
+   "Level": 16,
+   "Def": 19,
+   "Dodge": 168,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     26
+    ],
+    [
+     100,
+     91
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 14,
+   "DamageMax": 16,
+   "Hit": 158,
+   "Critical": 4,
+   "Level": 22,
+   "Def": 102,
+   "Dodge": 61,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     51
+    ],
+    [
+     100,
+     65
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 32,
+   "DamageMax": 32,
+   "Hit": 56,
+   "Critical": 0,
+   "Level": 22,
+   "Def": 6,
+   "Dodge": 112,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     66
+    ],
+    [
+     100,
+     76
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 48,
+   "DamageMax": 56,
+   "Hit": 178,
+   "Critical": 5,
+   "Level": 34,
+   "Def": 101,
+   "Dodge": 120,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     11
+    ],
+    [
+     100,
+     88
+    ],
+    [
+     9,
+     7
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 41,
+   "DamageMax": 47,
+   "Hit": 26,
+   "Critical": 2,
+   "Level": 37,
+   "Def": 29,
+   "Dodge": 135,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     3
+    ],
+    [
+     100,
+     70
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 8,
+   "DamageMax": 17,
+   "Hit": 8,
+   "Critical": 9,
+   "Level": 31,
+   "Def": 55,
+   "Dodge": 5,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     62
+    ],
+    [
+     100,
+     38
+    ],
+    [
+     10,
+     7
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 4,
+   "DamageMax": 9,
+   "Hit": 101,
+   "Critical": 8,
+   "Level": 14,
+   "Def": 57,
+   "Dodge": 54,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     56
+    ],
+    [
+     100,
+     70
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 44,
+   "DamageMax": 50,
+   "Hit": 13,
+   "Critical": 7,
+   "Level": 37,
+   "Def": 1,
+   "Dodge": 156,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     52
+    ],
+    [
+     100,
+     85
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 11,
+   "DamageMax": 15,
+   "Hit": 103,
+   "Critical": 4,
+   "Level": 34,
+   "Def": 39,
+   "Dodge": 179,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     52
+    ],
+    [
+     100,
+     45
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 44,
+   "DamageMax": 52,
+   "Hit": 124,
+   "Critical": 8,
+   "Level": 29,
+   "Def": 94,
+   "Dodge": 199,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     81
+    ],
+    [
+     100,
+     95
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 45,
+   "DamageMax": 54,
+   "Hit": 80,
+   "Critical": 1,
+   "Level": 14,
+   "Def": 59,
+   "Dodge": 59,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     17
+    ],
+    [
+     100,
+     82
+    ],
+    [
+     10,
+     9
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 19
+  },
+  {
+   "DamageMin": 8,
+   "DamageMax": 12,
+   "Hit": 122,
+   "Critical": 3,
+   "Level": 22,
+   "Def": 51,
+   "Dodge": 114,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     52
+    ],
+    [
+     100,
+     15
+    ],
+    [
+     5,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 45,
+   "DamageMax": 50,
+   "Hit": 105,
+   "Critical": 10,
+   "Level": 14,
+   "Def": 75,
+   "Dodge": 154,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     60
+    ],
+    [
+     100,
+     66
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 29,
+   "DamageMax": 35,
+   "Hit": 173,
+   "Critical": 7,
+   "Level": 39,
+   "Def": 1,
+   "Dodge": 123,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     79
+    ],
+    [
+     100,
+     2
+    ],
+    [
+     7,
+     6
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 34
+  },
+  {
+   "DamageMin": 42,
+   "DamageMax": 48,
+   "Hit": 135,
+   "Critical": 7,
+   "Level": 33,
+   "Def": 33,
+   "Dodge": 25,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     44
+    ],
+    [
+     100,
+     55
+    ],
+    [
+     7,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 26
+  },
+  {
+   "DamageMin": 10,
+   "DamageMax": 10,
+   "Hit": 32,
+   "Critical": 5,
+   "Level": 4,
+   "Def": 15,
+   "Dodge": 4,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     33
+    ],
+    [
+     100,
+     16
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 2
+  },
+  {
+   "DamageMin": 8,
+   "DamageMax": 12,
+   "Hit": 9,
+   "Critical": 7,
+   "Level": 7,
+   "Def": 71,
+   "Dodge": 94,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     52
+    ],
+    [
+     100,
+     81
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 8,
+   "DamageMax": 15,
+   "Hit": 24,
+   "Critical": 3,
+   "Level": 18,
+   "Def": 44,
+   "Dodge": 60,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     21
+    ],
+    [
+     100,
+     21
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 26,
+   "DamageMax": 33,
+   "Hit": 163,
+   "Critical": 4,
+   "Level": 21,
+   "Def": 19,
+   "Dodge": 58,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     78
+    ],
+    [
+     100,
+     63
+    ],
+    [
+     8,
+     5
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 21
+  },
+  {
+   "DamageMin": 26,
+   "DamageMax": 35,
+   "Hit": 109,
+   "Critical": 1,
+   "Level": 30,
+   "Def": 19,
+   "Dodge": 167,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     28
+    ],
+    [
+     100,
+     89
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 5,
+   "DamageMax": 5,
+   "Hit": 124,
+   "Critical": 9,
+   "Level": 35,
+   "Def": 56,
+   "Dodge": 68,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     22
+    ],
+    [
+     100,
+     55
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 36,
+   "DamageMax": 37,
+   "Hit": 7,
+   "Critical": 3,
+   "Level": 19,
+   "Def": 103,
+   "Dodge": 186,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     10
+    ],
+    [
+     100,
+     98
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 37,
+   "DamageMax": 39,
+   "Hit": 76,
+   "Critical": 4,
+   "Level": 35,
+   "Def": 33,
+   "Dodge": 7,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     22
+    ],
+    [
+     100,
+     78
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 20
+  },
+  {
+   "DamageMin": 22,
+   "DamageMax": 29,
+   "Hit": 119,
+   "Critical": 7,
+   "Level": 3,
+   "Def": 80,
+   "Dodge": 160,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     80
+    ],
+    [
+     100,
+     77
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 43,
+   "DamageMax": 50,
+   "Hit": 190,
+   "Critical": 1,
+   "Level": 1,
+   "Def": 118,
+   "Dodge": 26,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     82
+    ],
+    [
+     100,
+     17
+    ],
+    [
+     8,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 27,
+   "DamageMax": 31,
+   "Hit": 81,
+   "Critical": 11,
+   "Level": 18,
+   "Def": 92,
+   "Dodge": 194,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     23
+    ],
+    [
+     100,
+     34
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 49,
+   "DamageMax": 52,
+   "Hit": 79,
+   "Critical": 10,
+   "Level": 24,
+   "Def": 69,
+   "Dodge": 117,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     1
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 55
+  },
+  {
+   "DamageMin": 25,
+   "DamageMax": 34,
+   "Hit": 166,
+   "Critical": 1,
+   "Level": 12,
+   "Def": 25,
+   "Dodge": 119,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     4
+    ],
+    [
+     100,
+     27
+    ],
+    [
+     10,
+     5
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 16
+  },
+  {
+   "DamageMin": 23,
+   "DamageMax": 31,
+   "Hit": 133,
+   "Critical": 0,
+   "Level": 27,
+   "Def": 110,
+   "Dodge": 63,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     86
+    ],
+    [
+     100,
+     66
+    ],
+    [
+     9,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 13,
+   "DamageMax": 14,
+   "Hit": 147,
+   "Critical": 11,
+   "Level": 14,
+   "Def": 109,
+   "Dodge": 47,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     38
+    ],
+    [
+     100,
+     79
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 57,
+   "DamageMax": 63,
+   "Hit": 33,
+   "Critical": 11,
+   "Level": 27,
+   "Def": 27,
+   "Dodge": 178,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     0
+    ],
+    [
+     7,
+     2
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 100
+  },
+  {
+   "DamageMin": 32,
+   "DamageMax": 35,
+   "Hit": 15,
+   "Critical": 11,
+   "Level": 39,
+   "Def": 26,
+   "Dodge": 111,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     93
+    ],
+    [
+     100,
+     73
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 30,
+   "DamageMax": 39,
+   "Hit": 198,
+   "Critical": 3,
+   "Level": 21,
+   "Def": 34,
+   "Dodge": 172,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     14
+    ],
+    [
+     100,
+     55
+    ],
+    [
+     10,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 11
+  },
+  {
+   "DamageMin": 30,
+   "DamageMax": 32,
+   "Hit": 167,
+   "Critical": 10,
+   "Level": 2,
+   "Def": 10,
+   "Dodge": 17,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     31
+    ],
+    [
+     100,
+     57
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 26
+  },
+  {
+   "DamageMin": 5,
+   "DamageMax": 13,
+   "Hit": 49,
+   "Critical": 5,
+   "Level": 16,
+   "Def": 55,
+   "Dodge": 175,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     27
+    ],
+    [
+     100,
+     89
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 53,
+   "DamageMax": 58,
+   "Hit": 187,
+   "Critical": 2,
+   "Level": 38,
+   "Def": 32,
+   "Dodge": 168,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     7
+    ],
+    [
+     100,
+     5
+    ],
+    [
+     6,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 34
+  },
+  {
+   "DamageMin": 34,
+   "DamageMax": 43,
+   "Hit": 3,
+   "Critical": 7,
+   "Level": 19,
+   "Def": 67,
+   "Dodge": 194,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     89
+    ],
+    [
+     100,
+     66
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 1,
+   "DamageMax": 1,
+   "Hit": 161,
+   "Critical": 10,
+   "Level": 25,
+   "Def": 102,
+   "Dodge": 19,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     50
+    ],
+    [
+     100,
+     10
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 4,
+   "DamageMax": 8,
+   "Hit": 41,
+   "Critical": 2,
+   "Level": 38,
+   "Def": 73,
+   "Dodge": 63,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     97
+    ],
+    [
+     100,
+     92
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 52,
+   "DamageMax": 55,
+   "Hit": 90,
+   "Critical": 11,
+   "Level": 13,
+   "Def": 99,
+   "Dodge": 131,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     64
+    ],
+    [
+     100,
+     70
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 18,
+   "DamageMax": 25,
+   "Hit": 74,
+   "Critical": 6,
+   "Level": 16,
+   "Def": 58,
+   "Dodge": 25,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     70
+    ],
+    [
+     100,
+     79
+    ],
+    [
+     8,
+     6
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 30,
+   "DamageMax": 39,
+   "Hit": 47,
+   "Critical": 9,
+   "Level": 24,
+   "Def": 70,
+   "Dodge": 112,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     29
+    ],
+    [
+     100,
+     85
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 3,
+   "DamageMax": 6,
+   "Hit": 61,
+   "Critical": 4,
+   "Level": 11,
+   "Def": 37,
+   "Dodge": 68,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     90
+    ],
+    [
+     100,
+     82
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 54,
+   "DamageMax": 58,
+   "Hit": 47,
+   "Critical": 3,
+   "Level": 39,
+   "Def": 26,
+   "Dodge": 24,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     86
+    ],
+    [
+     100,
+     28
+    ],
+    [
+     5,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 40
+  },
+  {
+   "DamageMin": 2,
+   "DamageMax": 9,
+   "Hit": 20,
+   "Critical": 8,
+   "Level": 31,
+   "Def": 118,
+   "Dodge": 74,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     41
+    ],
+    [
+     100,
+     31
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 17,
+   "DamageMax": 22,
+   "Hit": 33,
+   "Critical": 10,
+   "Level": 6,
+   "Def": 114,
+   "Dodge": 60,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     66
+    ],
+    [
+     100,
+     28
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 53,
+   "DamageMax": 54,
+   "Hit": 52,
+   "Critical": 11,
+   "Level": 12,
+   "Def": 56,
+   "Dodge": 95,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     95
+    ],
+    [
+     100,
+     80
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 53,
+   "DamageMax": 58,
+   "Hit": 93,
+   "Critical": 5,
+   "Level": 20,
+   "Def": 78,
+   "Dodge": 16,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     79
+    ],
+    [
+     100,
+     58
+    ],
+    [
+     6,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 7
+  },
+  {
+   "DamageMin": 9,
+   "DamageMax": 9,
+   "Hit": 165,
+   "Critical": 10,
+   "Level": 16,
+   "Def": 21,
+   "Dodge": 135,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     68
+    ],
+    [
+     100,
+     15
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 42,
+   "DamageMax": 42,
+   "Hit": 72,
+   "Critical": 0,
+   "Level": 8,
+   "Def": 22,
+   "Dodge": 53,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     61
+    ],
+    [
+     100,
+     12
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 29
+  },
+  {
+   "DamageMin": 52,
+   "DamageMax": 56,
+   "Hit": 173,
+   "Critical": 3,
+   "Level": 5,
+   "Def": 45,
+   "Dodge": 84,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     10
+    ],
+    [
+     100,
+     56
+    ],
+    [
+     5,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 28
+  },
+  {
+   "DamageMin": 51,
+   "DamageMax": 54,
+   "Hit": 120,
+   "Critical": 2,
+   "Level": 14,
+   "Def": 33,
+   "Dodge": 18,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     37
+    ],
+    [
+     100,
+     74
+    ],
+    [
+     4,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 32
+  },
+  {
+   "DamageMin": 31,
+   "DamageMax": 34,
+   "Hit": 64,
+   "Critical": 7,
+   "Level": 8,
+   "Def": 4,
+   "Dodge": 164,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     85
+    ],
+    [
+     100,
+     37
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 47,
+   "DamageMax": 50,
+   "Hit": 113,
+   "Critical": 8,
+   "Level": 1,
+   "Def": 3,
+   "Dodge": 46,
+   "Parry": 11,
+   "Calls": [
+    [
+     100,
+     28
+    ],
+    [
+     100,
+     28
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 46
+  },
+  {
+   "DamageMin": 33,
+   "DamageMax": 37,
+   "Hit": 41,
+   "Critical": 2,
+   "Level": 27,
+   "Def": 106,
+   "Dodge": 170,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     80
+    ],
+    [
+     100,
+     11
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 55,
+   "DamageMax": 59,
+   "Hit": 156,
+   "Critical": 11,
+   "Level": 20,
+   "Def": 79,
+   "Dodge": 139,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     92
+    ],
+    [
+     100,
+     16
+    ],
+    [
+     5,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 11
+  },
+  {
+   "DamageMin": 8,
+   "DamageMax": 10,
+   "Hit": 187,
+   "Critical": 2,
+   "Level": 18,
+   "Def": 104,
+   "Dodge": 197,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     90
+    ],
+    [
+     100,
+     64
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 6,
+   "DamageMax": 9,
+   "Hit": 163,
+   "Critical": 7,
+   "Level": 40,
+   "Def": 21,
+   "Dodge": 195,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     11
+    ],
+    [
+     100,
+     45
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 19,
+   "DamageMax": 25,
+   "Hit": 179,
+   "Critical": 10,
+   "Level": 16,
+   "Def": 1,
+   "Dodge": 75,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     87
+    ],
+    [
+     100,
+     83
+    ],
+    [
+     7,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 19
+  },
+  {
+   "DamageMin": 33,
+   "DamageMax": 38,
+   "Hit": 90,
+   "Critical": 7,
+   "Level": 27,
+   "Def": 46,
+   "Dodge": 59,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     33
+    ],
+    [
+     100,
+     77
+    ],
+    [
+     6,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 10
+  },
+  {
+   "DamageMin": 39,
+   "DamageMax": 44,
+   "Hit": 178,
+   "Critical": 8,
+   "Level": 31,
+   "Def": 34,
+   "Dodge": 84,
+   "Parry": 14,
+   "Calls": [
+    [
+     100,
+     74
+    ],
+    [
+     100,
+     4
+    ],
+    [
+     6,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 22
+  },
+  {
+   "DamageMin": 15,
+   "DamageMax": 20,
+   "Hit": 198,
+   "Critical": 1,
+   "Level": 28,
+   "Def": 18,
+   "Dodge": 23,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     86
+    ],
+    [
+     100,
+     69
+    ],
+    [
+     6,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 5
+  },
+  {
+   "DamageMin": 59,
+   "DamageMax": 61,
+   "Hit": 66,
+   "Critical": 7,
+   "Level": 22,
+   "Def": 8,
+   "Dodge": 194,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     82
+    ],
+    [
+     100,
+     87
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 12,
+   "DamageMax": 13,
+   "Hit": 194,
+   "Critical": 11,
+   "Level": 34,
+   "Def": 83,
+   "Dodge": 140,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     61
+    ],
+    [
+     100,
+     11
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 29,
+   "DamageMax": 34,
+   "Hit": 4,
+   "Critical": 9,
+   "Level": 7,
+   "Def": 67,
+   "Dodge": 114,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     44
+    ],
+    [
+     100,
+     87
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 41,
+   "DamageMax": 50,
+   "Hit": 46,
+   "Critical": 4,
+   "Level": 12,
+   "Def": 79,
+   "Dodge": 187,
+   "Parry": 10,
+   "Calls": [
+    [
+     100,
+     6
+    ],
+    [
+     100,
+     90
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 26,
+   "DamageMax": 33,
+   "Hit": 170,
+   "Critical": 9,
+   "Level": 37,
+   "Def": 45,
+   "Dodge": 159,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     81
+    ],
+    [
+     100,
+     1
+    ],
+    [
+     8,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 4
+  },
+  {
+   "DamageMin": 45,
+   "DamageMax": 46,
+   "Hit": 85,
+   "Critical": 6,
+   "Level": 2,
+   "Def": 97,
+   "Dodge": 100,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     3
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 27
+  },
+  {
+   "DamageMin": 51,
+   "DamageMax": 58,
+   "Hit": 167,
+   "Critical": 9,
+   "Level": 1,
+   "Def": 30,
+   "Dodge": 162,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     61
+    ],
+    [
+     100,
+     10
+    ],
+    [
+     8,
+     5
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 37
+  },
+  {
+   "DamageMin": 16,
+   "DamageMax": 24,
+   "Hit": 167,
+   "Critical": 6,
+   "Level": 30,
+   "Def": 61,
+   "Dodge": 81,
+   "Parry": 1,
+   "Calls": [
+    [
+     100,
+     89
+    ],
+    [
+     100,
+     68
+    ],
+    [
+     9,
+     7
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 9,
+   "DamageMax": 11,
+   "Hit": 166,
+   "Critical": 9,
+   "Level": 7,
+   "Def": 33,
+   "Dodge": 164,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     61
+    ],
+    [
+     100,
+     4
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 34,
+   "DamageMax": 41,
+   "Hit": 99,
+   "Critical": 3,
+   "Level": 14,
+   "Def": 1,
+   "Dodge": 187,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     76
+    ],
+    [
+     100,
+     34
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 52,
+   "DamageMax": 60,
+   "Hit": 117,
+   "Critical": 10,
+   "Level": 20,
+   "Def": 59,
+   "Dodge": 26,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     91
+    ],
+    [
+     100,
+     38
+    ],
+    [
+     9,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 18
+  },
+  {
+   "DamageMin": 46,
+   "DamageMax": 48,
+   "Hit": 95,
+   "Critical": 2,
+   "Level": 5,
+   "Def": 83,
+   "Dodge": 173,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     54
+    ],
+    [
+     100,
+     96
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 30,
+   "DamageMax": 35,
+   "Hit": 58,
+   "Critical": 10,
+   "Level": 9,
+   "Def": 64,
+   "Dodge": 97,
+   "Parry": 9,
+   "Calls": [
+    [
+     100,
+     38
+    ],
+    [
+     100,
+     44
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 19,
+   "DamageMax": 20,
+   "Hit": 21,
+   "Critical": 11,
+   "Level": 6,
+   "Def": 32,
+   "Dodge": 155,
+   "Parry": 4,
+   "Calls": [
+    [
+     100,
+     10
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 19
+  },
+  {
+   "DamageMin": 8,
+   "DamageMax": 14,
+   "Hit": 75,
+   "Critical": 3,
+   "Level": 37,
+   "Def": 39,
+   "Dodge": 158,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     80
+    ],
+    [
+     100,
+     16
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 55,
+   "DamageMax": 57,
+   "Hit": 64,
+   "Critical": 11,
+   "Level": 6,
+   "Def": 21,
+   "Dodge": 17,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     37
+    ],
+    [
+     100,
+     98
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 23,
+   "DamageMax": 30,
+   "Hit": 13,
+   "Critical": 3,
+   "Level": 2,
+   "Def": 41,
+   "Dodge": 26,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     29
+    ],
+    [
+     100,
+     18
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 51,
+   "DamageMax": 54,
+   "Hit": 70,
+   "Critical": 9,
+   "Level": 2,
+   "Def": 38,
+   "Dodge": 39,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     86
+    ],
+    [
+     100,
+     25
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 30
+  },
+  {
+   "DamageMin": 5,
+   "DamageMax": 7,
+   "Hit": 52,
+   "Critical": 0,
+   "Level": 20,
+   "Def": 82,
+   "Dodge": 182,
+   "Parry": 12,
+   "Calls": [
+    [
+     100,
+     92
+    ],
+    [
+     100,
+     97
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 40,
+   "DamageMax": 40,
+   "Hit": 56,
+   "Critical": 4,
+   "Level": 3,
+   "Def": 91,
+   "Dodge": 31,
+   "Parry": 7,
+   "Calls": [
+    [
+     100,
+     59
+    ],
+    [
+     100,
+     68
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 38,
+   "DamageMax": 46,
+   "Hit": 32,
+   "Critical": 2,
+   "Level": 33,
+   "Def": 44,
+   "Dodge": 174,
+   "Parry": 8,
+   "Calls": [
+    [
+     100,
+     13
+    ],
+    [
+     100,
+     39
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 31,
+   "DamageMax": 31,
+   "Hit": 54,
+   "Critical": 0,
+   "Level": 23,
+   "Def": 26,
+   "Dodge": 15,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     43
+    ],
+    [
+     100,
+     62
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 16
+  },
+  {
+   "DamageMin": 28,
+   "DamageMax": 28,
+   "Hit": 36,
+   "Critical": 6,
+   "Level": 10,
+   "Def": 43,
+   "Dodge": 149,
+   "Parry": 6,
+   "Calls": [
+    [
+     100,
+     88
+    ],
+    [
+     100,
+     82
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 58,
+   "DamageMax": 61,
+   "Hit": 121,
+   "Critical": 8,
+   "Level": 12,
+   "Def": 50,
+   "Dodge": 102,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     3
+    ],
+    [
+     4,
+     0
+    ]
+   ],
+   "Kind": 1,
+   "Damage": 81
+  },
+  {
+   "DamageMin": 27,
+   "DamageMax": 27,
+   "Hit": 168,
+   "Critical": 10,
+   "Level": 8,
+   "Def": 64,
+   "Dodge": 168,
+   "Parry": 2,
+   "Calls": [
+    [
+     100,
+     14
+    ],
+    [
+     100,
+     65
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 53,
+   "DamageMax": 59,
+   "Hit": 89,
+   "Critical": 9,
+   "Level": 32,
+   "Def": 118,
+   "Dodge": 142,
+   "Parry": 3,
+   "Calls": [
+    [
+     100,
+     58
+    ],
+    [
+     100,
+     21
+    ]
+   ],
+   "Kind": 3,
+   "Damage": 0
+  },
+  {
+   "DamageMin": 14,
+   "DamageMax": 17,
+   "Hit": 197,
+   "Critical": 2,
+   "Level": 40,
+   "Def": 42,
+   "Dodge": 130,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     37
+    ],
+    [
+     100,
+     54
+    ],
+    [
+     4,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  },
+  {
+   "DamageMin": 51,
+   "DamageMax": 54,
+   "Hit": 87,
+   "Critical": 7,
+   "Level": 39,
+   "Def": 85,
+   "Dodge": 56,
+   "Parry": 5,
+   "Calls": [
+    [
+     100,
+     41
+    ],
+    [
+     100,
+     82
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 4
+  },
+  {
+   "DamageMin": 60,
+   "DamageMax": 68,
+   "Hit": 83,
+   "Critical": 5,
+   "Level": 36,
+   "Def": 32,
+   "Dodge": 7,
+   "Parry": 13,
+   "Calls": [
+    [
+     100,
+     25
+    ],
+    [
+     100,
+     47
+    ],
+    [
+     9,
+     3
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 44
+  },
+  {
+   "DamageMin": 38,
+   "DamageMax": 44,
+   "Hit": 9,
+   "Critical": 3,
+   "Level": 19,
+   "Def": 105,
+   "Dodge": 36,
+   "Parry": 0,
+   "Calls": [
+    [
+     100,
+     54
+    ],
+    [
+     100,
+     4
+    ],
+    [
+     7,
+     5
+    ]
+   ],
+   "Kind": 0,
+   "Damage": 1
+  }
+ ]
+}

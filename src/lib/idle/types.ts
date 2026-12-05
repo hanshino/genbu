@@ -1,5 +1,7 @@
+import type { IdleGearLine, IdleGearSlot } from "@/configs/idle";
 import type { SkillLike } from "@/lib/combat/damage";
-import type { Attributes, EnhancementPath, SectId, SimItem } from "@/lib/types/stat-sim";
+import type { MobAttack } from "@/lib/combat/monster";
+import type { Attributes, EnhancementPath, PanelBonus, SectId, SimItem } from "@/lib/types/stat-sim";
 
 /** 放置角色的門派：stat-sim 的主門派，加上入門弟子 1。 */
 export type IdleSectId = SectId | 1;
@@ -40,7 +42,9 @@ export type IdlePhase =
     }
   | { kind: "post-cast"; monsterId: number; hp: number; remaining: number }
   /** 命中不足：角色對這隻怪的命中率是 0，暫停到玩家配點或換技能。 */
-  | { kind: "blocked"; monsterId: number; required: number };
+  | { kind: "blocked"; monsterId: number; required: number }
+  /** 被打倒：remaining ticks 後原地復活（體力 REVIVE_PCT %），接著找怪。monsterId 是打倒角色的怪。 */
+  | { kind: "down"; monsterId: number; remaining: number };
 
 export interface IdleStats {
   kills: number;
@@ -53,6 +57,9 @@ export interface IdleStats {
   damage: number;
   /** 累計掉落的道具件數（舊存檔沒有）。 */
   drops?: number;
+  /** 累計被打倒次數、喝掉的回血藥瓶數（舊存檔沒有）。 */
+  deaths?: number;
+  potions?: number;
 }
 
 export interface IdleState {
@@ -90,6 +97,16 @@ export interface IdleState {
   weapons?: number[];
   /** 覺醒等級：武器 items.id（字串）→ +N。每把各記各的；沒有 = +0。 */
   awaken?: Record<string, number>;
+  /** 目前體力。沒有（舊存檔）= 滿的；超過上限時以上限計（引擎每次 advance 開頭截一次）。 */
+  hp?: number;
+  /** 身上的防具：部位 → items.id。沒有 = 空著。 */
+  gear?: Partial<Record<IdleGearSlot, number>>;
+  /** 兌換過的防具（items.id）。 */
+  armors?: number[];
+  /** 正在打的怪距離下一次出手的 ticks；沒有在打怪（找怪、倒地、命中不足）時沒有這個欄位。 */
+  foeSwing?: number;
+  /** 距離下一次自然回復的 ticks；舊存檔沒有 = 從 REGEN_TICKS 開始數。 */
+  regenIn?: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -106,6 +123,13 @@ export type IdleEvent = { t: number } & (
   | { type: "level-up"; level: number; points: number }
   | { type: "hit-too-low"; required: number; current: number }
   | { type: "loot"; itemId: number }
+  /** 怪物打角色：hp 是挨打後的體力。 */
+  | { type: "struck"; damage: number; kind: "hit" | "crit"; hp: number }
+  | { type: "dodged" }
+  /** 自動喝回血藥：heal 是實際回了多少，hp 是喝完的體力，left 是還剩幾瓶。 */
+  | { type: "potion"; itemId: number; heal: number; hp: number; left: number }
+  | { type: "down"; monsterId: number }
+  | { type: "revive"; hp: number }
 );
 
 export interface IdleSummary {
@@ -124,6 +148,9 @@ export interface IdleSummary {
   blocked: boolean;
   /** 這段期間掉落的道具：items.id（字串）→ 件數。 */
   loot: Record<string, number>;
+  /** 這段期間被打倒幾次、喝了幾瓶回血藥。 */
+  deaths: number;
+  potions: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -143,6 +170,8 @@ export interface IdleMonster {
   dropMoneyMax: number;
   /** drop_item 的加權表（不含 item 0 與權重 0）；權重總和不到 DROP_TOTAL 的部分是沒掉。 */
   drops: { itemId: number; weight: number }[];
+  /** 普攻（npc 表的傷害、命中、重擊）與出手間隔 ticks；null = 不反擊（測試用；練功點的怪都會打人）。 */
+  attack?: (MobAttack & { swingTicks: number }) | null;
 }
 
 /** 技能的一個等級：magic 的傷害欄位加演出時間軸。 */
@@ -183,6 +212,21 @@ export interface IdleData {
   armory: IdleWeaponInfo[];
   /** 身上武器的覺醒路徑（weapon.strongPathId 那一條）；不能覺醒的武器為 null。面板計算用。 */
   weaponEnhancement: EnhancementPath | null;
+  /** 可兌換的防具（IDLE_GEAR_LINES 每一條線，依線內順序）。舊測試資料沒有 = 沒有防具。 */
+  gear?: IdleGearInfo[];
+  /** 右手武器佔雙手（拳套類，equip_slot HANDS）：不能裝盾，身上的盾不計入。 */
+  twoHanded?: boolean;
+  /** 會自動喝的回血藥：items.id → 一瓶回多少體力（POTION、hp_flag 0、hp > 0）。 */
+  potions?: Record<number, number>;
+}
+
+/** 一件可兌換的防具。stats 用 stat-sim 的鍵（def、mdef、hit、critical…），面板直接吃。 */
+export interface IdleGearInfo extends IdleItemInfo {
+  slot: IdleGearSlot;
+  line: IdleGearLine;
+  level: number;
+  typeName: string | null;
+  stats: PanelBonus;
 }
 
 export interface IdleItemInfo {

@@ -16,7 +16,8 @@
     "sync:images": "node scripts/sync-equipment-images.mjs",
     "db:pull": "node scripts/db-release.mjs pull",
     "db:publish": "node scripts/db-release.mjs publish",
-    "combat:vectors": "uv run --project ../tthol-combat python scripts/combat/gen_vectors.py src/lib/combat/__tests__/vectors.json"
+    "combat:vectors": "uv run --project ../tthol-combat python scripts/combat/gen_vectors.py src/lib/combat/__tests__/vectors.json",
+    "combat:mob-vectors": "node scripts/combat/mob-vectors.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.10.0",

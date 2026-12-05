@@ -3,8 +3,12 @@ import { gunzipSync } from "node:zlib";
 import { SECT_SKILL_CLANS } from "@/configs/stat-sim-damage";
 import {
   IDLE_EXCLUDED_SKILL_TYPES,
+  IDLE_GEAR_LINES,
   IDLE_SKILL_FUNC_DMG,
   IDLE_WEAPON_LADDERS,
+  MOB_SLOW_SWING_TICKS,
+  MOB_SWING_TICKS,
+  type IdleGearLine,
   NOVICE_PRESET_IDS,
   NOVICE_SECT_ID,
   NOVICE_WEAPON_ID,
@@ -19,6 +23,7 @@ import { parseDropItem } from "@/lib/queries/monsters";
 import type {
   IdleAwakenStep,
   IdleData,
+  IdleGearInfo,
   IdleGender,
   IdleItemInfo,
   IdleSectId,
@@ -89,14 +94,20 @@ function loadAwakenSteps(pathId: number | null): IdleAwakenStep[] | null {
   });
 }
 
-function loadWeapon(itemId: number): SimItem {
-  const row = getDb().prepare("SELECT * FROM items WHERE id = ?").get(itemId) as Record<string, unknown> | undefined;
-  if (!row) throw new Error(`預設角色的武器 ${itemId} 不存在`);
+/** items 一列 → stat-sim 的加成（def = extra_def、mdef = magic_def、critical = critical_hit）。 */
+function itemStats(row: Record<string, unknown>): PanelBonus {
   const stats: PanelBonus = {};
   for (const key of STAT_KEYS) {
     const value = row[ITEM_ALIASES[key] ?? key];
     if (typeof value === "number" && value !== 0) stats[key] = value;
   }
+  return stats;
+}
+
+function loadWeapon(itemId: number): SimItem {
+  const row = getDb().prepare("SELECT * FROM items WHERE id = ?").get(itemId) as Record<string, unknown> | undefined;
+  if (!row) throw new Error(`預設角色的武器 ${itemId} 不存在`);
+  const stats = itemStats(row);
   const range = (min: unknown, max: unknown): [number, number] | undefined =>
     typeof max === "number" && max > 0 ? [typeof min === "number" ? min : 0, max] : undefined;
   const damage = range(row.damage_min, row.damage_max);
@@ -122,12 +133,36 @@ function loadMonsters(ids: number[]): Record<number, IdleMonster> {
               drop_item AS dropItem
        FROM monsters WHERE id IN (${ids.map(() => "?").join(",")})`,
     )
-    .all(...ids) as (Omit<IdleMonster, "drops"> & { dropItem: string | null })[];
+    .all(...ids) as (Omit<IdleMonster, "drops" | "attack"> & { dropItem: string | null })[];
+  // 怪物的普攻數值在 npc 表（monsters 沒有重擊與攻速；tthol-emulator 也是讀 npc）。
+  const attacks = new Map(
+    (
+      getDb()
+        .prepare(
+          `SELECT id, damage_min AS dmin, damage_max AS dmax, base_hit AS hit, critical_hit AS crit,
+                  attack_speed AS speed, no_attack AS noAttack
+           FROM npc WHERE id IN (${ids.map(() => "?").join(",")})`,
+        )
+        .all(...ids) as { id: number; dmin: number | null; dmax: number | null; hit: number | null; crit: number | null; speed: number | null; noAttack: number | null }[]
+    ).map((n) => [
+      n.id,
+      n.noAttack || (n.dmax ?? 0) <= 0
+        ? null
+        : {
+            damageMin: Math.max(0, Math.floor(n.dmin ?? 0)),
+            damageMax: Math.max(0, Math.floor(n.dmax ?? 0)),
+            hit: Math.max(0, n.hit ?? 0),
+            critical: Math.max(0, n.crit ?? 0),
+            swingTicks: (n.speed ?? 0) <= 1 ? MOB_SLOW_SWING_TICKS : MOB_SWING_TICKS,
+          },
+    ]),
+  );
   return Object.fromEntries(
     rows.map(({ dropItem, ...row }) => [
       row.id,
       {
         ...row,
+        attack: attacks.get(row.id) ?? null,
         drops: parseDropItem(dropItem)
           .filter((d) => d.itemId !== 0 && d.rate > 0)
           .map((d) => ({ itemId: d.itemId, weight: d.rate })),
@@ -274,6 +309,7 @@ function buildIdleData(stageId: number, presetId: number, weaponItemId: number |
   const weapon = weaponId == null ? null : loadWeapon(weaponId);
   const itemIds = new Set<number>(armory.map((w) => w.id));
   for (const m of Object.values(monsters)) for (const d of m.drops) itemIds.add(d.itemId);
+  const slot = weaponId == null ? null : (db.prepare("SELECT equip_slot AS slot FROM items WHERE id = ?").get(weaponId) as { slot: string | null } | undefined);
   return {
     presetId,
     sectId,
@@ -288,7 +324,55 @@ function buildIdleData(stageId: number, presetId: number, weaponItemId: number |
     armory,
     weaponEnhancement:
       weapon?.strongPathId != null ? loadEnhancementPaths(new Set([weapon.strongPathId]))[weapon.strongPathId] : null,
+    gear: loadGear(),
+    twoHanded: slot?.slot === "HANDS",
+    potions: loadPotions([...itemIds]),
   };
+}
+
+/** 回血藥：POTION、hp_flag 0（固定值）、hp > 0。只看這張地圖會掉的道具。 */
+function loadPotions(ids: number[]): Record<number, number> {
+  if (ids.length === 0) return {};
+  const rows = getDb()
+    .prepare(
+      `SELECT id, hp FROM items WHERE id IN (${ids.map(() => "?").join(",")})
+         AND type_name = 'POTION' AND hp > 0 AND COALESCE(hp_flag, 0) = 0`,
+    )
+    .all(...ids) as { id: number; hp: number }[];
+  return Object.fromEntries(rows.map((r) => [r.id, r.hp]));
+}
+
+let gearCache: IdleGearInfo[] | undefined;
+
+/** IDLE_GEAR_LINES 的每一條防具線，依設定的順序；資料裡查不到的道具略過。 */
+function loadGear(): IdleGearInfo[] {
+  if (gearCache) return gearCache;
+  const lines = Object.entries(IDLE_GEAR_LINES) as [IdleGearLine, (typeof IDLE_GEAR_LINES)[IdleGearLine]][];
+  const ids = lines.flatMap(([, l]) => [...l.ids]);
+  const info = loadItemInfo(ids);
+  const rows = new Map(
+    (getDb().prepare(`SELECT * FROM items WHERE id IN (${ids.map(() => "?").join(",")})`).all(...ids) as Record<string, unknown>[]).map(
+      (row) => [row.id as number, row],
+    ),
+  );
+  gearCache = lines.flatMap(([line, l]) =>
+    l.ids.flatMap((id): IdleGearInfo[] => {
+      const row = rows.get(id);
+      const item = info[id];
+      if (!row || !item) return [];
+      return [
+        {
+          ...item,
+          slot: l.slot,
+          line,
+          level: typeof row.base_lv === "number" ? row.base_lv : 0,
+          typeName: typeof row.type_name === "string" ? row.type_name : null,
+          stats: itemStats(row),
+        },
+      ];
+    }),
+  );
+  return gearCache;
 }
 
 /** 預設角色的武器類型與預設武器：入門弟子用刀；轉職後看預設角色屬於哪個武器流派。沒有流派（不支援的預設角色）回傳 null。 */

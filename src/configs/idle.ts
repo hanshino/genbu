@@ -157,3 +157,46 @@ export const AWAKEN_SAFE_UNTIL = 5;
 
 /** strong_formula.success_prob 的分母。 */
 export const AWAKEN_PROB_TOTAL = 1_000_000;
+
+// ---------------------------------------------------------------------------
+// 防具與怪物反擊（2026-12-06 使用者決定，ROADMAP #6）
+// ---------------------------------------------------------------------------
+
+/**
+ * 煉化可兌換的防具：每一格（衣服再分甲／袍兩條）照商店的防具線（shop_sells）依等級排列，價格 = items.value，
+ * 要一件一件往上換、等級到 base_lv。和武器一樣只列到練功點練得到的等級附近（Lv24 以內）。
+ * 無名島／少林／天師的門派款（Lv31–32）不列：掛機只有入門弟子與三派。
+ */
+export const IDLE_GEAR_LINES = {
+  // 短皮衣 輕布衣 軟皮衣 青錦布甲（外防高）
+  armor: { slot: "body", label: "甲", ids: [21042, 21043, 21044, 21045] },
+  // 藤布袍 輕布袍 軟皮袍 青錦布衣（內防高）
+  robe: { slot: "body", label: "袍", ids: [21062, 21063, 21064, 21065] },
+  // 強盜頭巾 斗笠 毛帽 獸骨盔 道冠
+  cap: { slot: "cap", label: "頭", ids: [20901, 20902, 20903, 20904, 20905] },
+  // 布鞋 黑布鞋 白布靴 藍布鞋
+  foot: { slot: "foot", label: "腳", ids: [21143, 21144, 21145, 21146] },
+  // 木盾 圓盾 藤盾 皮盾（佔左手：雙手武器不能裝）
+  shield: { slot: "left", label: "左手", ids: [20801, 20802, 20803, 20804] },
+} as const;
+export type IdleGearLine = keyof typeof IDLE_GEAR_LINES;
+export type IdleGearSlot = (typeof IDLE_GEAR_LINES)[IdleGearLine]["slot"];
+export const IDLE_GEAR_SLOTS: readonly IdleGearSlot[] = ["body", "cap", "foot", "left"];
+
+/**
+ * 怪物普攻的出手間隔（tthol-emulator go/internal/field/mobfight.go）：npc.attack_speed ≤ 1 的怪 1.2 秒（實機中位數），
+ * 其餘用 emulator 的預設 1 秒（官方值不明）。
+ */
+export const MOB_SWING_TICKS = 60;
+export const MOB_SLOW_SWING_TICKS = 72;
+
+/** 自然回復：每 10 秒回體力上限 1 %（至少 1），倒地中不回（emulator docs/server-only-data.md，實機一個 20 秒窗）。 */
+export const REGEN_TICKS = 600;
+export const REGEN_PCT = 1;
+
+/** 倒地約 60 秒後原地復活，體力回到上限的 10 %；不扣經驗、不掉東西（使用者決定）。 */
+export const DOWN_TICKS = 3600;
+export const REVIVE_PCT = 10;
+
+/** 被打到體力低於上限的這個百分比時，自動喝背包裡的回血藥（每被打一下最多喝一瓶）。 */
+export const POTION_THRESHOLD_PCT = 30;

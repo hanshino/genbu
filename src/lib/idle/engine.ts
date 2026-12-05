@@ -1,5 +1,16 @@
-import { DROP_TOTAL, EXP_LEVEL_GAP, POST_CAST_TICKS, SEARCH_TICKS } from "@/configs/idle";
+import {
+  DOWN_TICKS,
+  DROP_TOTAL,
+  EXP_LEVEL_GAP,
+  POST_CAST_TICKS,
+  POTION_THRESHOLD_PCT,
+  REGEN_PCT,
+  REGEN_TICKS,
+  REVIVE_PCT,
+  SEARCH_TICKS,
+} from "@/configs/idle";
 import { CRIT, hitChance, MISS, playerHit, type SkillLike } from "@/lib/combat/damage";
+import { mobHit } from "@/lib/combat/monster";
 import { computeHitRequirement } from "@/lib/calc/hit-requirement";
 import { levelPoints } from "@/lib/stat-sim";
 import { buildCombatant, type Combatant } from "./character";
@@ -59,6 +70,11 @@ export function rollLoot(drops: IdleMonster["drops"], rng: SeededRng): number | 
   return null;
 }
 
+/** 存檔的體力 → 0..上限 的整數；沒記或不合法 = 滿的。 */
+export function clampHp(hp: number | undefined, hpMax: number): number {
+  return typeof hp === "number" && Number.isFinite(hp) ? Math.max(0, Math.min(hpMax, Math.floor(hp))) : hpMax;
+}
+
 /** 玩家配點或換技能後呼叫：命中不足的暫停解除，重新找怪。其他階段不動。 */
 export function resumeIfBlocked(state: IdleState): IdleState {
   if (state.phase.kind !== "blocked") return state;
@@ -114,6 +130,10 @@ export function advance(
   const loot: Record<string, number> = {};
   let ctx = buildContext(s, data);
   s.skillLevel = ctx.skill ? ctx.skill.level : 0;
+  // 體力沒記（舊存檔）= 滿的；換掉加體力的裝備後可能超過上限，一律截到上限。
+  let hp = clampHp(s.hp, ctx.combatant.hpMax);
+  s.regenIn ??= REGEN_TICKS;
+  let potions = 0;
   let t = 0;
   let left = ticks;
 
@@ -163,6 +183,7 @@ export function advance(
     if (leveled) {
       ctx = buildContext(s, data);
       s.skillLevel = ctx.skill ? ctx.skill.level : 0;
+      hp = Math.min(hp, ctx.combatant.hpMax);
     }
   };
 
@@ -187,40 +208,105 @@ export function advance(
     gainExp(exp);
   };
 
+  // 被怪打一下：扣體力，低於門檻自動喝一瓶藥；歸零就倒地（這隻怪的戰鬥結束）。
+  const struck = (monster: IdleMonster) => {
+    const attack = monster.attack!;
+    s.foeSwing = attack.swingTicks;
+    const out = mobHit(attack, ctx.combatant.defender, rng);
+    if (out.kind === "miss") {
+      if (events) events.push({ t, type: "dodged" });
+      return;
+    }
+    hp = Math.max(0, hp - out.damage);
+    if (events) events.push({ t, type: "struck", damage: out.damage, kind: out.kind, hp });
+    if (hp === 0) {
+      s.stats.deaths = (s.stats.deaths ?? 0) + 1;
+      s.phase = { kind: "down", monsterId: monster.id, remaining: DOWN_TICKS };
+      delete s.foeSwing;
+      if (events) events.push({ t, type: "down", monsterId: monster.id });
+      return;
+    }
+    if (hp * 100 < ctx.combatant.hpMax * POTION_THRESHOLD_PCT) drinkPotion();
+  };
+
+  // 背包裡回得最多的那種藥喝一瓶（同樣多取 id 小的）。
+  const drinkPotion = () => {
+    let best: { key: string; heal: number } | null = null;
+    for (const [id, heal] of Object.entries(data.potions ?? {})) {
+      if ((s.bag?.[id] ?? 0) <= 0) continue;
+      if (!best || heal > best.heal || (heal === best.heal && Number(id) < Number(best.key))) best = { key: id, heal };
+    }
+    if (!best) return;
+    const left = s.bag![best.key] - 1;
+    if (left > 0) s.bag![best.key] = left;
+    else delete s.bag![best.key];
+    const healed = Math.min(best.heal, ctx.combatant.hpMax - hp);
+    hp += healed;
+    s.stats.potions = (s.stats.potions ?? 0) + 1;
+    potions += 1;
+    if (events) events.push({ t, type: "potion", itemId: Number(best.key), heal: healed, hp, left });
+  };
+
+  /** 目前這個階段走到下一個邊界還要幾 ticks；命中不足沒有邊界。 */
+  const toBoundary = (phase: IdlePhase): number => {
+    switch (phase.kind) {
+      case "blocked":
+        return Number.POSITIVE_INFINITY;
+      case "casting":
+        return (phase.next < phase.pending.length ? phase.pending[phase.next].at : phase.castTicks) - phase.elapsed;
+      default:
+        return phase.remaining;
+    }
+  };
+
+  /** 正在打、還活著、會反擊的怪；其他時候 null（不會被打）。 */
+  const foe = (phase: IdlePhase): IdleMonster | null => {
+    if ((phase.kind !== "casting" && phase.kind !== "post-cast") || phase.hp <= 0) return null;
+    const monster = data.monsters[phase.monsterId];
+    return monster?.attack ? monster : null;
+  };
+
   while (left > 0) {
     const phase = s.phase;
-    if (phase.kind === "blocked") {
-      // 命中不足：什麼都不會發生，直接吃掉剩下的 ticks，不空轉。
-      t += left;
-      left = 0;
-    } else if (phase.kind === "searching" || phase.kind === "post-cast") {
-      if (phase.remaining > left) {
-        phase.remaining -= left;
-        t += left;
-        left = 0;
-        continue;
-      }
-      left -= phase.remaining;
-      t += phase.remaining;
-      if (phase.kind === "searching") {
-        const monster = pickMonster(data, rng);
-        if (events) events.push({ t, type: "encounter", monsterId: monster.id });
-        startCast(monster, monster.hp);
-      } else {
-        startCast(data.monsters[phase.monsterId], phase.hp);
-      }
-    } else {
-      const nextAt = phase.next < phase.pending.length ? phase.pending[phase.next].at : phase.castTicks;
-      const delta = nextAt - phase.elapsed;
-      if (delta > left) {
-        phase.elapsed += left;
-        t += left;
-        left = 0;
-        continue;
-      }
-      left -= delta;
-      t += delta;
-      phase.elapsed = nextAt;
+    const enemy = foe(phase);
+    if (enemy && s.foeSwing == null) s.foeSwing = enemy.attack!.swingTicks;
+    if (!enemy) delete s.foeSwing;
+    const toPhase = toBoundary(phase);
+    // 自然回復：倒地中與命中不足（站著不動、不會有事）時不數。
+    const regenOn = phase.kind !== "down" && phase.kind !== "blocked";
+    const toRegen = regenOn ? s.regenIn! : Number.POSITIVE_INFINITY;
+    const toFoe = enemy ? s.foeSwing! : Number.POSITIVE_INFINITY;
+    const step = Math.min(left, toPhase, toRegen, toFoe);
+    t += step;
+    left -= step;
+    if (phase.kind === "casting") phase.elapsed += step;
+    else if (phase.kind !== "blocked") phase.remaining -= step;
+    if (regenOn) s.regenIn! -= step;
+    if (enemy) s.foeSwing! -= step;
+
+    // 同一個 tick 有好幾件事時依序：回血 → 怪出手 → 階段。剩下的 ticks 不夠走到任何一件就結束。
+    if (regenOn && s.regenIn === 0) {
+      s.regenIn = REGEN_TICKS;
+      hp = Math.min(ctx.combatant.hpMax, hp + Math.max(1, Math.floor((ctx.combatant.hpMax * REGEN_PCT) / 100)));
+    }
+    if (enemy && s.foeSwing === 0) {
+      struck(enemy);
+      if (s.phase.kind === "down") continue;
+    }
+    if (step !== toPhase) continue;
+
+    if (phase.kind === "down") {
+      hp = Math.max(1, Math.floor((ctx.combatant.hpMax * REVIVE_PCT) / 100));
+      s.regenIn = REGEN_TICKS;
+      if (events) events.push({ t, type: "revive", hp });
+      startSearch();
+    } else if (phase.kind === "searching") {
+      const monster = pickMonster(data, rng);
+      if (events) events.push({ t, type: "encounter", monsterId: monster.id });
+      startCast(monster, monster.hp);
+    } else if (phase.kind === "post-cast") {
+      startCast(data.monsters[phase.monsterId], phase.hp);
+    } else if (phase.kind === "casting") {
       if (phase.next < phase.pending.length) {
         const hit = phase.pending[phase.next];
         phase.next += 1;
@@ -245,8 +331,10 @@ export function advance(
       }
     }
   }
+  if (!foe(s.phase)) delete s.foeSwing;
 
   s.seed = rng.state;
+  s.hp = hp;
   const summary: IdleSummary = {
     ticks,
     kills: s.stats.kills - before.kills,
@@ -261,6 +349,8 @@ export function advance(
     pointsGained: s.unspentPoints - pointsBefore,
     blocked: s.phase.kind === "blocked",
     loot,
+    deaths: (s.stats.deaths ?? 0) - (before.deaths ?? 0),
+    potions,
   };
   return { state: s, events: events ?? [], summary };
 }

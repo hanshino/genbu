@@ -223,7 +223,8 @@ function monsterView(input: SceneInput, x0: number, width: number): MonsterView 
     x: home,
     alpha: 1,
     pose: targetPose(clock, fx.hurts, strips, fx.killAt != null),
-    hp: phase.kind === "blocked" ? (data.monsters[id]?.hp ?? null) : phase.hp,
+    // 倒地中怪物站在原地，不畫血條（這場已經結束）。
+    hp: phase.kind === "blocked" ? (data.monsters[id]?.hp ?? null) : phase.kind === "down" ? null : phase.hp,
   };
 }
 

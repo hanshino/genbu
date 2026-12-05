@@ -4,9 +4,11 @@ import {
   AWAKEN_SAFE_UNTIL,
   IDLE_KEPT_ITEM_MARK,
   IDLE_WEAPON_LADDERS,
+  type IdleGearLine,
+  type IdleGearSlot,
   type IdleWeaponType,
 } from "@/configs/idle";
-import type { IdleAwakenStep, IdleData, IdleState, IdleWeaponInfo } from "./types";
+import type { IdleAwakenStep, IdleData, IdleGearInfo, IdleState, IdleWeaponInfo } from "./types";
 
 export interface BagEntry {
   itemId: number;
@@ -15,8 +17,10 @@ export interface BagEntry {
   /** 單件煉化值（items.value）。 */
   value: number;
   iconUrl: string | null;
-  /** 不能煉化、先收著的道具（魂石）。 */
+  /** 不能煉化、先收著的道具（魂石、自動喝的回血藥）。 */
   kept: boolean;
+  /** 自動喝的回血藥：一瓶回多少體力；不是藥為 null。 */
+  potion: number | null;
 }
 
 /** 不能煉化、留在背包的道具（IDLE_KEPT_ITEM_MARK）。 */
@@ -24,17 +28,36 @@ export function isKeptItem(name: string): boolean {
   return name.includes(IDLE_KEPT_ITEM_MARK);
 }
 
-/** 背包內容，依單件煉化值由高到低（稀有的在前），同值依 id。資料裡查不到的道具照樣列出，煉化值當 0。 */
-export function bagEntries(state: Pick<IdleState, "bag">, data: Pick<IdleData, "items">): BagEntry[] {
+/**
+ * 背包內容：回血藥排最前面（要看還剩幾瓶），其餘依單件煉化值由高到低（稀有的在前），同值依 id。
+ * 資料裡查不到的道具照樣列出，煉化值當 0。
+ */
+export function bagEntries(state: Pick<IdleState, "bag">, data: Pick<IdleData, "items" | "potions">): BagEntry[] {
   return Object.entries(state.bag ?? {})
     .filter(([, count]) => count > 0)
     .map(([key, count]) => {
       const itemId = Number(key);
       const info = data.items[itemId];
       const name = info?.name || `道具 ${itemId}`;
-      return { itemId, count, name, value: info?.value ?? 0, iconUrl: info?.iconUrl ?? null, kept: isKeptItem(name) };
+      const potion = data.potions?.[itemId] ?? null;
+      return {
+        itemId,
+        count,
+        name,
+        value: info?.value ?? 0,
+        iconUrl: info?.iconUrl ?? null,
+        kept: potion != null || isKeptItem(name),
+        potion,
+      };
     })
-    .sort((a, b) => b.value - a.value || a.itemId - b.itemId);
+    .sort((a, b) => Number(b.potion != null) - Number(a.potion != null) || b.value - a.value || a.itemId - b.itemId);
+}
+
+/** 背包裡的回血藥共幾瓶。 */
+export function potionCount(state: Pick<IdleState, "bag">, data: Pick<IdleData, "potions">): number {
+  let n = 0;
+  for (const id of Object.keys(data.potions ?? {})) n += Math.max(0, state.bag?.[id] ?? 0);
+  return n;
 }
 
 /** 背包全部煉化可以得到的煉化值（先收著的道具不算）。 */
@@ -48,11 +71,12 @@ export function bagValue(entries: readonly BagEntry[]): number {
  */
 export function refineItems(
   state: Pick<IdleState, "bag" | "refine">,
-  data: Pick<IdleData, "items">,
+  data: Pick<IdleData, "items" | "potions">,
   itemId: number | null,
 ): { changes: Pick<IdleState, "bag" | "refine">; gained: number } | string {
   const entries = bagEntries(state, data);
-  if (itemId != null && entries.some((e) => e.itemId === itemId && e.kept)) return "魂石不能煉化，先收著。";
+  const kept = itemId == null ? undefined : entries.find((e) => e.itemId === itemId && e.kept);
+  if (kept) return kept.potion != null ? `${kept.name}留著自動喝，不能煉化。` : "魂石不能煉化，先收著。";
   const picked = entries.filter((e) => !e.kept && (itemId == null || e.itemId === itemId));
   if (picked.length === 0) {
     if (itemId != null) return "背包裡沒有這個道具。";
@@ -193,4 +217,72 @@ export function awakenWeapon(
   if (to > 0) awaken[String(weaponId)] = to;
   else delete awaken[String(weaponId)];
   return { changes: { awaken, refine: refine - step.fee }, weapon, step, success, from, to };
+}
+
+// ---------------------------------------------------------------------------
+// 防具：照商店防具線用煉化值兌換，一件一件往上換（和武器一樣，只是沒有預設的那件）
+// ---------------------------------------------------------------------------
+
+/** blocked = 拿雙手武器時的盾；其餘同武器。 */
+export type GearStatus = "worn" | "owned" | "locked" | "needs-prev" | "buyable" | "short" | "blocked";
+
+type GearState = Pick<IdleState, "gear" | "armors" | "level" | "refine">;
+type GearData = Pick<IdleData, "gear" | "twoHanded">;
+
+/** 同一條線（IDLE_GEAR_LINES）裡依順序排列的防具。 */
+export function gearLine(data: Pick<IdleData, "gear">, line: IdleGearLine): IdleGearInfo[] {
+  return (data.gear ?? []).filter((g) => g.line === line);
+}
+
+/** 線上的前一件（第一件沒有）。 */
+export function previousGear(item: IdleGearInfo, data: Pick<IdleData, "gear">): IdleGearInfo | null {
+  const line = gearLine(data, item.line);
+  const i = line.findIndex((g) => g.id === item.id);
+  return i > 0 ? line[i - 1] : null;
+}
+
+/** 某個部位目前穿的（資料裡查得到的）防具；沒穿為 null。拿雙手武器時盾照樣回傳，只是不計入面板。 */
+export function wornGearAt(state: Pick<IdleState, "gear">, data: Pick<IdleData, "gear">, slot: IdleGearSlot): IdleGearInfo | null {
+  const id = state.gear?.[slot];
+  return id == null ? null : ((data.gear ?? []).find((g) => g.id === id && g.slot === slot) ?? null);
+}
+
+export function gearStatus(item: IdleGearInfo, state: GearState, data: GearData): GearStatus {
+  if (item.slot === "left" && data.twoHanded) return "blocked";
+  if (state.gear?.[item.slot] === item.id) return "worn";
+  const owned = state.armors ?? [];
+  if (owned.includes(item.id)) return "owned";
+  if (item.level > state.level) return "locked";
+  const prev = previousGear(item, data);
+  if (prev && !owned.includes(prev.id)) return "needs-prev";
+  return (state.refine ?? 0) >= item.value ? "buyable" : "short";
+}
+
+/** 兌換或換上一件防具：沒擁有就扣煉化值兌換，然後穿到它的部位（換下來的留著，之後可以再換回去）。 */
+export function takeGear(
+  state: GearState,
+  data: GearData,
+  itemId: number,
+): { changes: Pick<IdleState, "gear" | "armors" | "refine">; bought: boolean; item: IdleGearInfo } | string {
+  const item = (data.gear ?? []).find((g) => g.id === itemId);
+  if (!item) return "這件防具不能兌換。";
+  const armors = state.armors ?? [];
+  const refine = state.refine ?? 0;
+  const gear = { ...state.gear, [item.slot]: item.id };
+  switch (gearStatus(item, state, data)) {
+    case "blocked":
+      return "拳套用雙手，不能裝盾。";
+    case "worn":
+      return `已經穿著${item.name}了。`;
+    case "locked":
+      return `需要 Lv${item.level} 才能穿${item.name}。`;
+    case "needs-prev":
+      return `要先兌換${previousGear(item, data)?.name ?? "前一件"}。`;
+    case "short":
+      return `煉化值不夠，還差 ${item.value - refine}。`;
+    case "owned":
+      return { changes: { gear, armors, refine }, bought: false, item };
+    case "buyable":
+      return { changes: { gear, armors: [...armors, item.id], refine: refine - item.value }, bought: true, item };
+  }
 }

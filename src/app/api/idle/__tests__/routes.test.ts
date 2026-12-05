@@ -34,6 +34,7 @@ import { GET as idleData } from "../data/route";
 import { POST as refine } from "../refine/route";
 import { POST as armory } from "../armory/route";
 import { POST as awaken } from "../awaken/route";
+import { POST as gearRoute } from "../gear/route";
 
 const dir = mkdtempSync(join(tmpdir(), "genbu-idle-routes-"));
 const file = join(dir, "user.sqlite");
@@ -849,5 +850,102 @@ describe("POST /api/idle/armory", () => {
   it("格式錯誤回 400；沒有存檔回 404", async () => {
     expect((await post(armory, { saveCounter: 0 })).status).toBe(400);
     expect((await post(armory, { saveCounter: 0, itemId: 20102 })).status).toBe(404);
+  });
+});
+
+describe("GET /api/idle/data 的防具、回血藥與怪物反擊（真資料）", () => {
+  const get = (query: string) => idleData(new Request(`http://localhost/api/idle/data?${query}`));
+
+  it("防具線：甲、袍、頭、腳、盾各自依等級排列，數值照 items", async () => {
+    const { data } = await read(await get("preset=304"));
+    const line = (l: string) => data.gear.filter((g: { line: string }) => g.line === l).map((g: { id: number }) => g.id);
+    expect(line("armor")).toEqual([21042, 21043, 21044, 21045]);
+    expect(line("robe")).toEqual([21062, 21063, 21064, 21065]);
+    expect(line("cap")).toEqual([20901, 20902, 20903, 20904, 20905]);
+    expect(line("foot")).toEqual([21143, 21144, 21145, 21146]);
+    expect(line("shield")).toEqual([20801, 20802, 20803, 20804]);
+    const leather = data.gear.find((g: { id: number }) => g.id === 21042);
+    expect(leather).toMatchObject({ name: "短皮衣", slot: "body", level: 7, value: 75, stats: { def: 27, mdef: 14 } });
+    expect(data.gear.find((g: { id: number }) => g.id === 20902).stats).toMatchObject({ hit: 1 });
+    expect(data.twoHanded).toBe(false);
+  });
+
+  it("拳套是雙手武器；五苓散是回 30 的藥；海馬、龜會反擊（龜攻速 1 比較慢）", async () => {
+    expect((await read(await get("preset=300&weapon=20259"))).data.twoHanded).toBe(true);
+    const { data } = await read(await get("preset=304"));
+    expect(data.potions).toEqual({ 24016: 30 });
+    expect(data.monsters[5407].attack).toEqual({ damageMin: 17, damageMax: 18, hit: 46, critical: 1, swingTicks: 60 });
+    expect(data.monsters[5408].attack).toEqual({ damageMin: 19, damageMax: 21, hit: 48, critical: 2, swingTicks: 72 });
+  });
+});
+
+describe("POST /api/idle/gear", () => {
+  const flower = (over: Partial<IdleState> = {}) =>
+    makeState({ presetId: 304, weaponItemId: 20101, sectId: 4, gender: "m", level: 12, lastSettledAt: T0, ...over });
+  const stored = () =>
+    JSON.parse((getUserDb().prepare("SELECT state FROM idle_saves WHERE sub = ?").get(sub) as { state: string }).state) as IdleState;
+
+  it("兌換短皮衣：扣煉化值、記進已兌換、穿上；再換袍線的藤布袍，短皮衣留著可以換回來", async () => {
+    putState(flower({ refine: 1000 }));
+    const a = await read(await post(gearRoute, { saveCounter: 0, itemId: 21042 }));
+    expect(a.state).toMatchObject({ gear: { body: 21042 }, armors: [21042], refine: 925, saveCounter: 1 });
+    const b = await read(await post(gearRoute, { saveCounter: 1, itemId: 21062 }));
+    expect(b.state).toMatchObject({ gear: { body: 21062 }, armors: [21042, 21062], refine: 850 });
+    const c = await read(await post(gearRoute, { saveCounter: 2, itemId: 21042 }));
+    expect(c.state).toMatchObject({ gear: { body: 21042 }, armors: [21042, 21062], refine: 850 });
+  });
+
+  it("各部位分開穿；要一件一件換、等級要到；煉化值不夠被拒絕且不寫入", async () => {
+    putState(flower({ refine: 100_000 }));
+    const cap = await read(await post(gearRoute, { saveCounter: 0, itemId: 20901 }));
+    const foot = await read(await post(gearRoute, { saveCounter: 1, itemId: 21143 }));
+    expect(foot.state.gear).toEqual({ cap: 20901, foot: 21143 });
+    expect(cap.state.refine - foot.state.refine).toBe(22);
+    const cases: [number, string][] = [
+      [21043, "要先兌換短皮衣。"],
+      [21044, "需要 Lv17 才能穿軟皮衣。"],
+      [21143, "已經穿著布鞋了。"],
+      [20101, "這件防具不能兌換。"],
+    ];
+    for (const [itemId, error] of cases) {
+      const res = await post(gearRoute, { saveCounter: 2, itemId });
+      expect(res.status).toBe(400);
+      expect((await read(res)).error).toBe(error);
+    }
+    putState(flower({ refine: 10 }));
+    expect((await read(await post(gearRoute, { saveCounter: 0, itemId: 21042 }))).error).toBe("煉化值不夠，還差 65。");
+    expect(stored()).toMatchObject({ refine: 10, saveCounter: 0 });
+    expect(stored().gear).toBeUndefined();
+  });
+
+  it("拳套不能裝盾；拿劍裝了盾之後換成掌法，盾還在存檔裡但不計入", async () => {
+    putState(makeState({ presetId: 300, weaponItemId: 20259, sectId: 4, gender: "m", level: 12, refine: 1000, lastSettledAt: T0 }));
+    expect((await read(await post(gearRoute, { saveCounter: 0, itemId: 20801 }))).error).toBe("拳套用雙手，不能裝盾。");
+    putState(flower({ refine: 1000 }));
+    const shield = await read(await post(gearRoute, { saveCounter: 0, itemId: 20801 }));
+    expect(shield.state.gear).toEqual({ left: 20801 });
+    const palm = await read(await post(weapon, { saveCounter: 1, style: "palm" }));
+    expect(palm.state).toMatchObject({ presetId: 300, gear: { left: 20801 } });
+  });
+
+  it("穿上防具後回傳的存檔體力不超過新的上限；格式錯誤 400、沒存檔 404、舊計數 409", async () => {
+    putState(flower({ refine: 1000, hp: 99_999 }));
+    const body = await read(await post(gearRoute, { saveCounter: 0, itemId: 21042 }));
+    expect(body.state.hp).toBeLessThan(99_999);
+    expect((await post(gearRoute, { saveCounter: 0 })).status).toBe(400);
+    expect((await post(gearRoute, { saveCounter: 9, itemId: 21062 })).status).toBe(409);
+    getUserDb().prepare("DELETE FROM idle_saves").run();
+    expect((await post(gearRoute, { saveCounter: 0, itemId: 21042 })).status).toBe(404);
+  });
+});
+
+describe("回血藥不煉化", () => {
+  it("全部煉化跳過五苓散，指定煉五苓散被拒絕", async () => {
+    putState(makeState({ presetId: 304, weaponItemId: 20101, sectId: 4, gender: "m", level: 12, lastSettledAt: T0, bag: { "24016": 3, "24527": 1 } }));
+    const body = await read(await post(refine, { saveCounter: 0 }));
+    expect(body.state).toMatchObject({ bag: { "24016": 3 }, refine: 147 });
+    const res = await post(refine, { saveCounter: 1, itemId: 24016 });
+    expect(res.status).toBe(400);
+    expect((await read(res)).error).toBe("五苓散留著自動喝，不能煉化。");
   });
 });

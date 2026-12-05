@@ -1,7 +1,8 @@
-import { NOVICE_PANEL_SECT_ID, NOVICE_PRESET_IDS, NOVICE_SECT_ID } from "@/configs/idle";
+import { IDLE_GEAR_SLOTS, NOVICE_PANEL_SECT_ID, NOVICE_PRESET_IDS, NOVICE_SECT_ID } from "@/configs/idle";
 import { SECTS } from "@/configs/stat-sim";
 import { attackSpeedLevel, swingHitTick, swingTicks } from "@/lib/attack-speed";
 import type { Attacker } from "@/lib/combat/damage";
+import type { Defender } from "@/lib/combat/monster";
 import { computePanel } from "@/lib/stat-sim";
 import { resolveWeapon, type WeaponProfile } from "@/lib/stat-sim-damage";
 import {
@@ -13,16 +14,35 @@ import {
   type GameData,
   type PanelResult,
   type SectId,
+  type SimItem,
 } from "@/lib/types/stat-sim";
-import type { IdleData, IdleSectId } from "./types";
+import type { IdleData, IdleGearInfo, IdleSectId, IdleState } from "./types";
 
-/** 存檔裡只有門派、等級、六圍與身上武器的覺醒等級會影響角色面板。 */
+/** 存檔裡只有門派、等級、六圍、身上武器的覺醒等級與身上的防具會影響角色面板。 */
 export interface IdleCharacterInput {
   sectId: IdleSectId;
   level: number;
   attributes: Attributes;
   /** 存檔的覺醒表（武器 id → +N）；只看身上那把。 */
   awaken?: Record<string, number>;
+  /** 身上的防具（部位 → items.id）。 */
+  gear?: IdleState["gear"];
+}
+
+/** 實際計入面板的防具：資料裡有、而且部位對；拿雙手武器時盾不算。 */
+export function wornGear(input: Pick<IdleCharacterInput, "gear">, data: Pick<IdleData, "gear" | "twoHanded">): IdleGearInfo[] {
+  const out: IdleGearInfo[] = [];
+  for (const slot of IDLE_GEAR_SLOTS) {
+    const id = input.gear?.[slot];
+    if (id == null || (slot === "left" && data.twoHanded)) continue;
+    const item = data.gear?.find((g) => g.id === id && g.slot === slot);
+    if (item) out.push(item);
+  }
+  return out;
+}
+
+function gearSimItem(g: IdleGearInfo): SimItem {
+  return { id: g.id, name: g.name, level: g.level, typeName: g.typeName, slotHint: [g.slot], stats: g.stats, strongPathId: null };
 }
 
 /** 身上武器的覺醒等級：武器能覺醒（有路徑）才算，超出路徑的等級截到上限。 */
@@ -47,6 +67,10 @@ export interface Combatant {
   weapon: WeaponProfile;
   attacker: Attacker;
   normalAttack: NormalAttack;
+  /** 挨打用：等級、防禦、閃躲、拆招（面板值）。 */
+  defender: Defender;
+  /** 體力上限（面板值，至少 1）。 */
+  hpMax: number;
 }
 
 /**
@@ -76,12 +100,14 @@ export function panelSectId(sectId: IdleSectId): SectId {
 // 武器是靜態資料，同一份 IdleData 只組一次 GameData。
 const gameDataCache = new WeakMap<IdleData, GameData>();
 
-/** computePanel / resolveWeapon 要的 GameData：只有預設角色的武器。 */
+/** computePanel / resolveWeapon 要的 GameData：預設角色的武器與可兌換的防具。 */
 export function gameDataFor(data: IdleData): GameData {
   let gameData = gameDataCache.get(data);
   if (!gameData) {
+    const itemsById: GameData["itemsById"] = Object.fromEntries((data.gear ?? []).map((g) => [g.id, gearSimItem(g)]));
+    if (data.weapon) itemsById[data.weapon.id] = data.weapon;
     gameData = {
-      itemsById: data.weapon ? { [data.weapon.id]: data.weapon } : {},
+      itemsById,
       enhancementsByPath:
         data.weapon?.strongPathId != null && data.weaponEnhancement
           ? { [data.weapon.strongPathId]: data.weaponEnhancement }
@@ -102,6 +128,9 @@ export function buildCharacter(input: IdleCharacterInput, data: IdleData): Chara
   >;
   if (data.weapon) {
     equipment.right = { itemId: data.weapon.id, enhancementLevel: wornAwakenLevel(input, data), manualBonuses: {} };
+  }
+  for (const g of wornGear(input, data)) {
+    equipment[g.slot] = { itemId: g.id, enhancementLevel: 0, manualBonuses: {} };
   }
   return {
     version: 1,
@@ -185,5 +214,12 @@ export function buildCombatant(input: IdleCharacterInput, data: IdleData): Comba
     weapon,
     attacker,
     normalAttack: normalAttackFor(input, panel, data),
+    defender: {
+      level: character.level,
+      def: Math.max(0, stat("def")),
+      dodge: Math.max(0, stat("dodge")),
+      parry: Math.max(0, stat("uncanny_dodge")),
+    },
+    hpMax: Math.max(1, Math.floor(stat("hp"))),
   };
 }
