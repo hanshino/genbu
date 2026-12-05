@@ -15,7 +15,16 @@ import {
   PRESET_PRIMARY_STATS,
   type Weights,
 } from "@/lib/scoring";
-import { ITEM_TYPE_LABELS, PHASE2_TYPES, type Phase2Type } from "@/lib/constants/item-types";
+import {
+  DEFAULT_ORNAMENT_SLOT,
+  ITEM_TYPE_LABELS,
+  ORNAMENT_SLOTS,
+  ORNAMENT_SLOT_LABELS,
+  PHASE2_TYPES,
+  isOrnamentSlot,
+  type RankingPool,
+} from "@/lib/constants/item-types";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useCustomPresets } from "@/lib/hooks/use-custom-presets";
 import { PresetSelector, type PresetSelection } from "@/components/ranking/preset-selector";
 import { WeightEditor } from "@/components/ranking/weight-editor";
@@ -38,7 +47,7 @@ import {
 } from "@/components/ui/dialog";
 
 interface Props {
-  type: Phase2Type;
+  pool: RankingPool;
   items: RankingItem[];
   rands: ItemRand[];
   iconMap: Map<number, EntityImage>;
@@ -72,7 +81,8 @@ function resolveInitialSelection(
   return { kind: "ad-hoc" };
 }
 
-export function RankingClient({ type, items, rands, iconMap }: Props) {
+export function RankingClient({ pool, items, rands, iconMap }: Props) {
+  const { type } = pool;
   const router = useRouter();
   const search = useSearchParams();
 
@@ -94,8 +104,11 @@ export function RankingClient({ type, items, rands, iconMap }: Props) {
     };
   }, [items]);
 
+  // 上限預設到這個裝備池的最高等級（飾品左飾到 180、背飾到 185），不要寫死。
   const [minLv, setMinLv] = useState<number>(Number(search.get("minLv")) || 60);
-  const [maxLv, setMaxLv] = useState<number>(Number(search.get("maxLv")) || 140);
+  const [maxLv, setMaxLv] = useState<number>(
+    Number(search.get("maxLv")) || levelRange.absoluteMax,
+  );
 
   const [thresholds, setThresholds] = useState<Thresholds>(() => {
     const out: Thresholds = {};
@@ -331,22 +344,50 @@ export function RankingClient({ type, items, rands, iconMap }: Props) {
   return (
     <div className="grid gap-6 md:grid-cols-[18rem_1fr]">
       <aside className="space-y-5 md:sticky md:top-16 md:self-start">
-        {/* Type tabs */}
-        <div className="flex gap-1">
-          {PHASE2_TYPES.map((t) => (
-            <Button
-              key={t}
-              variant={t === type ? "default" : "outline"}
-              size="sm"
-              className="flex-1"
-              onClick={() => {
-                if (t !== type) track("ranking_change", { control: "type", value: t });
-                pushUrl({ type: t });
+        {/* 類型；飾品再分部位。換池時清掉等級範圍與標記，讓新池用它自己的預設。 */}
+        <div className="space-y-1.5">
+          <div className="flex gap-1">
+            {PHASE2_TYPES.map((t) => (
+              <Button
+                key={t}
+                variant={t === type ? "default" : "outline"}
+                size="sm"
+                className="flex-1"
+                onClick={() => {
+                  if (t === type) return;
+                  track("ranking_change", { control: "type", value: t });
+                  pushUrl({
+                    type: t,
+                    slot: t === "ORNAMENT" ? DEFAULT_ORNAMENT_SLOT : null,
+                    minLv: null,
+                    maxLv: null,
+                    highlight: null,
+                  });
+                }}
+              >
+                {ITEM_TYPE_LABELS[t] ?? t}
+              </Button>
+            ))}
+          </div>
+          {pool.slot && (
+            <ToggleGroup
+              aria-label="飾品部位"
+              className="w-full"
+              value={[pool.slot]}
+              onValueChange={(v) => {
+                const next = v[0];
+                if (!isOrnamentSlot(next) || next === pool.slot) return;
+                track("ranking_change", { control: "slot", value: next });
+                pushUrl({ slot: next, minLv: null, maxLv: null, highlight: null });
               }}
             >
-              {ITEM_TYPE_LABELS[t] ?? t}
-            </Button>
-          ))}
+              {ORNAMENT_SLOTS.map((s) => (
+                <ToggleGroupItem key={s} value={s} className="flex-1">
+                  {ORNAMENT_SLOT_LABELS[s]}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          )}
         </div>
         <LevelRange
           min={minLv}

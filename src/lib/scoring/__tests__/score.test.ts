@@ -9,6 +9,7 @@ function mkItem(partial: Partial<Item>): Item {
     name: "T",
     note: null,
     type: "座騎",
+    equip_slot: null,
     summary: null,
     level: 80,
     weight: 0,

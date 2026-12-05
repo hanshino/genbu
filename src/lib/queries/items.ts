@@ -2,6 +2,7 @@ import { getDb } from "@/lib/db";
 import { isPlaceholderItemName } from "@/lib/placeholder-data";
 import { buildOrderBy, nullsLastSorts, type SortDir } from "@/lib/sort";
 import { ITEM_COLUMNS } from "@/lib/constants/item-columns";
+import { ORNAMENT_SLOTS } from "@/lib/constants/item-types";
 import type { Item, ItemRand } from "@/lib/types/item";
 
 // items 表欄位改名（新 schema），SQL 用 alias 把新欄位對回 app 舊 key，
@@ -43,6 +44,7 @@ export const RANKING_ITEM_COLUMNS = [
   "id",
   "name",
   "type",
+  "equip_slot",
   "level",
   "weight",
   "hp",
@@ -207,12 +209,29 @@ export function getItemRands(itemId: string): ItemRand[] {
     .all(itemId) as ItemRand[];
 }
 
-export function getItemsByType(type: string): RankingItem[] {
+/**
+ * 某類型的全部裝備（排行、比較、百分位的裝備池）。
+ * 飾品只取左 / 中 / 右三個部位（排除外裝）；給 slot 時再限定單一部位。
+ */
+export function getItemsByType(type: string, slot?: string | null): RankingItem[] {
   const db = getDb();
   const cols = RANKING_ITEM_COLUMNS.map(itemColumnExpr).join(", ");
+  const where = ["type_name = ?"];
+  const args: string[] = [type];
+  if (type === "ORNAMENT") {
+    if (slot) {
+      where.push("equip_slot = ?");
+      args.push(slot);
+    } else {
+      where.push(`equip_slot IN (${ORNAMENT_SLOTS.map(() => "?").join(",")})`);
+      args.push(...ORNAMENT_SLOTS);
+    }
+  }
   return db
-    .prepare(`SELECT ${cols} FROM items WHERE type_name = ? ORDER BY base_lv DESC, id ASC`)
-    .all(type) as RankingItem[];
+    .prepare(
+      `SELECT ${cols} FROM items WHERE ${where.join(" AND ")} ORDER BY base_lv DESC, id ASC`,
+    )
+    .all(...args) as RankingItem[];
 }
 
 export function getItemsByIds(ids: readonly number[]): Item[] {

@@ -113,10 +113,65 @@ export function getGroupForType(type: string | null): TypeGroup | null {
 }
 
 // Item types eligible for Phase 2 scoring / ranking / comparison.
-export const PHASE2_TYPES = ["HORSE", "WING"] as const;
+export const PHASE2_TYPES = ["HORSE", "WING", "ORNAMENT"] as const;
 
 export type Phase2Type = (typeof PHASE2_TYPES)[number];
 
 export function isPhase2Type(value: unknown): value is Phase2Type {
   return typeof value === "string" && (PHASE2_TYPES as readonly string[]).includes(value);
+}
+
+// 飾品依 items.equip_slot 分三個可同時佩戴的部位，排行與百分位只在同部位內比。
+// 外裝（EXTRA_ORNAMENT_1 / 2）幾乎都沒有屬性，不進排行。
+export const ORNAMENT_SLOTS = ["ORNAMENT_1", "ORNAMENT_2", "ORNAMENT_3"] as const;
+
+export type OrnamentSlot = (typeof ORNAMENT_SLOTS)[number];
+
+export const ORNAMENT_SLOT_LABELS: Record<OrnamentSlot, string> = {
+  ORNAMENT_1: "左飾",
+  ORNAMENT_2: "中飾",
+  ORNAMENT_3: "右飾",
+};
+
+export const DEFAULT_ORNAMENT_SLOT: OrnamentSlot = "ORNAMENT_3";
+
+export function isOrnamentSlot(value: unknown): value is OrnamentSlot {
+  return typeof value === "string" && (ORNAMENT_SLOTS as readonly string[]).includes(value);
+}
+
+/** 排行用的裝備池：類型，飾品再加部位。 */
+export interface RankingPool {
+  type: Phase2Type;
+  slot: OrnamentSlot | null;
+}
+
+/** 從網址參數解析裝備池；類型不合法時退回座騎，飾品缺部位時用預設部位。 */
+export function resolveRankingPool(rawType: unknown, rawSlot: unknown): RankingPool {
+  const type: Phase2Type = isPhase2Type(rawType) ? rawType : "HORSE";
+  if (type !== "ORNAMENT") return { type, slot: null };
+  return { type, slot: isOrnamentSlot(rawSlot) ? rawSlot : DEFAULT_ORNAMENT_SLOT };
+}
+
+/**
+ * 一件道具所屬的排行裝備池；不在任何池裡（非座騎 / 背飾 / 飾品，或飾品外裝）時回傳 null。
+ */
+export function rankingPoolOf(item: {
+  type: string | null;
+  equip_slot?: string | null;
+}): RankingPool | null {
+  if (!isPhase2Type(item.type)) return null;
+  if (item.type !== "ORNAMENT") return { type: item.type, slot: null };
+  return isOrnamentSlot(item.equip_slot) ? { type: item.type, slot: item.equip_slot } : null;
+}
+
+/** 裝備池的顯示名稱：座騎、背飾、飾品・右飾。 */
+export function rankingPoolLabel(pool: RankingPool): string {
+  const typeLabel = ITEM_TYPE_LABELS[pool.type] ?? pool.type;
+  return pool.slot ? `${typeLabel}・${ORNAMENT_SLOT_LABELS[pool.slot]}` : typeLabel;
+}
+
+/** 排行榜網址的 type / slot 參數。 */
+export function rankingPoolParams(pool: RankingPool): string {
+  const type = `type=${encodeURIComponent(pool.type)}`;
+  return pool.slot ? `${type}&slot=${encodeURIComponent(pool.slot)}` : type;
 }

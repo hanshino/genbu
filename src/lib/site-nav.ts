@@ -124,14 +124,14 @@ export const NAV_SECTIONS: NavSection[] = [
       {
         href: "/ranking",
         label: "排行榜",
-        description: "七大流派加權，可調權重與等級區間",
-        keywords: ["排行", "加權", "流派"],
+        description: "座騎、背飾、飾品依流派加權，可調權重與等級區間",
+        keywords: ["排行", "加權", "流派", "飾品"],
       },
       {
         href: "/compare",
         label: "比較",
-        description: "多件座騎／背飾的雷達圖與流派分數並排看",
-        keywords: ["比較", "雷達", "座騎", "背飾"],
+        description: "多件座騎／背飾／飾品的雷達圖與流派分數並排看",
+        keywords: ["比較", "雷達", "座騎", "背飾", "飾品"],
       },
     ],
   },

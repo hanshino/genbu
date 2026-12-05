@@ -47,6 +47,24 @@ export const presets: readonly Preset[] = [
     label: "根骨醫毒",
     weights: { vit: 6, matk: 1 },
   },
+  // genbu-only（2026-12-05，飾品排行一起加）：座騎、背飾、飾品通用。
+  // 1000 體力 ≈ 10 根骨：根骨 60 上下時每點約 +114 體力（體力公式 k·V·(V+1)/2，k≈1.9），
+  // 見 docs/stat-simulator-formulas.md §3。真氣、防禦、護勁是輔助。
+  {
+    id: "tank",
+    label: "血量",
+    weights: { hp: 0.07, mp: 0.02, vit: 7, def: 0.5, mdef: 0.5 },
+    identity: ["hp"],
+    inChips: false,
+  },
+  // 每點身法 = 3 閃躲（同上 §2）。拆招只擋普攻、沒有換算依據，使用者決定不算。
+  {
+    id: "evasion",
+    label: "閃躲",
+    weights: { dodge: 1, agi: 3 },
+    identity: ["dodge"],
+    inChips: false,
+  },
 ] as const;
 
 // Threshold for which weighted stats count as a preset's "identity" —
@@ -62,6 +80,7 @@ const IDENTITY_WEIGHT_RATIO = 0.45;
 // under the atk-primary weights.
 export const PRESET_PRIMARY_STATS: ReadonlyMap<string, readonly string[]> = new Map(
   presets.map((p) => {
+    if (p.identity) return [p.id, p.identity];
     const max = Math.max(...Object.values(p.weights));
     const threshold = max * IDENTITY_WEIGHT_RATIO;
     const identities = Object.entries(p.weights)
@@ -70,6 +89,9 @@ export const PRESET_PRIMARY_STATS: ReadonlyMap<string, readonly string[]> = new 
     return [p.id, identities];
   }),
 );
+
+/** 參與排行榜「流派」標籤的配方（不含血量、閃躲這類屬性配方）。 */
+export const chipPresets: readonly Preset[] = presets.filter((p) => p.inChips !== false);
 
 export function getPresetById(id: string): Preset | null {
   return presets.find((p) => p.id === id) ?? null;

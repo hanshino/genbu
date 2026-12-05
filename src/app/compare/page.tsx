@@ -8,7 +8,7 @@ import { CompareClient } from "./compare-client";
 
 export const metadata: Metadata = {
   title: "裝備比較 · 玄武",
-  description: "同時比較多件座騎/背飾的屬性與加權分數",
+  description: "同時比較多件座騎/背飾/飾品的屬性與加權分數",
 };
 
 interface Props {
@@ -34,6 +34,7 @@ export default async function ComparePage({ searchParams }: Props) {
   const firstType = items[0]?.type;
   const fromUrl = isPhase2Type(params.type) ? params.type : null;
   const activeType: Phase2Type = isPhase2Type(firstType) ? firstType : (fromUrl ?? "HORSE");
+  // 飾品不分部位：比較是玩家自己挑件，候選清單列出左 / 中 / 右三個部位（不含外裝）
   const pool = getItemsByType(activeType);
   const iconMap = getItemIconMap([...pool.map((p) => p.id), ...ids]);
 

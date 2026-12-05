@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { getItemsByType, getItemsByIds, getItemRandsByIds, getItems } from "../items";
+import { getDb } from "@/lib/db";
+import { ORNAMENT_SLOTS } from "@/lib/constants/item-types";
 
 describe("getItemsByType", () => {
   it("returns 座騎 rows with only ranking columns", () => {
@@ -9,6 +11,36 @@ describe("getItemsByType", () => {
     expect(sample.picture).toBeUndefined(); // trimmed
     expect(sample.summary).toBeUndefined(); // trimmed
     expect(typeof sample.str).toBe("number"); // kept
+  });
+
+  it("飾品給部位時只回那個部位", () => {
+    for (const slot of ORNAMENT_SLOTS) {
+      const rows = getItemsByType("ORNAMENT", slot);
+      expect(rows.length, slot).toBeGreaterThan(0);
+      expect(rows.every((r) => r.equip_slot === slot), slot).toBe(true);
+    }
+  });
+
+  it("飾品不給部位時是三個部位的聯集，不含外裝", () => {
+    const all = getItemsByType("ORNAMENT");
+    const bySlot = ORNAMENT_SLOTS.flatMap((s) => getItemsByType("ORNAMENT", s));
+    expect(new Set(all.map((r) => r.id))).toEqual(new Set(bySlot.map((r) => r.id)));
+    expect(all.some((r) => r.equip_slot?.startsWith("EXTRA_"))).toBe(false);
+    // 外裝真的存在於 DB，排除才有意義（獨立 COUNT，不寫死筆數）
+    const extra = getDb()
+      .prepare(
+        "SELECT COUNT(*) AS n FROM items WHERE type_name = 'ORNAMENT' AND equip_slot LIKE 'EXTRA_%'",
+      )
+      .get() as { n: number };
+    expect(extra.n).toBeGreaterThan(0);
+  });
+
+  it("座騎、背飾不受部位參數影響", () => {
+    const n = (getDb()
+      .prepare("SELECT COUNT(*) AS n FROM items WHERE type_name = 'WING'")
+      .get() as { n: number }).n;
+    expect(getItemsByType("WING")).toHaveLength(n);
+    expect(getItemsByType("WING", "ORNAMENT_3")).toHaveLength(n);
   });
 });
 

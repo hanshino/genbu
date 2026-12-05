@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { presets, getPresetById, getPresetByLabel } from "../presets";
+import {
+  presets,
+  chipPresets,
+  getPresetById,
+  getPresetByLabel,
+  PRESET_PRIMARY_STATS,
+} from "../presets";
 
 // Snapshot of LINE bot's weighted.config.js at the time of porting
 // (../tthol-line-bot/src/configs/weighted.config.js).
@@ -95,6 +101,29 @@ describe("presets parity with LINE bot weighted.config.js", () => {
       expect(p!.weights).toEqual(expected);
     });
   }
+});
+
+describe("血量 / 閃躲（genbu-only，2026-12-05）", () => {
+  it("權重照使用者確認的初稿", () => {
+    expect(getPresetById("tank")?.weights).toEqual({ hp: 0.07, mp: 0.02, vit: 7, def: 0.5, mdef: 0.5 });
+    expect(getPresetById("evasion")?.weights).toEqual({ dodge: 1, agi: 3 });
+  });
+
+  it("特色屬性用明寫的，不從最大權重推（不然會是根骨、身法）", () => {
+    expect(PRESET_PRIMARY_STATS.get("tank")).toEqual(["hp"]);
+    expect(PRESET_PRIMARY_STATS.get("evasion")).toEqual(["dodge"]);
+  });
+
+  it("不參與流派標籤；8 組流派配方都參與", () => {
+    expect(chipPresets.map((p) => p.id)).not.toContain("tank");
+    expect(chipPresets.map((p) => p.id)).not.toContain("evasion");
+    expect(chipPresets).toHaveLength(presets.length - 2);
+  });
+
+  it("沒明寫特色屬性的配方照舊由權重推", () => {
+    expect(PRESET_PRIMARY_STATS.get("pure-str")).toEqual(["str"]);
+    expect(PRESET_PRIMARY_STATS.get("gauntlet")).toEqual(["atk", "dex"]);
+  });
 });
 
 describe("preset lookup helpers", () => {

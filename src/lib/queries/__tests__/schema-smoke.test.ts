@@ -208,6 +208,7 @@ describe("awakening.ts", () => {
       name: "測試武器",
       note: null,
       type: "劍",
+      equip_slot: null,
       summary: null,
       level: 20,
       weight: 0,

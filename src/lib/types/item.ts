@@ -3,6 +3,8 @@ export interface Item {
   name: string;
   note: string | null;
   type: string | null;
+  /** 穿戴部位（items.equip_slot），飾品用來分左飾 / 中飾 / 右飾。 */
+  equip_slot: string | null;
   summary: string | null;
   level: number;
   weight: number;

@@ -1,6 +1,7 @@
 "use client";
 
-import { presets } from "@/lib/scoring";
+// 標籤只看流派配方；血量、閃躲這類屬性配方不參與（見 Preset.inChips）
+import { chipPresets as presets } from "@/lib/scoring";
 import { cn } from "@/lib/utils";
 
 const PRIMARY_MIN = 80;

@@ -30,7 +30,11 @@ import {
   expectedRandom,
   scoreWithShared,
 } from "@/lib/scoring";
-import { ITEM_TYPE_LABELS, isPhase2Type } from "@/lib/constants/item-types";
+import {
+  ITEM_TYPE_LABELS,
+  rankingPoolOf,
+  rankingPoolParams,
+} from "@/lib/constants/item-types";
 import { isPlaceholderItemName } from "@/lib/placeholder-data";
 import { ItemDetail } from "@/components/items/item-detail";
 import { ItemRandTable } from "@/components/items/item-rand-table";
@@ -145,12 +149,14 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
     boxContents.length > 0 || compoundUses.length > 0 || hasMissionUses;
   const hasProgression = awakeningPath != null || enhancements.length > 0;
 
-  const phase2 = isPhase2Type(item.type);
+  // 排行裝備池：座騎、背飾；飾品分部位（百分位只跟同部位比），外裝不在池裡。
+  const rankingPool = rankingPoolOf(item);
+  const phase2 = rankingPool !== null;
   let maxValues: Record<string, number> = {};
   let itemScores: Record<string, number> = {};
   const poolScores: Record<string, number[]> = {};
-  if (phase2 && item.type) {
-    const pool = getItemsByType(item.type);
+  if (rankingPool) {
+    const pool = getItemsByType(rankingPool.type, rankingPool.slot);
     maxValues = computePoolMaxValues(pool);
 
     const randsByItem = groupRandsByItemId(getItemRandsByIds(pool.map((p) => p.id)));
@@ -175,11 +181,11 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
 
       <ItemTags item={item} rands={rands} />
 
-      {phase2 && (
+      {rankingPool && (
         <div className="flex flex-wrap items-center gap-2">
           <CompareButton itemId={item.id} />
           <Link
-            href={`/ranking?type=${encodeURIComponent(item.type!)}&highlight=${item.id}`}
+            href={`/ranking?${rankingPoolParams(rankingPool)}&highlight=${item.id}`}
             className="inline-flex items-center gap-1 text-sm text-muted-foreground underline hover:text-foreground"
           >
             在排行榜中查看
@@ -193,7 +199,7 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
           <div className="mb-2 text-sm font-medium">流派分位</div>
           <PresetPercentile itemScores={itemScores} poolScores={poolScores} />
           <p className="mt-2 text-xs text-muted-foreground">
-            於同類型裝備池中的百分位；越靠右代表此流派下此件越強。
+            於{rankingPool?.slot ? "同部位飾品" : "同類型裝備"}中的百分位；越靠右代表此流派下此件越強。
           </p>
         </div>
       )}

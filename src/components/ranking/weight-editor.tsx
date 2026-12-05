@@ -14,11 +14,30 @@ import {
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 
-const MIN_WEIGHT = -2;
+interface SliderRange {
+  min: number;
+  max: number;
+  step: number;
+  /** 新增這列時的預設權重。 */
+  initial: number;
+}
+
 // Built-in presets go up to 15 (手甲 dex) — slider must cover that range or
 // loading a preset pegs the thumb at max while the stored value overflows.
-const MAX_WEIGHT = 15;
-const STEP = 0.25;
+const DEFAULT_RANGE: SliderRange = { min: -2, max: 15, step: 0.25, initial: 1 };
+
+// 體力 / 真氣的數值是其他屬性的百倍（裝備上動輒上千），權重要小一個量級才不會蓋過其他屬性：
+// 血量配方是 體力 0.07、真氣 0.02。用預設的 0.25 刻度調不到、加一列預設 1 也會直接壓垮排名。
+const LARGE_STAT_RANGE: SliderRange = { min: -0.2, max: 0.5, step: 0.01, initial: 0.05 };
+
+const RANGE_BY_KEY: Record<string, SliderRange> = {
+  hp: LARGE_STAT_RANGE,
+  mp: LARGE_STAT_RANGE,
+};
+
+export function sliderRangeFor(key: string): SliderRange {
+  return RANGE_BY_KEY[key] ?? DEFAULT_RANGE;
+}
 
 interface Row {
   key: string;
@@ -43,9 +62,12 @@ export function WeightEditor({ weights, onChange }: Props) {
 
   const setRowKey = (oldKey: string, newKey: string) => {
     if (oldKey === newKey) return;
+    // 換到刻度不同的屬性（例如 外功 → 體力）時，沿用舊值會超出新範圍，改用新屬性的預設值。
+    const keepValue = sliderRangeFor(oldKey) === sliderRangeFor(newKey);
     const next: Weights = {};
     for (const [k, v] of Object.entries(weights)) {
-      next[k === oldKey ? newKey : k] = v;
+      if (k === oldKey) next[newKey] = keepValue ? v : sliderRangeFor(newKey).initial;
+      else next[k] = v;
     }
     onChange(next);
   };
@@ -63,7 +85,7 @@ export function WeightEditor({ weights, onChange }: Props) {
   const addRow = () => {
     const firstFree = availableKeys[0];
     if (!firstFree) return;
-    onChange({ ...weights, [firstFree]: 1 });
+    onChange({ ...weights, [firstFree]: sliderRangeFor(firstFree).initial });
   };
 
   return (
@@ -83,6 +105,7 @@ export function WeightEditor({ weights, onChange }: Props) {
       <div className="space-y-2.5">
         {rows.map((r) => {
           const label = itemAttributeNames[r.key] ?? r.key;
+          const range = sliderRangeFor(r.key);
           return (
             <div key={r.key} className="rounded-md border border-border/60 bg-card/50 px-2 py-1.5">
               <div className="flex items-center gap-1.5">
@@ -119,9 +142,9 @@ export function WeightEditor({ weights, onChange }: Props) {
               </div>
               <div className="mt-1.5 flex items-center gap-2">
                 <Slider
-                  min={MIN_WEIGHT}
-                  max={MAX_WEIGHT}
-                  step={STEP}
+                  min={range.min}
+                  max={range.max}
+                  step={range.step}
                   value={[r.value]}
                   onValueChange={(v) => {
                     const next = Array.isArray(v) ? v[0] : v;
