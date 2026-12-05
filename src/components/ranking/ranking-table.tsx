@@ -176,7 +176,7 @@ export function RankingTable({
               <TableHead className={cn("py-2 text-right", COLLAPSE_SM)}>
                 <span className="hidden sm:inline">等級</span>
               </TableHead>
-              <TableHead className="w-24 py-2 sm:w-[26%]">
+              <TableHead className="w-24 py-2 text-right sm:w-[26%] sm:text-left">
                 {sortKey === "current"
                   ? "分數"
                   : (presets.find((p) => p.id === sortKey)?.label.replace("系列", "") ?? "分數")}
