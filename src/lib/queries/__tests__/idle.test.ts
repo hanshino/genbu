@@ -4,6 +4,9 @@ import {
   IDLE_KEPT_ITEM_MARK,
   IDLE_STAGE_ID,
   IDLE_WEAPON_LADDERS,
+  NOVICE_PRESET_IDS,
+  NOVICE_WEAPON_ID,
+  NOVICE_WEAPON_TYPE,
   SEARCH_TICKS,
   TICK_MS,
   WEAPON_STYLES,
@@ -16,7 +19,8 @@ import { skillOptions } from "@/lib/idle/skills";
 import { makeState } from "@/lib/idle/__tests__/fixtures";
 import type { IdleData, IdleState } from "@/lib/idle/types";
 import { createLayout } from "@/lib/idle/create-layout";
-import { getIdlePreset, loadCreateAssets, loadIdleData } from "../idle";
+import { getIdlePreset, loadCreateAssets, loadIdleData, loadIdleSceneAssets, lookPresetId } from "../idle";
+import { getStrips } from "../skill-effect";
 
 const BARE_HAND = 300; // 移花宮・空手（男）
 const SWORD = 304; // 移花宮・劍（男）：長劍 SWORD
@@ -345,5 +349,74 @@ describe("覺醒（原作 strong_equipment / strong_formula 1~39 表）", () => 
     const input = { sectId: glove.sectId, level: 20, attributes: { str: 1, pow: 10, vit: 1, agi: 1, dex: 10, wis: 1 } };
     const matk = (awaken?: Record<string, number>) => buildCombatant({ ...input, awaken }, glove).attacker.matk;
     expect(matk({ "20222": 7 }) - matk()).toBe(16);
+  });
+});
+
+describe("角色手上的武器外觀（lookPresetId）", () => {
+  const mainSeq = getDb().prepare(
+    "SELECT sequence FROM item_doll WHERE item_id = ? AND gender = ? AND role = 'main' AND has_part",
+  );
+  const presetRow = getDb().prepare("SELECT sect_id AS sectId, gender, weapon_item_id AS weaponItemId FROM effect_presets WHERE id = ?");
+  const seqOf = (itemId: number, gender: string) => (mainSeq.get(itemId, gender) as { sequence: number } | undefined)?.sequence;
+
+  it("每個武器流派（含入門弟子）× 男女 × 武器線上每一把：畫出來的武器外觀和身上的一樣，而且有待機、走路、普攻圖", () => {
+    const cases: { label: string; presetId: number; ladder: readonly number[] }[] = [];
+    for (const gender of ["m", "f"] as const) {
+      cases.push({
+        label: `入門弟子 ${gender}`,
+        presetId: NOVICE_PRESET_IDS[gender],
+        ladder: [NOVICE_WEAPON_ID, ...IDLE_WEAPON_LADDERS[NOVICE_WEAPON_TYPE]],
+      });
+      for (const styles of Object.values(WEAPON_STYLES)) {
+        for (const style of styles) {
+          cases.push({
+            label: `${style.key} ${gender}`,
+            presetId: style.presetIds[gender],
+            ladder: [style.weaponItemId, ...IDLE_WEAPON_LADDERS[style.weaponType]],
+          });
+        }
+      }
+    }
+    let checked = 0;
+    for (const { label, presetId, ladder } of cases) {
+      const base = presetRow.get(presetId) as { sectId: number; gender: string };
+      for (const weaponId of ladder) {
+        const look = lookPresetId(presetId, weaponId);
+        const drawn = presetRow.get(look) as { sectId: number; gender: string; weaponItemId: number | null };
+        const where = `${label} 武器 ${weaponId} → 預設角色 ${look}`;
+        expect(drawn.sectId, where).toBe(base.sectId);
+        expect(drawn.gender, where).toBe(base.gender);
+        expect(drawn.weaponItemId, where).not.toBeNull();
+        expect(seqOf(drawn.weaponItemId!, base.gender), where).toBe(seqOf(weaponId, base.gender));
+        const strips = getStrips("preset", look);
+        for (const action of ["wait", "walk", "attack1"]) expect(strips[action], `${where} ${action}`).toBeDefined();
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(80);
+  });
+
+  it("同外觀共用一組圖（青銅刀 = 獵刀），長刀、手套換圖；沒武器或查不到外觀就用原本的預設角色", () => {
+    expect(lookPresetId(BLADE, 20001)).toBe(BLADE);
+    expect(lookPresetId(BLADE, 20002)).toBe(BLADE);
+    expect(lookPresetId(BLADE, 20003)).not.toBe(BLADE);
+    expect(lookPresetId(BLADE, 20003)).toBe(lookPresetId(BLADE, 20004));
+    expect(lookPresetId(BARE_HAND_BAD, 20259)).not.toBe(BARE_HAND_BAD);
+    expect(lookPresetId(BARE_HAND_BAD, 20204)).not.toBe(lookPresetId(BARE_HAND_BAD, 20259));
+    expect(lookPresetId(BARE_HAND, null)).toBe(BARE_HAND);
+    expect(lookPresetId(BLADE, 99_999_999)).toBe(BLADE);
+  });
+
+  // 原作的武器部件在 wait / walk 是 nullshp（收起來），只有備戰、普攻與招式畫得出武器，所以比 prepare / attack1。
+  it("場景素材照身上的武器挑動作圖：拿長刀的惡人谷和拿青銅刀的備戰、普攻圖不同", () => {
+    const bronze = loadIdleSceneAssets(loadIdleData(IDLE_STAGE_ID, BLADE, 20001)!);
+    const long = loadIdleSceneAssets(loadIdleData(IDLE_STAGE_ID, BLADE, 20003)!);
+    const longLook = getStrips("preset", lookPresetId(BLADE, 20003));
+    for (const action of ["prepare", "attack1"]) {
+      expect(bronze.casterStrips[action].url, action).toBe(getStrips("preset", BLADE)[action].url);
+      expect(long.casterStrips[action].url, action).toBe(longLook[action].url);
+      expect(long.casterStrips[action].url, action).not.toBe(bronze.casterStrips[action].url);
+    }
+    expect(long.presetLabel).toBe(bronze.presetLabel);
   });
 });

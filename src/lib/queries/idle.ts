@@ -346,7 +346,7 @@ function loadArmory(sectId: number, presetId: number): IdleWeaponInfo[] {
 export interface IdleSceneAssets {
   presetLabel: string;
   stageName: string;
-  /** 玩家預設角色的全部動作圖（dir = 1）。 */
+  /** 玩家角色的全部動作圖（dir = 1），依身上武器的外觀挑預設角色（lookPresetId）。 */
   casterStrips: StripSet;
   /** monster id → 動作圖（npc.pic 對到 actor_strip_images 的 monster）。 */
   monsterStrips: Record<number, StripSet>;
@@ -356,8 +356,30 @@ export interface IdleSceneAssets {
 
 const sceneCache = new Map<string, IdleSceneAssets>();
 
+/**
+ * 角色動作圖要畫哪個預設角色：同門派、同性別、武器外觀（item_doll 主手 sequence）和身上武器一樣的那個。
+ * 預設角色只畫一種武器（刀系是青銅刀、手套流派是空手），換到長刀、手套時要換一組圖；
+ * 原作同一條武器線常共用外觀（青銅刀 = 獵刀），所以比的是外觀不是道具 id。找不到就用原本的預設角色。
+ */
+export function lookPresetId(presetId: number, weaponItemId: number | null): number {
+  if (weaponItemId == null) return presetId;
+  const row = getDb()
+    .prepare(
+      `SELECT p.id FROM effect_presets base
+       JOIN effect_presets p ON p.sect_id = base.sect_id AND p.gender = base.gender
+       JOIN item_doll pd ON pd.item_id = p.weapon_item_id AND pd.gender = p.gender AND pd.role = 'main' AND pd.has_part
+       JOIN item_doll wd ON wd.item_id = ? AND wd.gender = p.gender AND wd.role = 'main' AND wd.has_part
+       WHERE base.id = ? AND pd.sequence = wd.sequence
+       ORDER BY p.id = base.id DESC, p.id
+       LIMIT 1`,
+    )
+    .get(weaponItemId, presetId) as { id: number } | undefined;
+  return row?.id ?? presetId;
+}
+
 export function loadIdleSceneAssets(data: IdleData): IdleSceneAssets {
-  const key = `${data.stageId}:${data.presetId}`;
+  const lookId = lookPresetId(data.presetId, data.weapon?.id ?? null);
+  const key = `${data.stageId}:${data.presetId}:${lookId}`;
   const cached = sceneCache.get(key);
   if (cached) return cached;
   const db = getDb();
@@ -374,7 +396,7 @@ export function loadIdleSceneAssets(data: IdleData): IdleSceneAssets {
   const assets: IdleSceneAssets = {
     presetLabel: label?.label ?? "",
     stageName: stage?.name ?? "",
-    casterStrips: getStrips("preset", data.presetId),
+    casterStrips: getStrips("preset", lookId),
     monsterStrips,
     attributeWindow: getStatSimWindows().attribute,
   };
