@@ -27,7 +27,7 @@ const RENAMED_ITEM_COLUMNS: Record<string, string> = {
 
 // ponytail: 抗定（freeze）在新 schema 已不存在，恆回 0 只為讓 Item 型別的 key 有值；
 // 顯示層對 0 值做 filter 會自動濾掉，日後確定要拿掉再連 i18n 一起清。
-function itemColumnExpr(key: string): string {
+export function itemColumnExpr(key: string): string {
   if (key === "freeze") return "0 AS freeze";
   const renamed = RENAMED_ITEM_COLUMNS[key];
   return renamed ? `${renamed} AS ${key}` : key;
