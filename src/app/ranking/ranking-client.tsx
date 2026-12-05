@@ -15,16 +15,12 @@ import {
   PRESET_PRIMARY_STATS,
   type Weights,
 } from "@/lib/scoring";
-import {
-  DEFAULT_ORNAMENT_SLOT,
-  ITEM_TYPE_LABELS,
-  ORNAMENT_SLOTS,
-  ORNAMENT_SLOT_LABELS,
-  PHASE2_TYPES,
-  isOrnamentSlot,
-  type RankingPool,
-} from "@/lib/constants/item-types";
+import type { RankingPool } from "@/lib/constants/item-types";
+import { itemAttributeNames } from "@/lib/constants/i18n";
+import { ChevronDownIcon } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { RankingModeSwitch } from "@/components/ranking/mode-switch";
 import { useCustomPresets } from "@/lib/hooks/use-custom-presets";
 import { PresetSelector, type PresetSelection } from "@/components/ranking/preset-selector";
 import { WeightEditor } from "@/components/ranking/weight-editor";
@@ -52,6 +48,21 @@ interface Props {
   items: PackedRankingItem[];
   rands: ItemRand[];
   iconMap: Map<number, EntityImage>;
+  /** 切回戰鬥公式模式時要帶回去的流派、角色等級。 */
+  carry?: { build?: string; lv?: string };
+}
+
+/** 五個部位分頁（跟戰鬥公式模式同一排）→ 網址的 type / slot。 */
+const POOL_SLOTS = [
+  { key: "horse", label: "座騎", type: "HORSE", slot: null },
+  { key: "wing", label: "背飾", type: "WING", slot: null },
+  { key: "ornament1", label: "左飾", type: "ORNAMENT", slot: "ORNAMENT_1" },
+  { key: "ornament2", label: "中飾", type: "ORNAMENT", slot: "ORNAMENT_2" },
+  { key: "ornament3", label: "右飾", type: "ORNAMENT", slot: "ORNAMENT_3" },
+] as const;
+
+function slotKeyOf(pool: RankingPool): string {
+  return POOL_SLOTS.find((s) => s.type === pool.type && (s.slot === null || s.slot === pool.slot))?.key ?? "horse";
 }
 
 // Parse `weights` query param formatted as `key:val,key:val`
@@ -82,7 +93,7 @@ function resolveInitialSelection(
   return { kind: "ad-hoc" };
 }
 
-export function RankingClient({ pool, items: packedItems, rands, iconMap }: Props) {
+export function RankingClient({ pool, items: packedItems, rands, iconMap, carry }: Props) {
   const { type } = pool;
   const items = useMemo(() => unpackRankingItems(packedItems), [packedItems]);
   const router = useRouter();
@@ -350,146 +361,149 @@ export function RankingClient({ pool, items: packedItems, rands, iconMap }: Prop
     setSaveDialogOpen(false);
   };
 
-  return (
-    <div className="grid gap-6 md:grid-cols-[18rem_1fr]">
-      <aside className="space-y-5 md:sticky md:top-16 md:self-start">
-        {/* 類型；飾品再分部位。換池時清掉等級範圍與標記，讓新池用它自己的預設。 */}
-        <div className="space-y-1.5">
-          <div className="flex gap-1">
-            {PHASE2_TYPES.map((t) => (
-              <Button
-                key={t}
-                variant={t === type ? "default" : "outline"}
-                aria-pressed={t === type}
-                size="sm"
-                // 手機上是最常點的按鈕，加高到 40px；桌機維持 28px
-                className="h-10 flex-1 md:h-7"
-                onClick={() => {
-                  if (t === type) return;
-                  track("ranking_change", { control: "type", value: t });
-                  pushUrl({
-                    type: t,
-                    slot: t === "ORNAMENT" ? DEFAULT_ORNAMENT_SLOT : null,
-                    minLv: null,
-                    maxLv: null,
-                    highlight: null,
-                  });
-                }}
-              >
-                {ITEM_TYPE_LABELS[t] ?? t}
-              </Button>
-            ))}
-          </div>
-          {pool.slot && (
-            <ToggleGroup
-              aria-label="飾品部位"
-              className="w-full"
-              value={[pool.slot]}
-              onValueChange={(v) => {
-                const next = v[0];
-                if (!isOrnamentSlot(next) || next === pool.slot) return;
-                track("ranking_change", { control: "slot", value: next });
-                pushUrl({ slot: next, minLv: null, maxLv: null, highlight: null });
-              }}
-            >
-              {ORNAMENT_SLOTS.map((s) => (
-                <ToggleGroupItem key={s} value={s} className="h-10 flex-1 md:h-7">
-                  {ORNAMENT_SLOT_LABELS[s]}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          )}
-        </div>
-        <LevelRange
-          min={minLv}
-          max={maxLv}
-          absoluteMin={levelRange.absoluteMin}
-          absoluteMax={levelRange.absoluteMax}
-          onChange={({ min, max }) => {
-            setMinLv(min);
-            setMaxLv(max);
-            pushUrl({ minLv: String(min), maxLv: String(max) });
-          }}
+  const editor = (
+    <>
+      <WeightEditor weights={weights} onChange={handleWeightsChange} />
+      <ThresholdFilters
+        values={thresholds}
+        onChange={(next) => {
+          setThresholds(next);
+          const patch: Record<string, string | null> = {};
+          for (const k of thresholdKeys) {
+            patch[`${k}Min`] = next[k] !== undefined ? String(next[k]) : null;
+          }
+          pushUrl(patch);
+        }}
+      />
+      <Dialog
+        open={saveDialogOpen}
+        onOpenChange={(open) => {
+          setSaveDialogOpen(open);
+          if (!open) setPresetName("");
+        }}
+      >
+        <DialogTrigger
+          render={
+            <Button variant="outline" size="sm" className="w-full">
+              儲存為我的配方
+            </Button>
+          }
         />
+        <DialogPopup>
+          <DialogCloseButton />
+          <DialogHeader>
+            <DialogTitle>儲存配方</DialogTitle>
+            <DialogDescription>為目前的權重設定命名，儲存到「我的配方」。</DialogDescription>
+          </DialogHeader>
+          <Input
+            ref={nameInputRef}
+            placeholder="輸入配方名稱"
+            value={presetName}
+            onChange={(e) => setPresetName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") onConfirmSave();
+            }}
+            autoFocus
+          />
+          <DialogFooter>
+            <Button variant="ghost" size="sm" onClick={() => setSaveDialogOpen(false)}>
+              取消
+            </Button>
+            <Button size="sm" disabled={!presetName.trim()} onClick={onConfirmSave}>
+              儲存
+            </Button>
+          </DialogFooter>
+        </DialogPopup>
+      </Dialog>
+    </>
+  );
+
+  const weightCount = Object.keys(weights).length;
+  const topWeight = Object.entries(weights).sort((a, b) => b[1] - a[1])[0];
+
+  return (
+    <div className="grid gap-x-8 gap-y-5 md:grid-cols-[18.5rem_minmax(0,1fr)]">
+      <aside className="flex flex-col gap-5 md:sticky md:top-20 md:self-start">
+        <div className="flex flex-col gap-3">
+          <h1 className="font-heading text-3xl font-bold tracking-tight">裝備排行</h1>
+          <RankingModeSwitch mode="weights" pool={pool} carry={carry} />
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            自己決定每種屬性值幾分，分數 = 屬性 × 權重加總。不套流派公式，也不管角色等級。
+          </p>
+        </div>
         <PresetSelector
           value={selection}
           onChange={handlePresetChange}
           customPresets={customPresets}
           onDeleteCustomPreset={removeCustom}
         />
-        <WeightEditor weights={weights} onChange={handleWeightsChange} />
-        <ThresholdFilters
-          values={thresholds}
-          onChange={(next) => {
-            setThresholds(next);
-            const patch: Record<string, string | null> = {};
-            for (const k of thresholdKeys) {
-              patch[`${k}Min`] = next[k] !== undefined ? String(next[k]) : null;
-            }
-            pushUrl(patch);
-          }}
-        />
-        <Dialog
-          open={saveDialogOpen}
-          onOpenChange={(open) => {
-            setSaveDialogOpen(open);
-            if (!open) setPresetName("");
-          }}
-        >
-          <DialogTrigger
-            render={
-              <Button variant="outline" size="sm" className="w-full">
-                儲存為我的配方
-              </Button>
-            }
-          />
-          <DialogPopup>
-            <DialogCloseButton />
-            <DialogHeader>
-              <DialogTitle>儲存配方</DialogTitle>
-              <DialogDescription>為目前的權重設定命名，儲存到「我的配方」。</DialogDescription>
-            </DialogHeader>
-            <Input
-              ref={nameInputRef}
-              placeholder="輸入配方名稱"
-              value={presetName}
-              onChange={(e) => setPresetName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") onConfirmSave();
-              }}
-              autoFocus
-            />
-            <DialogFooter>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setSaveDialogOpen(false)}
-              >
-                取消
-              </Button>
-              <Button
-                size="sm"
-                disabled={!presetName.trim()}
-                onClick={onConfirmSave}
-              >
-                儲存
-              </Button>
-            </DialogFooter>
-          </DialogPopup>
-        </Dialog>
+        {/* 手機：權重設定收成一行摘要，排行不會被推到很下面；桌機一直展開。 */}
+        <Collapsible className="md:hidden">
+          <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 rounded-lg border border-border/60 bg-card px-3 py-2.5 text-left text-sm">
+            <span>
+              調整權重
+              <span className="ml-2 text-muted-foreground">
+                {weightCount} 項
+                {topWeight && ` · ${itemAttributeNames[topWeight[0]] ?? topWeight[0]} ×${topWeight[1]}`}
+              </span>
+            </span>
+            <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[panel-open]:rotate-180" />
+          </CollapsibleTrigger>
+          <CollapsiblePanel>
+            <div className="mt-2 flex flex-col gap-5">{editor}</div>
+          </CollapsiblePanel>
+        </Collapsible>
+        <div className="hidden flex-col gap-5 md:flex">{editor}</div>
       </aside>
-      <div className="space-y-2">
-        <div className="text-sm text-muted-foreground" role="status" aria-live="polite">
-          {rows.length} 件
+
+      <section aria-label="排行" className="min-w-0 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <ToggleGroup
+            aria-label="部位"
+            value={[slotKeyOf(pool)]}
+            onValueChange={(v) => {
+              const next = POOL_SLOTS.find((s) => s.key === v[0]);
+              if (!next || next.key === slotKeyOf(pool)) return;
+              track("ranking_change", { control: "slot", value: next.key });
+              pushUrl({ type: next.type, slot: next.slot, minLv: null, maxLv: null, highlight: null });
+            }}
+            className="w-full sm:w-auto"
+          >
+            {POOL_SLOTS.map((s) => (
+              <ToggleGroupItem key={s.key} value={s.key} className="h-10 flex-1 px-4 sm:flex-none md:h-8">
+                {s.label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <LevelRange
+            inline
+            label="裝備等級"
+            min={minLv}
+            max={maxLv}
+            absoluteMin={levelRange.absoluteMin}
+            absoluteMax={levelRange.absoluteMax}
+            onChange={({ min, max }) => {
+              setMinLv(min);
+              setMaxLv(max);
+              pushUrl({ minLv: String(min), maxLv: String(max) });
+            }}
+          />
         </div>
         {rows.length === 0 ? (
-          <div className="rounded-md border border-dashed border-border/60 px-4 py-8 text-center text-sm text-muted-foreground">
-            沒有符合的裝備
-          </div>
+          <>
+            <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
+              0 件
+            </p>
+            <div className="rounded-lg border border-dashed border-border/60 px-4 py-10 text-center text-sm text-muted-foreground">
+              沒有符合的裝備：放寬等級範圍或門檻，或確認權重不是全為 0。
+            </div>
+          </>
         ) : (
           <RankingTable
             rows={rows}
             activePresetId={activePresetId}
+            weights={weights}
+            status={`${rows.length} 件`}
             highlightId={highlightId}
             showingAll={showAll}
             iconMap={iconMap}
@@ -499,7 +513,10 @@ export function RankingClient({ pool, items: packedItems, rands, iconMap }: Prop
             }}
           />
         )}
-      </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          隨機屬性用期望值算。「適合流派」：這件在該流派的分數排到同類前 20%，而且那個流派的主屬性在同類裡少見才標；兩個以上不相上下標「通用」。
+        </p>
+      </section>
     </div>
   );
 }

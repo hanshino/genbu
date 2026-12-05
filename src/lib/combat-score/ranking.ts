@@ -7,6 +7,7 @@ import {
   COMBAT_LEVELS,
   DEFAULT_COMBAT_LEVEL,
   GEAR_SLOT_LABELS,
+  LOW_IMPACT_GAIN,
   type CombatEntry,
   type CombatRanking,
   type CombatSlotKey,
@@ -45,6 +46,8 @@ interface Prepared {
   ctx: ScoreContext;
   candidates: Record<string, GearItem[]>;
   reference: Loadout;
+  /** 每一格最好的那件比空著，每下傷害提升（佔參考傷害的比例）。 */
+  slotBestGain: Record<string, number>;
   hitNeed: number;
   targetBand: { minLevel: number; maxLevel: number; baseDodge: number };
 }
@@ -71,10 +74,19 @@ function prepare(build: BuildDef, level: number): Prepared {
   const ref = evaluate(ctx, reference);
   const p1 = ctx.skills.find((s) => s.name === ref.skill)?.skill.funcHitP1 || 100;
   const band = targetBandOf(shared.monsters, level);
+  const slotBestGain: Record<string, number> = {};
+  for (const spec of slotsFor(build.weaponType)) {
+    const without = { ...reference, [spec.key]: undefined };
+    const empty = evaluate(ctx, without).damage;
+    let best = empty;
+    for (const item of candidates[spec.key] ?? []) best = Math.max(best, evaluate(ctx, { ...without, [spec.key]: item }).damage);
+    slotBestGain[spec.key] = ref.damage > 0 ? (best - empty) / ref.damage : 0;
+  }
   const out: Prepared = {
     ctx,
     candidates,
     reference,
+    slotBestGain,
     hitNeed: Math.ceil((target.baseDodge * 100) / p1),
     targetBand: { ...band, baseDodge: target.baseDodge },
   };
@@ -97,7 +109,7 @@ function summary(ctx: ScoreContext, loadout: Loadout): PanelSummary {
 }
 
 export function computeCombatRanking(build: BuildDef, level: number, slotKey: CombatSlotKey): CombatRanking {
-  const { ctx, candidates, reference, hitNeed, targetBand } = prepare(build, level);
+  const { ctx, candidates, reference, slotBestGain, hitNeed, targetBand } = prepare(build, level);
   const ref = evaluate(ctx, reference);
   const without = { ...reference, [slotKey]: undefined };
   const empty = evaluate(ctx, without);
@@ -136,7 +148,9 @@ export function computeCombatRanking(build: BuildDef, level: number, slotKey: Co
       hitNeed,
       gear: slotsFor(build.weaponType).flatMap((s) => {
         const item = reference[s.key];
-        return item ? [{ slot: s.key, label: GEAR_SLOT_LABELS[s.key] ?? s.key, id: item.id, name: item.name, level: item.level }] : [];
+        if (!item) return [];
+        const lowImpact = (slotBestGain[s.key] ?? 0) < LOW_IMPACT_GAIN;
+        return [{ slot: s.key, label: GEAR_SLOT_LABELS[s.key] ?? s.key, id: item.id, name: item.name, level: item.level, lowImpact }];
       }),
     },
     referenceItemId: reference[slotKey]?.id ?? null,

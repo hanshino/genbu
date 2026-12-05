@@ -42,7 +42,7 @@ describe("WeightEditor", () => {
       displayableAttributeKeys.filter((k) => k !== key).map((k) => [k, 1]),
     );
     render(<WeightEditor weights={weights} onChange={onChange} />);
-    fireEvent.click(screen.getByRole("button", { name: "+ 新增屬性" }));
+    fireEvent.click(screen.getByRole("button", { name: "新增屬性" }));
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange.mock.calls[0][0][key]).toBe(expected);
   });

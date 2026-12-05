@@ -30,6 +30,9 @@ export const GEAR_SLOT_LABELS: Record<string, string> = {
   ornament3: "右飾",
 };
 
+/** 一格裝備最好的那件比空著，每下傷害提升不到這個比例，就當這格不影響傷害（建議配置標「自選」）。 */
+export const LOW_IMPACT_GAIN = 0.01;
+
 /** 面板裡排行說明會用到的數值。 */
 export interface PanelSummary {
   atk: number;
@@ -65,7 +68,11 @@ export interface CombatRanking {
     panel: PanelSummary;
     /** 打代表怪需要的面板命中（技能是 命中 × func_hit_p1 % ≥ 閃躲）。 */
     hitNeed: number;
-    gear: { slot: string; label: string; id: number; name: string; level: number }[];
+    /**
+     * 參考配置每一格。lowImpact：這格換哪一件（含空著），每下傷害最多差不到 LOW_IMPACT_GAIN，
+     * 參考配置在這格挑的那件只是剛好排到，不值得照著買。
+     */
+    gear: { slot: string; label: string; id: number; name: string; level: number; lowImpact: boolean }[];
   };
   /** 這個部位的參考裝備（基準線）。 */
   referenceItemId: number | null;

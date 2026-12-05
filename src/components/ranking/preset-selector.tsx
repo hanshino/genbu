@@ -30,10 +30,10 @@ export function PresetSelector({ value, onChange, customPresets, onDeleteCustomP
   const currentValue = value.kind === "ad-hoc" ? "ad-hoc" : `${value.kind}:${value.id}`;
 
   return (
-    <div className="space-y-2">
-      {/* 下拉本身已有 aria-label「流派」，這行只是視覺標題 */}
-      <div className="text-sm font-medium" aria-hidden="true">
-        流派
+    <div className="space-y-1">
+      {/* 下拉本身已有 aria-label「配方」，這行只是視覺標題。不叫「流派」：流派是戰鬥公式模式的選項。 */}
+      <div className="text-xs text-muted-foreground" aria-hidden="true">
+        配方
       </div>
       <Select
         value={currentValue}
@@ -44,7 +44,7 @@ export function PresetSelector({ value, onChange, customPresets, onDeleteCustomP
           if (kind === "builtin" || kind === "custom") onChange({ kind, id });
         }}
       >
-        <SelectTrigger className="w-full" aria-label="流派">
+        <SelectTrigger className="w-full" aria-label="配方">
           <SelectValue>
             {(val) => {
               if (val === "ad-hoc") return "自訂（手動權重）";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo } from "react";
-import { XIcon } from "lucide-react";
+import { PlusIcon, XIcon } from "lucide-react";
 import { itemAttributeNames, displayableAttributeKeys } from "@/lib/constants/i18n";
 import type { Weights } from "@/lib/scoring";
 import { Button } from "@/components/ui/button";
@@ -91,35 +91,39 @@ export function WeightEditor({ weights, onChange }: Props) {
   };
 
   return (
-    <div className="space-y-2" role="group" aria-labelledby={titleId}>
+    <div className="rounded-xl bg-card px-3 pt-2 pb-2 ring-1 ring-foreground/10" role="group" aria-labelledby={titleId}>
       <div className="flex items-center justify-between">
-        <div id={titleId} className="text-sm font-medium">
+        <h2 id={titleId} className="text-sm font-medium">
           權重
-        </div>
+        </h2>
         <Button
           type="button"
           size="sm"
-          variant="outline"
+          variant="ghost"
+          className="text-muted-foreground"
           onClick={addRow}
           disabled={availableKeys.length === 0}
         >
-          + 新增屬性
+          <PlusIcon className="size-3.5" aria-hidden />
+          新增屬性
         </Button>
       </div>
-      <div className="space-y-2.5">
-        {rows.map((r) => {
-          const label = itemAttributeNames[r.key] ?? r.key;
-          const range = sliderRangeFor(r.key);
-          return (
-            <div key={r.key} className="rounded-md border border-border/60 bg-card/50 px-2 py-1.5">
-              <div className="flex items-center gap-1.5">
+      {rows.length === 0 ? (
+        <p className="py-3 text-sm text-muted-foreground">還沒有權重，按「新增屬性」開始。</p>
+      ) : (
+        <ul className="mt-0.5 divide-y divide-border/60">
+          {rows.map((r) => {
+            const label = itemAttributeNames[r.key] ?? r.key;
+            const range = sliderRangeFor(r.key);
+            return (
+              <li key={r.key} className="grid grid-cols-[5rem_minmax(0,1fr)_2.75rem_auto] items-center gap-2 py-1.5">
                 <Select
                   value={r.key}
                   onValueChange={(v) => {
                     if (v) setRowKey(r.key, v);
                   }}
                 >
-                  <SelectTrigger className="flex-1" aria-label={`屬性：${label}`}>
+                  <SelectTrigger size="sm" className="w-full" aria-label={`屬性：${label}`}>
                     <SelectValue>
                       {(val) => (typeof val === "string" ? (itemAttributeNames[val] ?? val) : null)}
                     </SelectValue>
@@ -133,18 +137,6 @@ export function WeightEditor({ weights, onChange }: Props) {
                     ))}
                   </SelectContent>
                 </Select>
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="ghost"
-                  onClick={() => removeRow(r.key)}
-                  aria-label={`移除 ${label}`}
-                  className="min-h-[36px] min-w-[36px] shrink-0"
-                >
-                  <XIcon className="size-4" aria-hidden />
-                </Button>
-              </div>
-              <div className="mt-1.5 flex items-center gap-2">
                 <Slider
                   min={range.min}
                   max={range.max}
@@ -155,20 +147,26 @@ export function WeightEditor({ weights, onChange }: Props) {
                     setRowValue(r.key, Number.isFinite(next) ? next : 0);
                   }}
                   aria-label={`${label} 權重`}
-                  className="flex-1"
                 />
                 {/* 數值已由滑桿的 aria-valuenow 報讀；這裡只給眼睛看，避免拖動時連續播報 */}
-                <span
-                  className="w-10 text-right font-mono text-xs tabular-nums text-muted-foreground"
-                  aria-hidden="true"
-                >
+                <span className="text-right font-mono text-xs tabular-nums" aria-hidden="true">
                   {r.value > 0 ? `+${r.value}` : r.value}
                 </span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => removeRow(r.key)}
+                  aria-label={`移除 ${label}`}
+                  className="size-9 text-muted-foreground md:size-7"
+                >
+                  <XIcon className="size-4" aria-hidden />
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

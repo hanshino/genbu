@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { RankingTable, type RankingRow } from "../ranking-table";
 import type { RankingItem } from "@/lib/ranking-payload";
 import { RANKING_ITEM_COLUMNS } from "@/lib/ranking-payload";
@@ -31,6 +31,37 @@ function row(id: number, score: number): RankingRow {
     primaryStrengths: {},
   };
 }
+
+describe("RankingTable 展開說明", () => {
+  function scored(id: number, stats: Record<string, number>, expected: Record<string, number> = {}): RankingRow {
+    const r = row(id, 0);
+    Object.assign(r.scored.item, stats);
+    const weights = { str: 11, atk: 1, dex: 3 };
+    const score = Object.entries(weights).reduce((s, [k, w]) => s + ((stats[k] ?? 0) + (expected[k] ?? 0)) * w, 0);
+    r.scored = { ...r.scored, score, expectedRandom: expected } as RankingRow["scored"];
+    return r;
+  }
+
+  it("拆出 屬性 × 權重，合計等於分數；隨機屬性用期望值", () => {
+    const rows = [scored(1, { str: 15, atk: 350 }, { dex: 2.5 })];
+    render(<RankingTable rows={rows} activePresetId={null} weights={{ str: 11, atk: 1, dex: 3 }} iconMap={new Map()} />);
+    fireEvent.click(screen.getByRole("button", { name: "裝備1：分數怎麼來的" }));
+    const panel = document.getElementById("score-1")!;
+    expect(within(panel).getByText("外功")).toBeTruthy();
+    expect(within(panel).getByText("165")).toBeTruthy(); // 15 × 11
+    expect(within(panel).getByText("7.5")).toBeTruthy(); // 2.5 × 3
+    expect(within(panel).getByText("523")).toBeTruthy(); // 165 + 350 + 7.5，四捨五入
+  });
+
+  it("展開列的 colSpan 等於欄數，窄螢幕藏的欄不用 display:none（手機展開時名稱欄被擠掉的回歸）", () => {
+    render(<RankingTable rows={[scored(1, { str: 15 })]} activePresetId={null} weights={{ str: 11 }} iconMap={new Map()} />);
+    fireEvent.click(screen.getByRole("button", { name: "裝備1：分數怎麼來的" }));
+    const heads = document.querySelectorAll("thead th");
+    for (const th of heads) expect(th.className.split(/\s+/)).not.toContain("hidden");
+    const cell = document.getElementById("score-1")!.querySelector("td")!;
+    expect(cell.colSpan).toBe(heads.length);
+  });
+});
 
 describe("RankingTable 標記列", () => {
   const rows = Array.from({ length: 40 }, (_, i) => row(i + 1, 100 - i));

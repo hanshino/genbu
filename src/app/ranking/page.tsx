@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getItemsByType, getItemRandsByIds, type RankingItem } from "@/lib/queries/items";
 import { packRankingItems } from "@/lib/ranking-payload";
 import { getItemIconMap } from "@/lib/queries/images";
-import { rankingPoolLabel, rankingPoolParams, resolveRankingPool, type RankingPool } from "@/lib/constants/item-types";
+import { resolveRankingPool, type RankingPool } from "@/lib/constants/item-types";
 import { computeCombatRanking, resolveBuild, resolveLevel, type CombatSlotKey } from "@/lib/combat-score/ranking";
 import { RankingClient } from "./ranking-client";
 import { CombatRankingView } from "@/components/ranking/combat/combat-ranking";
@@ -38,28 +37,14 @@ export default async function RankingPage({ searchParams }: Props) {
     const rands = getItemRandsByIds(items.map((i) => i.id));
     const iconMap = getItemIconMap(items.map((i) => i.id));
     return (
-      <div className="mx-auto max-w-6xl space-y-4 px-4 py-8">
-        <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <div>
-            <h1 className="font-heading text-3xl font-bold tracking-tight md:text-4xl">裝備排行榜</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              自訂權重：<span className="font-medium text-foreground">{rankingPoolLabel(pool)}</span>
-              ，調整權重、門檻後立即重排。
-            </p>
-          </div>
-          <Link
-            href={`/ranking?${rankingPoolParams(pool)}`}
-            className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
-          >
-            回到依流派戰鬥公式排行
-          </Link>
-        </header>
+      <div className="mx-auto max-w-6xl px-4 py-6 md:py-8">
         <RankingClient
           key={`${pool.type}:${pool.slot ?? ""}`}
           pool={pool}
           items={packRankingItems(items)}
           rands={rands}
           iconMap={iconMap}
+          carry={{ build: first(params.build), lv: first(params.lv) }}
         />
       </div>
     );

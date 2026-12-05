@@ -1,17 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronDownIcon } from "lucide-react";
 import { BUILD_CATEGORIES, BUILDS, CATEGORY_DEFAULT_BUILD, type BuildCategory } from "@/lib/combat-score/builds";
 import { COMBAT_LEVELS, COMBAT_SLOTS, type CombatRanking, type CombatSlotKey } from "@/lib/combat-score/ranking-shared";
-import { rankingPoolParams, type RankingPool } from "@/lib/constants/item-types";
+import type { RankingPool } from "@/lib/constants/item-types";
 import type { EntityImage } from "@/lib/queries/images";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { LevelRange } from "@/components/ranking/level-range";
+import { RankingModeSwitch } from "@/components/ranking/mode-switch";
 import { track } from "@/lib/analytics/track";
 import { cn } from "@/lib/utils";
 import { ReferenceCard } from "./reference-card";
@@ -153,13 +153,16 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, iconM
   return (
     <div className="grid gap-x-8 gap-y-5 md:grid-cols-[18.5rem_minmax(0,1fr)]">
       <aside className="flex flex-col gap-5 md:sticky md:top-20 md:self-start">
-        <h1 className="font-heading text-3xl font-bold tracking-tight">裝備排行</h1>
+        <div className="flex flex-col gap-3">
+          <h1 className="font-heading text-3xl font-bold tracking-tight">裝備排行</h1>
+          <RankingModeSwitch mode="combat" pool={pool} carry={{ build: ranking.buildId, lv: String(ranking.level) }} />
+        </div>
         {controls}
-        {/* 手機：參考角色收成一行摘要；桌機一直展開。 */}
+        {/* 手機：建議配置收成一行摘要；桌機一直展開。 */}
         <Collapsible className="md:hidden">
           <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 rounded-lg border border-border/60 bg-card px-3 py-2.5 text-left text-sm">
             <span>
-              參考角色
+              建議配置
               <span className="ml-2 text-muted-foreground">
                 {build.label} · 每下 <span className="font-mono tabular-nums">{fmt(ranking.reference.damage)}</span>
               </span>
@@ -171,7 +174,6 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, iconM
           </CollapsiblePanel>
         </Collapsible>
         <ReferenceCard ranking={ranking} build={build} iconMap={iconMap} className="hidden md:block" />
-        <WeightsLink pool={pool} className="hidden md:inline-block" />
       </aside>
 
       <section aria-label="排行" className="min-w-0 space-y-3">
@@ -217,7 +219,7 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, iconM
           <ul className="flex items-center gap-4 text-xs text-muted-foreground" aria-label="長條圖例">
             <li className="flex items-center gap-1.5">
               <span aria-hidden className="h-3 w-0.5 bg-foreground" />
-              參考裝備
+              建議配置的{COMBAT_SLOTS.find((s) => s.key === ranking.slotKey)?.label}
             </li>
             <li className="flex items-center gap-1.5">
               <span aria-hidden className="h-2 w-4 rounded-[2px] bg-celadon-ink" />
@@ -239,22 +241,10 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, iconM
           )}
         </div>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          「比空著」= 這個部位換上這件比空著，每下期望傷害多幾 %，以參考角色的傷害為分母；「比參考裝備」是跟參考角色身上那件的差。假設打得中（命中不加分），不算被動、強化、鑲嵌；公式為個人整理，僅供參考。
+          「比建議配置」= 把建議配置的{COMBAT_SLOTS.find((s) => s.key === ranking.slotKey)?.label}換成這件，每下期望傷害差幾 %。只算輸出：假設打得中（命中不加分），不算防禦、體力、被動、強化、鑲嵌；公式為個人整理，僅供參考。
         </p>
-        <WeightsLink pool={pool} className="md:hidden" />
       </section>
     </div>
-  );
-}
-
-function WeightsLink({ pool, className }: { pool: RankingPool; className?: string }) {
-  return (
-    <Link
-      href={`/ranking?${rankingPoolParams(pool)}&mode=weights`}
-      className={cn("text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground", className)}
-    >
-      改用自訂權重排
-    </Link>
   );
 }
 

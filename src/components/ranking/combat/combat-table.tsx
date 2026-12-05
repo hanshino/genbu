@@ -12,7 +12,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useCompareTray } from "@/lib/hooks/use-compare-tray";
 import { track } from "@/lib/analytics/track";
 import { cn } from "@/lib/utils";
+import { COLLAPSE_MD, COLLAPSE_SM } from "../collapse-columns";
 import { fmt, gainText, panelChanges, statPreferenceFor, statSummary } from "./format";
+
+/** #、名稱、等級、比建議配置、加入比較、展開：展開列的 colSpan。 */
+const COLUMN_COUNT = 6;
 
 interface Props {
   ranking: CombatRanking;
@@ -78,10 +82,11 @@ export function CombatTable({ ranking, rows, build, highlightId, iconMap, limit 
           <TableRow>
             <TableHead className="w-10 py-2">#</TableHead>
             <TableHead className="py-2">{slotLabel}</TableHead>
-            <TableHead className="hidden w-12 py-2 text-right sm:table-cell">等級</TableHead>
-            <TableHead className="w-20 py-2 sm:w-[32%]">比參考裝備</TableHead>
-            <TableHead className="w-16 py-2 text-right sm:w-[4.5rem]">比空著</TableHead>
-            <TableHead className="hidden w-11 py-2 md:table-cell">
+            <TableHead className={cn("py-2 text-right", COLLAPSE_SM)}>
+              <span className="hidden sm:inline">等級</span>
+            </TableHead>
+            <TableHead className="w-36 py-2 sm:w-[44%]">比建議配置</TableHead>
+            <TableHead className={cn("py-2", COLLAPSE_MD)}>
               <span className="sr-only">加入比較</span>
             </TableHead>
             <TableHead className="w-10 py-2">
@@ -128,11 +133,11 @@ export function CombatTable({ ranking, rows, build, highlightId, iconMap, limit 
                           </span>
                           {isRef && (
                             <span className="hidden h-5 shrink-0 items-center rounded-full border border-gilt-foreground/40 px-2 text-xs font-medium text-gilt-foreground sm:inline-flex">
-                              參考裝備
+                              建議配置
                             </span>
                           )}
                         </span>
-                        {isRef && <span className="block text-xs font-medium text-gilt-foreground sm:hidden">參考裝備</span>}
+                        {isRef && <span className="block text-xs font-medium text-gilt-foreground sm:hidden">建議配置</span>}
                         {stats && (
                           <span className="hidden truncate text-xs text-muted-foreground sm:block" title={stats}>
                             {stats}
@@ -141,13 +146,15 @@ export function CombatTable({ ranking, rows, build, highlightId, iconMap, limit 
                       </span>
                     </Link>
                   </TableCell>
-                  <TableCell className="hidden py-1.5 text-right font-mono tabular-nums sm:table-cell">{row.level}</TableCell>
+                  <TableCell className={cn("py-1.5 text-right font-mono tabular-nums", COLLAPSE_SM)}>
+                    <span className="hidden sm:inline">{row.level}</span>
+                  </TableCell>
                   <TableCell className="py-1.5">
                     <div className="flex items-center gap-2">
                     <div
                       className="relative h-4 min-w-0 flex-1"
                       role="img"
-                      aria-label={isRef ? "參考裝備" : `比參考裝備${delta >= 0 ? "多" : "少"} ${gainText(Math.abs(delta))}`}
+                      aria-label={isRef ? "建議配置那件" : `比建議配置那件${delta >= 0 ? "多" : "少"} ${gainText(Math.abs(delta))}`}
                     >
                       <span
                         className={cn(
@@ -165,7 +172,7 @@ export function CombatTable({ ranking, rows, build, highlightId, iconMap, limit 
                     <span
                       aria-hidden
                       className={cn(
-                        "hidden w-12 shrink-0 text-right font-mono text-xs tabular-nums sm:block",
+                        "w-14 shrink-0 text-right font-mono text-sm font-semibold tabular-nums",
                         isRef ? "text-gilt-foreground" : delta > 0 ? "text-celadon-ink" : "text-foreground/75",
                       )}
                     >
@@ -173,10 +180,8 @@ export function CombatTable({ ranking, rows, build, highlightId, iconMap, limit 
                     </span>
                     </div>
                   </TableCell>
-                  <TableCell className={cn("py-1.5 text-right font-mono tabular-nums", rank <= 3 && "font-semibold")}>
-                    {gainText(row.gain)}
-                  </TableCell>
-                  <TableCell className="hidden py-1.5 md:table-cell">
+                  <TableCell className={cn("py-1.5", COLLAPSE_MD)}>
+                    <span className="hidden md:inline">
                     {tray.has(row.id) ? (
                       <Button size="icon" variant="secondary" className="size-7" aria-label="移出比較盤" title="移出比較盤" onClick={() => tray.remove(row.id)}>
                         <CheckIcon className="size-3.5" />
@@ -197,6 +202,7 @@ export function CombatTable({ ranking, rows, build, highlightId, iconMap, limit 
                         <PlusIcon className="size-3.5" />
                       </Button>
                     )}
+                    </span>
                   </TableCell>
                   <TableCell className="py-1.5">
                     <Button
@@ -214,7 +220,7 @@ export function CombatTable({ ranking, rows, build, highlightId, iconMap, limit 
                 </TableRow>
                 {open && (
                   <TableRow id={panelId} className={cn("hover:bg-transparent", isRef && "bg-gilt hover:bg-gilt")}>
-                    <TableCell colSpan={7} className="whitespace-normal pt-0 pb-4">
+                    <TableCell colSpan={COLUMN_COUNT} className="whitespace-normal pt-0 pb-4">
                       <WhyPanel ranking={ranking} row={row} refGain={refGain} build={build} />
                     </TableCell>
                   </TableRow>
@@ -235,28 +241,36 @@ export function CombatTable({ ranking, rows, build, highlightId, iconMap, limit 
   );
 }
 
-/** 展開說明：用哪一招、面板怎麼變、每下傷害前後、跟參考那件比。 */
+/**
+ * 展開說明：跟建議配置那件比（換掉它，每下傷害與面板怎麼變）。
+ * 建議配置那件自己那一列，改成跟空著比，說明這一格本身值多少。
+ */
 function WhyPanel({ ranking, row, refGain, build }: { ranking: CombatRanking; row: CombatEntry; refGain: number; build: BuildDef }) {
-  const changes = panelChanges(ranking.empty.panel, row.panel);
   const isRef = row.id === ranking.referenceItemId;
+  const refName = ranking.entries.find((e) => e.id === ranking.referenceItemId)?.name;
+  const slotLabel = { horse: "座騎", wing: "背飾", ornament1: "左飾", ornament2: "中飾", ornament3: "右飾" }[ranking.slotKey];
+  const before = isRef ? ranking.empty : { damage: ranking.reference.damage, panel: ranking.reference.panel };
+  const changes = panelChanges(before.panel, row.panel);
+  const delta = isRef ? row.gain : row.gain - refGain;
   const notes: string[] = [];
   if ((row.stats.hit ?? 0) > 0) {
     notes.push(
-      `命中不加分：預設打得中。參考角色命中 ${fmt(ranking.reference.panel.hit)}，打這級怪要 ${fmt(ranking.reference.hitNeed)}。`,
+      `命中不加分：預設打得中。建議配置命中 ${fmt(ranking.reference.panel.hit)}，打這級怪要 ${fmt(ranking.reference.hitNeed)}。`,
     );
   }
   if ((row.stats.critical ?? 0) > 0 && build.skills) notes.push("重擊只影響普攻，技能流不加分。");
   return (
     <div className="grid gap-x-8 gap-y-3 pl-10 text-sm sm:grid-cols-[auto_1fr]">
       <dl className="grid grid-cols-[auto_auto] content-start gap-x-4 gap-y-1">
+        <dt className="text-muted-foreground">{isRef ? "這一格" : "換掉建議的"}</dt>
+        <dd>{isRef ? `${slotLabel}空著 → ${row.name}` : `${refName ?? "空著"} → ${row.name}`}</dd>
         <dt className="text-muted-foreground">主力</dt>
         <dd>{row.skill ?? "普攻"}</dd>
         <dt className="text-muted-foreground">每下傷害</dt>
         <dd className="font-mono tabular-nums">
-          {fmt(ranking.empty.damage)} → {fmt(row.damage)}
+          {fmt(before.damage)} → {fmt(row.damage)}
+          <span className={cn("ml-2", delta > 1e-9 ? "text-celadon-ink" : "text-muted-foreground")}>{gainText(delta)}</span>
         </dd>
-        <dt className="text-muted-foreground">比參考裝備</dt>
-        <dd className="font-mono tabular-nums">{isRef ? "就是這件" : gainText(row.gain - refGain)}</dd>
       </dl>
       <div className="space-y-2">
         {changes.length > 0 ? (
@@ -279,7 +293,7 @@ function WhyPanel({ ranking, row, refGain, build }: { ranking: CombatRanking; ro
           </p>
         ))}
         <p className="text-xs text-muted-foreground">
-          {`拿空著的${ranking.slotKey === "horse" ? "座騎" : "部位"}比，其他部位穿參考裝備。`}
+          {isRef ? `拿${slotLabel}空著比，其他部位照建議配置。` : `其他部位照建議配置，只換${slotLabel}。`}
         </p>
       </div>
     </div>

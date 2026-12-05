@@ -17,13 +17,13 @@ export function ThresholdFilters({ values, onChange }: Props) {
 
   return (
     <div className="space-y-1.5" role="group" aria-labelledby={titleId}>
-      <div id={titleId} className="text-sm font-medium">
-        硬性門檻
+      <div id={titleId} className="text-xs text-muted-foreground">
+        硬性門檻（低於就不列）
       </div>
-      <div className="space-y-1.5">
+      <div className="grid grid-cols-4 gap-1.5">
         {THRESHOLD_KEYS.map((k) => (
-          <div key={k} className="grid grid-cols-[4rem_1fr] items-center gap-2">
-            <span className="text-xs text-muted-foreground">{itemAttributeNames[k]} ≥</span>
+          <div key={k} className="min-w-0 space-y-0.5">
+            <span className="block text-xs text-muted-foreground">{itemAttributeNames[k]} ≥</span>
             <Input
               type="number"
               inputMode="numeric"

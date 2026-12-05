@@ -43,6 +43,15 @@ describe.skipIf(!hasDb)("computeCombatRanking（真實 tthol.sqlite）", () => {
     expect(r.reference.hitNeed).toBeGreaterThan(0);
   });
 
+  it("換哪件都差不到 1% 的格子標 lowImpact（外刀 Lv200：盾、腳 0%，身 0.7%）", () => {
+    const low = Object.fromEntries(r.reference.gear.map((g) => [g.slot, g.lowImpact]));
+    expect(low).toMatchObject({ shield: true, foot: true, body: true, weapon: false, cap: false, horse: false, wing: false });
+    // 體質流的武器不給傷害，參考配置挑到的低等武器也標 lowImpact
+    const vit = computeCombatRanking(BUILDS.find((b) => b.id === "fox-vit")!, 100, "horse");
+    expect(vit.reference.gear.find((g) => g.slot === "weapon")?.lowImpact).toBe(true);
+    expect(vit.reference.gear.find((g) => g.slot === "horse")?.lowImpact).toBe(false);
+  });
+
   it("21 個流派、五個部位都算得出來且有正分的裝備", () => {
     for (const b of BUILDS) {
       for (const slot of ["horse", "wing", "ornament1", "ornament2", "ornament3"] as const) {
