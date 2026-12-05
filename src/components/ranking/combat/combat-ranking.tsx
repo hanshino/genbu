@@ -175,7 +175,7 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, iconM
       </aside>
 
       <section aria-label="排行" className="min-w-0 space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <ToggleGroup
             aria-label="部位"
             value={[ranking.slotKey]}
@@ -194,8 +194,10 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, iconM
             ))}
           </ToggleGroup>
           {/* 手機上不放：角色等級已經限制了最高等級，省下首屏給排行。 */}
-          <div className="hidden w-56 sm:block">
+          <div className="hidden sm:block">
             <LevelRange
+              inline
+              label="裝備等級"
               min={minLv}
               max={maxLv}
               absoluteMin={absoluteMin}
@@ -207,10 +209,26 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, iconM
             />
           </div>
         </div>
-        <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
-          {pending ? "重新計算中" : `${rows.length} 件`}
-          {!pending && zeroCount > 0 && <span>，另有 {zeroCount} 件對這個流派沒有幫助</span>}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5">
+          <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
+            {pending ? "重新計算中" : `${rows.length} 件`}
+            {!pending && zeroCount > 0 && <span>，另有 {zeroCount} 件對這個流派沒有幫助</span>}
+          </p>
+          <ul className="flex items-center gap-4 text-xs text-muted-foreground" aria-label="長條圖例">
+            <li className="flex items-center gap-1.5">
+              <span aria-hidden className="h-3 w-0.5 bg-foreground" />
+              參考裝備
+            </li>
+            <li className="flex items-center gap-1.5">
+              <span aria-hidden className="h-2 w-4 rounded-[2px] bg-celadon-ink" />
+              比它好
+            </li>
+            <li className="flex items-center gap-1.5">
+              <span aria-hidden className="h-2 w-4 rounded-[2px] bg-muted-foreground/50" />
+              比它差
+            </li>
+          </ul>
+        </div>
         <div className={cn("transition-opacity duration-200", pending && "opacity-50")} aria-busy={pending}>
           {rows.length === 0 ? (
             <div className="rounded-lg border border-dashed border-border/60 px-4 py-10 text-center text-sm text-muted-foreground">
@@ -221,7 +239,7 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, iconM
           )}
         </div>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          分數 = 這個部位換上這件比空著，每下期望傷害多幾 %，以參考角色的傷害為分母。假設打得中（命中不加分），不算被動、強化、鑲嵌；公式為個人整理，僅供參考。
+          「比空著」= 這個部位換上這件比空著，每下期望傷害多幾 %，以參考角色的傷害為分母；「比參考裝備」是跟參考角色身上那件的差。假設打得中（命中不加分），不算被動、強化、鑲嵌；公式為個人整理，僅供參考。
         </p>
         <WeightsLink pool={pool} className="md:hidden" />
       </section>

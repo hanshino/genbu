@@ -36,10 +36,17 @@ export function CombatTable({ ranking, rows, build, highlightId, iconMap, limit 
 
   // 前 limit 名，加上不在裡面的基準線那件與標記的那件（名次照實際排名）。
   const shown = useMemo(() => {
-    const ranked = rows.map((row, i) => ({ row, rank: i + 1 }));
+    // 同分同名次（3、3、3、6）：rows 已由高到低排。
+    const ranked: { row: CombatEntry; rank: number }[] = [];
+    rows.forEach((row, i) => {
+      const prev = ranked[i - 1];
+      ranked.push({ row, rank: prev && Math.abs(prev.row.gain - row.gain) < 1e-9 ? prev.rank : i + 1 });
+    });
     if (showAll) return ranked;
     const top = ranked.slice(0, limit);
-    const extra = ranked.filter((r) => r.rank > limit && (r.row.id === refId || r.row.id === highlightId));
+    const extra = ranked
+      .slice(limit)
+      .filter((r) => r.row.id === refId || r.row.id === highlightId);
     return [...top, ...extra];
   }, [rows, showAll, limit, refId, highlightId]);
 
@@ -72,11 +79,8 @@ export function CombatTable({ ranking, rows, build, highlightId, iconMap, limit 
             <TableHead className="w-10 py-2">#</TableHead>
             <TableHead className="py-2">{slotLabel}</TableHead>
             <TableHead className="hidden w-12 py-2 text-right sm:table-cell">等級</TableHead>
-            <TableHead className="w-20 py-2 sm:w-[30%]">
-              <span className="hidden sm:inline">比參考裝備（直線）</span>
-              <span className="sm:hidden">比參考</span>
-            </TableHead>
-            <TableHead className="w-16 py-2 text-right sm:w-[4.5rem]">提升</TableHead>
+            <TableHead className="w-20 py-2 sm:w-[32%]">比參考裝備</TableHead>
+            <TableHead className="w-16 py-2 text-right sm:w-[4.5rem]">比空著</TableHead>
             <TableHead className="hidden w-11 py-2 md:table-cell">
               <span className="sr-only">加入比較</span>
             </TableHead>
@@ -139,15 +143,16 @@ export function CombatTable({ ranking, rows, build, highlightId, iconMap, limit 
                   </TableCell>
                   <TableCell className="hidden py-1.5 text-right font-mono tabular-nums sm:table-cell">{row.level}</TableCell>
                   <TableCell className="py-1.5">
+                    <div className="flex items-center gap-2">
                     <div
-                      className="relative h-4"
+                      className="relative h-4 min-w-0 flex-1"
                       role="img"
                       aria-label={isRef ? "參考裝備" : `比參考裝備${delta >= 0 ? "多" : "少"} ${gainText(Math.abs(delta))}`}
                     >
                       <span
                         className={cn(
                           "absolute top-1 h-2 rounded-[2px]",
-                          delta >= 0 ? "bg-celadon-ink" : "bg-foreground/20",
+                          delta >= 0 ? "bg-celadon-ink" : "bg-muted-foreground/50",
                         )}
                         style={{ left: `${from}%`, width: `${width}%` }}
                       />
@@ -156,6 +161,16 @@ export function CombatTable({ ranking, rows, build, highlightId, iconMap, limit 
                         className="absolute -top-1 -bottom-1 w-0.5 -translate-x-1/2 bg-foreground"
                         style={{ left: `${linePct}%` }}
                       />
+                    </div>
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "hidden w-12 shrink-0 text-right font-mono text-xs tabular-nums sm:block",
+                        isRef ? "text-gilt-foreground" : delta > 0 ? "text-celadon-ink" : "text-foreground/75",
+                      )}
+                    >
+                      {isRef ? "基準" : gainText(delta)}
+                    </span>
                     </div>
                   </TableCell>
                   <TableCell className={cn("py-1.5 text-right font-mono tabular-nums", rank <= 3 && "font-semibold")}>

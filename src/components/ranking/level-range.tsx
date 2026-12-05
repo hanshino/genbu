@@ -10,9 +10,12 @@ interface Props {
   absoluteMin: number;
   absoluteMax: number;
   onChange: (range: { min: number; max: number }) => void;
+  /** 單行版：標題放左邊、不顯示允許範圍（排行表上方的工具列用）。 */
+  inline?: boolean;
+  label?: string;
 }
 
-export function LevelRange({ min, max, absoluteMin, absoluteMax, onChange }: Props) {
+export function LevelRange({ min, max, absoluteMin, absoluteMax, onChange, inline = false, label = "等級範圍" }: Props) {
   const titleId = useId();
   const external = useMemo(() => ({ min, max }), [min, max]);
   const [local, setLocal, flush] = useDebouncedCommit(external, onChange);
@@ -32,11 +35,15 @@ export function LevelRange({ min, max, absoluteMin, absoluteMax, onChange }: Pro
   };
 
   return (
-    <div className="space-y-1.5" role="group" aria-labelledby={titleId}>
-      <div id={titleId} className="text-sm font-medium">
-        等級範圍
+    <div
+      className={inline ? "flex items-center gap-2" : "space-y-1.5"}
+      role="group"
+      aria-labelledby={titleId}
+    >
+      <div id={titleId} className={inline ? "shrink-0 text-xs text-muted-foreground" : "text-sm font-medium"}>
+        {label}
       </div>
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <div className={inline ? "grid w-36 grid-cols-[1fr_auto_1fr] items-center gap-1.5" : "grid grid-cols-[1fr_auto_1fr] items-center gap-2"}>
         <Input
           type="number"
           inputMode="numeric"
@@ -75,9 +82,11 @@ export function LevelRange({ min, max, absoluteMin, absoluteMax, onChange }: Pro
           className="font-mono"
         />
       </div>
-      <p className="text-xs text-muted-foreground">
-        允許 {absoluteMin}~{absoluteMax}
-      </p>
+      {!inline && (
+        <p className="text-xs text-muted-foreground">
+          允許 {absoluteMin}~{absoluteMax}
+        </p>
+      )}
     </div>
   );
 }

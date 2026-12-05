@@ -70,16 +70,27 @@ export default async function RankingPage({ searchParams }: Props) {
   const highlightId = Number(first(params.highlight)) || null;
   const ranking = computeCombatRanking(build, level, slotKeyOf(pool));
   // 0 分（對這個流派沒有幫助）的不列；基準線那件與從詳情頁標記的那件例外。
-  const entries = ranking.entries.filter(
-    (e) => e.gain > 0 || e.id === ranking.referenceItemId || e.id === highlightId,
-  );
+  // 同名、同等級、屬性完全一樣的不同編號（活動版等）只列一件（留基準線／標記的那件，否則編號小的）。
+  const keep = new Set([ranking.referenceItemId, highlightId]);
+  const seen = new Map<string, number>();
+  const entries = ranking.entries
+    .filter((e) => e.gain > 0 || keep.has(e.id))
+    .filter((e) => {
+      const key = `${e.name}|${e.level}|${JSON.stringify(e.stats)}`;
+      const other = seen.get(key);
+      if (other === undefined) {
+        seen.set(key, e.id);
+        return true;
+      }
+      return keep.has(e.id) && !keep.has(other);
+    });
   const iconMap = getItemIconMap([...entries.map((e) => e.id), ...ranking.reference.gear.map((g) => g.id)]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 md:py-8">
       <CombatRankingView
         ranking={{ ...ranking, entries }}
-        zeroCount={ranking.entries.length - entries.length}
+        zeroCount={ranking.entries.filter((e) => e.gain <= 0 && !keep.has(e.id)).length}
         pool={pool}
         highlightId={highlightId}
         iconMap={iconMap}

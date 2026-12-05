@@ -20,5 +20,5 @@ THESIS: 分數永遠對著一條看得見的基準線：參考角色身上那件
 OWN-WORLD: 江湖案頭（DESIGN.md）：宣紙底、冷墨字、宋體標題、黑體資料、等寬數字；celadon 是比參考好的長條，border 色是比參考差的長條，gilt 金底 + 墨色直線是基準線；朱砂只用在品牌印、目前分頁與 focus。
 STORY: 玩家先看到自己的情境（流派、等級、參考角色），再看到榜上第一名比參考那件多幾 %，點開確認是哪個面板變了；想自己調權重的人從左欄底部切到自訂權重。
 FIRST VIEWPORT: 桌機左欄 18–19rem：頁名、類型／流派選單、等級、目標怪摘要，下面參考角色卡（配點、物攻／內勁、命中 vs 需要、每下傷害、身上參考裝備），最底「改用自訂權重排」；右側部位分頁（座騎／背飾／左飾／中飾／右飾）+ 等級篩選，表佔滿剩下寬度，前 10 列在首屏，參考那件金底。手機：左欄縮成頂部一行摘要可展開，表只留名次、名稱、提升 %、長條。
-FORM: 基準線帳本，自己的清單第 4 名（共 7）；seed: d4029b4d50998ba5（surface operate roll，dealt 4/5/7）。簽名動作：換流派或等級時列移到新名次（FLIP，保留列身分），基準線那件一直標著。
+FORM: 基準線帳本，自己的清單第 4 名（共 7）；seed:96286ab25c196ba4（surface operate roll，dealt 4/5/7）。簽名動作：換流派或等級時列移到新名次（FLIP，保留列身分），基準線那件一直標著。
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
