@@ -2,6 +2,8 @@ import {
   DOWN_TICKS,
   DROP_TOTAL,
   EXP_LEVEL_GAP,
+  IDLE_DEFAULT_RESTOCK,
+  IDLE_RESTOCK_MAX,
   POST_CAST_TICKS,
   POTION_THRESHOLD_PCT,
   REGEN_PCT,
@@ -70,6 +72,20 @@ export function rollLoot(drops: IdleMonster["drops"], rng: SeededRng): number | 
   return null;
 }
 
+/**
+ * 這個存檔的自動補貨：哪種藥、保持幾瓶、一瓶多少錢。沒設定用 IDLE_DEFAULT_RESTOCK；
+ * 藥鋪不賣那種藥（舊測試資料沒有 shopPotions）或 keep 0 = 不補貨（null）。
+ */
+export function restockTarget(
+  state: Pick<IdleState, "restock">,
+  data: Pick<IdleData, "shopPotions">,
+): { itemId: number; keep: number; price: number } | null {
+  const { itemId, keep } = state.restock ?? IDLE_DEFAULT_RESTOCK;
+  const item = data.shopPotions?.find((p) => p.itemId === itemId);
+  if (!item || !(keep > 0) || !(item.price > 0)) return null;
+  return { itemId, keep: Math.min(keep, IDLE_RESTOCK_MAX), price: item.price };
+}
+
 /** 存檔的體力 → 0..上限 的整數；沒記或不合法 = 滿的。 */
 export function clampHp(hp: number | undefined, hpMax: number): number {
   return typeof hp === "number" && Number.isFinite(hp) ? Math.max(0, Math.min(hpMax, Math.floor(hp))) : hpMax;
@@ -134,6 +150,8 @@ export function advance(
   let hp = clampHp(s.hp, ctx.combatant.hpMax);
   s.regenIn ??= REGEN_TICKS;
   let potions = 0;
+  const drunk: Record<string, number> = {};
+  const shop = restockTarget(s, data);
   let t = 0;
   let left = ticks;
 
@@ -206,6 +224,7 @@ export function advance(
       if (events) events.push({ t, type: "loot", itemId });
     }
     gainExp(exp);
+    restock();
   };
 
   // 被怪打一下：扣體力，低於門檻自動喝一瓶藥；歸零就倒地（這隻怪的戰鬥結束）。
@@ -237,15 +256,34 @@ export function advance(
       if (!best || heal > best.heal || (heal === best.heal && Number(id) < Number(best.key))) best = { key: id, heal };
     }
     if (!best) return;
-    const left = s.bag![best.key] - 1;
-    if (left > 0) s.bag![best.key] = left;
+    const remain = s.bag![best.key] - 1;
+    if (remain > 0) s.bag![best.key] = remain;
     else delete s.bag![best.key];
     const healed = Math.min(best.heal, ctx.combatant.hpMax - hp);
     hp += healed;
     s.stats.potions = (s.stats.potions ?? 0) + 1;
     potions += 1;
-    if (events) events.push({ t, type: "potion", itemId: Number(best.key), heal: healed, hp, left });
+    drunk[best.key] = (drunk[best.key] ?? 0) + 1;
+    restock();
+    if (events) events.push({ t, type: "potion", itemId: Number(best.key), heal: healed, hp, left: s.bag?.[best.key] ?? 0 });
   };
+
+  // 藥鋪自動補貨：設定的那種藥少於 keep 瓶就用金錢補，錢不夠就買得起幾瓶算幾瓶。
+  // 只在金錢或藥量變動時呼叫（開頭、擊倒、喝藥），結果只取決於當下狀態，所以切開 advance 不影響結果。
+  const restock = () => {
+    if (!shop) return;
+    const key = String(shop.itemId);
+    const have = s.bag?.[key] ?? 0;
+    const n = Math.min(shop.keep - have, Math.floor(s.money / shop.price));
+    if (n <= 0) return;
+    const cost = n * shop.price;
+    s.money -= cost;
+    s.bag ??= {};
+    s.bag[key] = have + n;
+    s.stats.bought = (s.stats.bought ?? 0) + n;
+    s.stats.spent = (s.stats.spent ?? 0) + cost;
+  };
+  restock();
 
   /** 目前這個階段走到下一個邊界還要幾 ticks；命中不足沒有邊界。 */
   const toBoundary = (phase: IdlePhase): number => {
@@ -351,6 +389,9 @@ export function advance(
     loot,
     deaths: (s.stats.deaths ?? 0) - (before.deaths ?? 0),
     potions,
+    drunk,
+    bought: (s.stats.bought ?? 0) - (before.bought ?? 0),
+    spent: (s.stats.spent ?? 0) - (before.spent ?? 0),
   };
   return { state: s, events: events ?? [], summary };
 }

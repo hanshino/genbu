@@ -19,7 +19,7 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DOWN_TICKS, GAME_SPEED, POTION_THRESHOLD_PCT, REVIVE_PCT, SYNC_INTERVAL_MS, TICK_MS } from "@/configs/idle";
 import { buildCombatant, wornAwakenLevel, wornGearKey } from "@/lib/idle/character";
-import { advance, clampHp, expToNext } from "@/lib/idle/engine";
+import { advance, clampHp, expToNext, restockTarget } from "@/lib/idle/engine";
 import { canChangeJob, stylesFor, type JobChoice } from "@/lib/idle/job";
 import { awakenLevel, bagEntries, gearStatus, nextAwakenStep, potionCount, weaponStatus } from "@/lib/idle/armory";
 import { activeSkill } from "@/lib/idle/skills";
@@ -383,6 +383,20 @@ export function IdlePlayer({
     [act, data, pushLog],
   );
 
+  // 藥鋪補貨設定：存檔回來時已經照新設定補過一次。
+  const restock = useCallback(
+    (itemId: number, keep: number) => {
+      setInventoryStatus(null);
+      const name = data.items[itemId]?.name ?? "回血藥";
+      return act("/api/idle/restock", { itemId, keep }, () => {
+        const label = keep === 0 ? "藥鋪改成不自動買藥" : `藥鋪改成${name}保持 ${keep} 瓶`;
+        pushLog(label, "");
+        setInventoryStatus(label);
+      });
+    },
+    [act, data, pushLog],
+  );
+
   // 遊戲迴圈：跑與伺服器相同的引擎，畫面與紀錄由事件驅動；分頁看不到時停掉，離線時間交給伺服器結算。
   useEffect(() => {
     let raf = 0;
@@ -546,6 +560,18 @@ export function IdlePlayer({
   const potionsHeld = potionIds.filter((id) => (snap.bag?.[id] ?? 0) > 0);
   const potionInfo = potionsHeld.length === 1 ? data.items[potionsHeld[0]] : null;
   const potionName = potionInfo?.name || "回血藥";
+  // 藥鋪補不了（錢不夠買一瓶、背包少於設定）時，藥量轉紅提醒。
+  const shopTarget = restockTarget(snap, data);
+  const potionShort =
+    shopTarget != null && (snap.bag?.[shopTarget.itemId] ?? 0) < shopTarget.keep && snap.money < shopTarget.price;
+  const potionTitle = [
+    `體力低於 ${POTION_THRESHOLD_PCT}% 時自動喝`,
+    shopTarget
+      ? `${data.items[shopTarget.itemId]?.name ?? "回血藥"}少於 ${shopTarget.keep} 瓶自動用金錢補${potionShort ? "（金錢不夠）" : ""}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join("；");
   const downName = phase.kind === "down" ? (data.monsters[phase.monsterId]?.name ?? "怪物") : "";
   const downSeconds = phase.kind === "down" ? Math.ceil(ticksToMs(phase.remaining) / 1000) : 0;
   const downPct = phase.kind === "down" ? Math.round(((DOWN_TICKS - phase.remaining) / DOWN_TICKS) * 100) : 0;
@@ -698,10 +724,7 @@ export function IdlePlayer({
             </div>
           </Progress>
           {potionIds.length > 0 && (
-            <span
-              className="text-muted-foreground inline-flex items-center gap-1 text-xs whitespace-nowrap"
-              title={`體力低於 ${POTION_THRESHOLD_PCT}% 時自動喝`}
-            >
+            <span className="text-muted-foreground inline-flex items-center gap-1 text-xs whitespace-nowrap" title={potionTitle}>
               {potionInfo?.iconUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- hotlink 直連 img.hanshino.dev（同 ItemIcon）
                 <img src={potionInfo.iconUrl} alt="" className="size-5 [image-rendering:pixelated]" />
@@ -709,8 +732,11 @@ export function IdlePlayer({
                 <FlaskConicalIcon className="size-4" aria-hidden />
               )}
               {potionName}
-              <b className="text-foreground font-medium tabular-nums">×{formatNumber(potions)}</b>
-              <span className="sr-only">，體力低於 {POTION_THRESHOLD_PCT}% 時自動喝</span>
+              <b className={cn("font-medium tabular-nums", potionShort ? "text-destructive" : "text-foreground")}>
+                ×{formatNumber(potions)}
+              </b>
+              {potionShort && <span className="text-destructive">缺錢補藥</span>}
+              <span className="sr-only">，{potionTitle}</span>
             </span>
           )}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
@@ -814,6 +840,7 @@ export function IdlePlayer({
             onAwaken={(weapon) => void awaken(weapon)}
             onTake={(weapon) => void takeWeapon(weapon)}
             onTakeGear={(item) => void takeGear(item)}
+            onRestock={(itemId, keep) => void restock(itemId, keep)}
             defense={{ def: combatant.defender.def, hpMax }}
           />
         </TabsContent>
@@ -837,7 +864,6 @@ export function IdlePlayer({
         summary={summary}
         stageName={scene.stageName}
         items={data.items}
-        potionName={potionName}
         onClose={() => setSummary(null)}
         onAllocate={() => {
           setSummary(null);

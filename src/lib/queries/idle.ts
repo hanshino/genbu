@@ -4,6 +4,7 @@ import { SECT_SKILL_CLANS } from "@/configs/stat-sim-damage";
 import {
   IDLE_EXCLUDED_SKILL_TYPES,
   IDLE_GEAR_LINES,
+  IDLE_SHOP_POTION_IDS,
   IDLE_STARTER_POTION,
   IDLE_SKILL_FUNC_DMG,
   IDLE_WEAPON_LADDERS,
@@ -311,6 +312,7 @@ function buildIdleData(stageId: number, presetId: number, weaponItemId: number |
   const itemIds = new Set<number>(armory.map((w) => w.id));
   for (const m of Object.values(monsters)) for (const d of m.drops) itemIds.add(d.itemId);
   itemIds.add(IDLE_STARTER_POTION.itemId); // 新角色背包裡的初心丸
+  for (const id of IDLE_SHOP_POTION_IDS) itemIds.add(id); // 藥鋪的回血藥
   const slot = weaponId == null ? null : (db.prepare("SELECT equip_slot AS slot FROM items WHERE id = ?").get(weaponId) as { slot: string | null } | undefined);
   return {
     presetId,
@@ -329,7 +331,26 @@ function buildIdleData(stageId: number, presetId: number, weaponItemId: number |
     gear: loadGear(),
     twoHanded: slot?.slot === "HANDS",
     potions: loadPotions([...itemIds]),
+    shopPotions: loadShopPotions(),
   };
+}
+
+let shopPotionCache: { itemId: number; price: number }[] | undefined;
+
+/** 藥鋪：IDLE_SHOP_POTION_IDS 依設定順序，價格取各商店 real_price 的最低價；沒有商店賣的略過。 */
+function loadShopPotions(): { itemId: number; price: number }[] {
+  if (shopPotionCache) return shopPotionCache;
+  const ids = [...IDLE_SHOP_POTION_IDS];
+  const rows = getDb()
+    .prepare(
+      `SELECT item_id AS itemId, MIN(real_price) AS price FROM shop_sells
+        WHERE item_id IN (${ids.map(() => "?").join(",")}) AND real_price > 0
+        GROUP BY item_id`,
+    )
+    .all(...ids) as { itemId: number; price: number }[];
+  const price = new Map(rows.map((r) => [r.itemId, r.price]));
+  shopPotionCache = ids.flatMap((itemId) => (price.has(itemId) ? [{ itemId, price: price.get(itemId)! }] : []));
+  return shopPotionCache;
 }
 
 /** 回血藥：POTION、hp_flag 0（固定值）、hp > 0。只看這張地圖會掉的道具。 */

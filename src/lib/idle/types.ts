@@ -60,6 +60,15 @@ export interface IdleStats {
   /** 累計被打倒次數、喝掉的回血藥瓶數（舊存檔沒有）。 */
   deaths?: number;
   potions?: number;
+  /** 累計自動補貨買了幾瓶、花了多少金錢（舊存檔沒有）。 */
+  bought?: number;
+  spent?: number;
+}
+
+/** 藥鋪自動補貨：背包裡 itemId 少於 keep 瓶就用金錢補到 keep。keep 0 = 不買。 */
+export interface IdleRestock {
+  itemId: number;
+  keep: number;
 }
 
 export interface IdleState {
@@ -107,6 +116,8 @@ export interface IdleState {
   foeSwing?: number;
   /** 距離下一次自然回復的 ticks；舊存檔沒有 = 從 REGEN_TICKS 開始數。 */
   regenIn?: number;
+  /** 藥鋪自動補貨設定。沒有 = IDLE_DEFAULT_RESTOCK。 */
+  restock?: IdleRestock;
 }
 
 // ---------------------------------------------------------------------------
@@ -151,6 +162,11 @@ export interface IdleSummary {
   /** 這段期間被打倒幾次、喝了幾瓶回血藥。 */
   deaths: number;
   potions: number;
+  /** 這段期間各種藥喝了幾瓶：items.id（字串）→ 瓶數，加總 = potions。 */
+  drunk: Record<string, number>;
+  /** 這段期間自動補貨買了幾瓶、花了多少金錢。 */
+  bought: number;
+  spent: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -218,6 +234,8 @@ export interface IdleData {
   twoHanded?: boolean;
   /** 會自動喝的回血藥：items.id → 一瓶回多少體力（POTION、hp_flag 0、hp > 0）。 */
   potions?: Record<number, number>;
+  /** 藥鋪賣的回血藥與一瓶的價格（shop_sells.real_price 最低價）。舊測試資料沒有 = 不補貨。 */
+  shopPotions?: { itemId: number; price: number }[];
 }
 
 /** 一件可兌換的防具。stats 用 stat-sim 的鍵（def、mdef、hit、critical…），面板直接吃。 */

@@ -8,6 +8,8 @@ import {
   GemIcon,
   HardHatIcon,
   LockIcon,
+  MinusIcon,
+  PlusIcon,
   ShieldCheckIcon,
   ShieldIcon,
   ShirtIcon,
@@ -16,13 +18,21 @@ import {
   TriangleAlertIcon,
   type LucideIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ItemIcon } from "@/components/common/item-icon";
 import { STAT_LABELS } from "@/components/stat-sim/labels";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { AWAKEN_PROB_TOTAL, IDLE_GEAR_LINES, POTION_THRESHOLD_PCT, type IdleGearLine, type IdleGearSlot } from "@/configs/idle";
+import {
+  AWAKEN_PROB_TOTAL,
+  IDLE_DEFAULT_RESTOCK,
+  IDLE_GEAR_LINES,
+  IDLE_RESTOCK_MAX,
+  POTION_THRESHOLD_PCT,
+  type IdleGearLine,
+  type IdleGearSlot,
+} from "@/configs/idle";
 import {
   awakenLevel,
   bagEntries,
@@ -60,15 +70,18 @@ export function InventoryTab({
   busy,
   status,
   error,
-  onRefine,
-  onTake,
-  onAwaken,
-  onTakeGear,
+  onRefine: refineProp,
+  onTake: takeProp,
+  onAwaken: awakenProp,
+  onTakeGear: takeGearProp,
+  onRestock,
   defense,
 }: {
   state: IdleState;
   data: IdleData;
   busy: boolean;
+  /** 改藥鋪自動補貨的設定。 */
+  onRestock: (itemId: number, keep: number) => void;
   /** 兌換或換上一件防具。 */
   onTakeGear: (item: IdleGearInfo) => void;
   /** 面板的防禦與體力上限（含防具），顯示在裝備合計旁邊。 */
@@ -86,6 +99,19 @@ export function InventoryTab({
   const entries = bagEntries(state, data);
   const [picked, setPicked] = useState<number | null>(null);
   const [slot, setSlot] = useState<SlotKey>("weapon");
+  // 最近一次操作是不是改補貨：錯誤訊息顯示在那個操作旁邊（藥鋪 or 裝備區）。
+  const [shopLast, setShopLast] = useState(false);
+  const notShop =
+    <A extends unknown[]>(fn: (...args: A) => void) =>
+    (...args: A) => {
+      setShopLast(false);
+      fn(...args);
+    };
+  const onRefine = notShop(refineProp);
+  const onTake = notShop(takeProp);
+  const onAwaken = notShop(awakenProp);
+  const onTakeGear = notShop(takeGearProp);
+  const restockKey = `${(state.restock ?? IDLE_DEFAULT_RESTOCK).itemId}-${(state.restock ?? IDLE_DEFAULT_RESTOCK).keep}`;
   const selected = entries.find((e) => e.itemId === picked) ?? entries[0] ?? null;
   const total = bagValue(entries);
   const count = entries.reduce((n, e) => n + e.count, 0);
@@ -181,6 +207,18 @@ export function InventoryTab({
             </div>
           </>
         )}
+
+        <PotionShop
+          key={restockKey}
+          state={state}
+          data={data}
+          busy={busy}
+          error={shopLast ? error : null}
+          onSave={(itemId, keep) => {
+            setShopLast(true);
+            onRestock(itemId, keep);
+          }}
+        />
       </section>
 
       <section
@@ -199,7 +237,7 @@ export function InventoryTab({
           <p role="status" className="text-muted-foreground basis-full text-right text-[13px]">
             {error ? null : status}
           </p>
-          {error && (
+          {error && !shopLast && (
             <p role="alert" className="text-destructive basis-full text-sm">
               {error}
             </p>
@@ -287,6 +325,175 @@ function BagSlot({ entry, active, onPick }: { entry: BagEntry; active: boolean; 
         {entry.count > 999 ? "999+" : entry.count}
       </span>
     </button>
+  );
+}
+
+/** 一小段文字整塊換行（容器夠寬時照常接在同一行）。 */
+const Phrase = ({ children }: { children: ReactNode }) => <span className="inline-block">{children}</span>;
+
+/**
+ * 藥鋪自動補貨：選一種藥、保持幾瓶，按「儲存」才送出（調瓶數不會每按一下就存一次）。
+ * 存好的設定一變，草稿跟著重設（外層用設定當 key）。
+ */
+function PotionShop({
+  state,
+  data,
+  busy,
+  error,
+  onSave,
+}: {
+  state: IdleState;
+  data: IdleData;
+  busy: boolean;
+  /** 最近一次是改補貨失敗時才有：顯示在儲存按鈕旁邊。 */
+  error: string | null;
+  onSave: (itemId: number, keep: number) => void;
+}) {
+  const shop = data.shopPotions ?? [];
+  const saved = state.restock ?? IDLE_DEFAULT_RESTOCK;
+  const [itemId, setItemId] = useState<number>(saved.itemId);
+  const [keepText, setKeepText] = useState(String(saved.keep));
+  if (shop.length === 0) return null;
+  const parsed = Number(keepText);
+  const keepValid = keepText.trim() !== "" && Number.isInteger(parsed) && parsed >= 0 && parsed <= IDLE_RESTOCK_MAX;
+  const keep = keepValid ? parsed : saved.keep;
+  const setKeep = (n: number) => setKeepText(String(Math.max(0, Math.min(IDLE_RESTOCK_MAX, n))));
+  const dirty = itemId !== saved.itemId || (keepValid && parsed !== saved.keep);
+  const picked = shop.find((p) => p.itemId === itemId) ?? shop[0];
+  const pickedName = data.items[picked.itemId]?.name ?? `道具 ${picked.itemId}`;
+  const have = state.bag?.[picked.itemId] ?? 0;
+  const short = !dirty && keep > 0 && have < keep && state.money < picked.price;
+
+  return (
+    <div className="border-border space-y-3 border-t pt-4" role="group" aria-labelledby="shop-title">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h3 id="shop-title" className="font-heading text-base font-bold">
+          藥鋪・自動補貨
+        </h3>
+        <span className="text-muted-foreground text-[13px]">
+          金錢 <b className="text-foreground font-mono tabular-nums">{formatNumber(state.money)}</b>
+        </span>
+      </div>
+
+      <div role="radiogroup" aria-label="補哪一種藥" className="grid grid-cols-2 gap-1.5 sm:gap-2">
+        {shop.map((p) => {
+          const info = data.items[p.itemId];
+          const active = p.itemId === itemId;
+          return (
+            <button
+              key={p.itemId}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => setItemId(p.itemId)}
+              className={cn(
+                "border-border/60 bg-muted/50 hover:bg-muted flex min-h-12 items-center gap-2 rounded-lg border px-2 py-1.5 text-left transition-colors",
+                "focus-visible:ring-ring outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+                active && "border-foreground bg-card hover:bg-card",
+              )}
+            >
+              <span className="grid size-8 shrink-0 place-items-center">
+                {info?.iconUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- hotlink 直連 img.hanshino.dev（同 ItemIcon）
+                  <img src={info.iconUrl} alt="" className="size-8 [image-rendering:pixelated]" />
+                ) : (
+                  <FlaskConicalIcon className="text-muted-foreground size-5" aria-hidden />
+                )}
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-sm">{info?.name ?? `道具 ${p.itemId}`}</span>
+                <span className="text-muted-foreground block text-xs whitespace-nowrap">
+                  回 <span className="tabular-nums">{formatNumber(data.potions?.[p.itemId] ?? 0)}</span> ·{" "}
+                  <span className="font-mono tabular-nums">{formatNumber(p.price)}</span> 錢
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <label htmlFor="restock-keep" className="text-sm">
+          保持
+        </label>
+        <div className="flex items-center">
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-9 rounded-r-none"
+            aria-label="少一瓶"
+            disabled={keep <= 0}
+            onClick={() => setKeep(keep - 1)}
+          >
+            <MinusIcon aria-hidden />
+          </Button>
+          <input
+            id="restock-keep"
+            inputMode="numeric"
+            value={keepText}
+            onChange={(e) => setKeepText(e.target.value.replace(/[^\d]/g, "").slice(0, 2))}
+            aria-invalid={!keepValid}
+            className="border-input bg-background focus-visible:ring-ring h-9 w-12 border-y text-center font-mono text-sm tabular-nums outline-none focus-visible:ring-2"
+          />
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-9 rounded-l-none"
+            aria-label="多一瓶"
+            disabled={keep >= IDLE_RESTOCK_MAX}
+            onClick={() => setKeep(keep + 1)}
+          >
+            <PlusIcon aria-hidden />
+          </Button>
+        </div>
+        <span className="text-sm">瓶</span>
+        {dirty || !keepValid ? (
+          <Button className="ml-auto h-9 px-4" disabled={busy || !keepValid} onClick={() => onSave(itemId, keep)}>
+            儲存
+          </Button>
+        ) : (
+          <Button variant="ghost" className="text-muted-foreground ml-auto h-9 px-3" disabled>
+            <CheckIcon aria-hidden />
+            已儲存
+          </Button>
+        )}
+      </div>
+
+      {error || !keepValid ? (
+        <p role="alert" className="text-destructive text-sm">
+          {error ?? `請填 0 到 ${IDLE_RESTOCK_MAX} 的瓶數（0 = 不買）。`}
+        </p>
+      ) : (
+        <p className={cn("text-xs leading-relaxed", short ? "text-destructive" : "text-muted-foreground")}>
+          {/* 每一句是一塊，手機上不會只剩一個「。」掉到下一行。 */}
+          {keep === 0 ? (
+            <Phrase>不自動買藥：只喝背包裡現有的。</Phrase>
+          ) : short ? (
+            <>
+              <Phrase>金錢不夠買{pickedName}（一瓶 {formatNumber(picked.price)}），</Phrase>
+              <Phrase>打怪賺到錢就會補。</Phrase>
+            </>
+          ) : (
+            <>
+              <Phrase>{pickedName}少於 {keep} 瓶就用金錢補，</Phrase>
+              <Phrase>錢不夠時買得起幾瓶算幾瓶。</Phrase>
+            </>
+          )}
+          {keep > 0 && (
+            <span className="text-muted-foreground block">
+              現有 <span className="tabular-nums">{formatNumber(have)}</span> 瓶
+              {(state.stats.bought ?? 0) > 0 && (
+                <>
+                  {" "}
+                  · 累計買了 <span className="tabular-nums">{formatNumber(state.stats.bought ?? 0)}</span> 瓶、花{" "}
+                  <span className="tabular-nums">{formatNumber(state.stats.spent ?? 0)}</span>
+                </>
+              )}
+            </span>
+          )}
+        </p>
+      )}
+    </div>
   );
 }
 

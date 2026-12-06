@@ -3,6 +3,7 @@ import {
   AWAKEN_PROB_TOTAL,
   AWAKEN_SAFE_UNTIL,
   IDLE_KEPT_ITEM_MARK,
+  IDLE_RESTOCK_MAX,
   IDLE_STARTER_GEAR,
   IDLE_WEAPON_LADDERS,
   type IdleGearLine,
@@ -59,6 +60,19 @@ export function potionCount(state: Pick<IdleState, "bag">, data: Pick<IdleData, 
   let n = 0;
   for (const id of Object.keys(data.potions ?? {})) n += Math.max(0, state.bag?.[id] ?? 0);
   return n;
+}
+
+/** 藥鋪補貨設定：itemId 要是藥鋪有賣的藥，keep 是 0..IDLE_RESTOCK_MAX 的整數（0 = 不買）。 */
+export function setRestock(
+  data: Pick<IdleData, "shopPotions">,
+  itemId: unknown,
+  keep: unknown,
+): Pick<IdleState, "restock"> | string {
+  if (typeof itemId !== "number" || !data.shopPotions?.some((p) => p.itemId === itemId)) return "藥鋪沒有賣這種藥。";
+  if (typeof keep !== "number" || !Number.isSafeInteger(keep) || keep < 0 || keep > IDLE_RESTOCK_MAX) {
+    return `保持的瓶數要在 0 到 ${IDLE_RESTOCK_MAX} 之間。`;
+  }
+  return { restock: { itemId, keep } };
 }
 
 /** 背包全部煉化可以得到的煉化值（先收著的道具不算）。 */

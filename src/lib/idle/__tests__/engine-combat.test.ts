@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { DOWN_TICKS, POTION_THRESHOLD_PCT, REGEN_TICKS, REVIVE_PCT, SEARCH_TICKS } from "@/configs/idle";
+import {
+  DOWN_TICKS,
+  IDLE_DEFAULT_RESTOCK,
+  IDLE_RESTOCK_MAX,
+  POTION_THRESHOLD_PCT,
+  REGEN_TICKS,
+  REVIVE_PCT,
+  SEARCH_TICKS,
+} from "@/configs/idle";
 import { physical } from "@/lib/combat/damage";
 import { buildCombatant, wornGear } from "../character";
-import { advance, clampHp } from "../engine";
+import { advance, clampHp, restockTarget } from "../engine";
 import type { IdleData, IdleEvent, IdleGearInfo, IdleMonster, IdleState } from "../types";
 import { makeData, makeState, monster } from "./fixtures";
 
@@ -216,6 +224,101 @@ describe("有反擊時的確定性", () => {
     expect(json(full.state)).toEqual(json(whole.state));
     expect(full.summary).toEqual(whole.summary);
     expect(JSON.parse(JSON.stringify(whole.state))).toEqual(whole.state);
+  });
+});
+
+describe("藥鋪自動補貨", () => {
+  const shopPotions = [
+    { itemId: 24001, price: 31 },
+    { itemId: 24002, price: 77 },
+  ];
+  const potions = { 24001: 50, 24002: 100, 24016: 30 };
+  const calm = arena(brute({ hit: 0 }, { attack: null }), { potions, shopPotions });
+
+  it("沒設定時用預設（小活絡藥保持 IDLE_DEFAULT_RESTOCK.keep 瓶），開頭就補", () => {
+    const { state, summary } = advance(makeState({ money: 1000 }), 0, calm);
+    expect(state.bag?.[IDLE_DEFAULT_RESTOCK.itemId]).toBe(IDLE_DEFAULT_RESTOCK.keep);
+    expect(state.money).toBe(1000 - 31 * IDLE_DEFAULT_RESTOCK.keep);
+    expect(summary).toMatchObject({ bought: IDLE_DEFAULT_RESTOCK.keep, spent: 31 * IDLE_DEFAULT_RESTOCK.keep });
+    expect(state.stats).toMatchObject({ bought: IDLE_DEFAULT_RESTOCK.keep, spent: 31 * IDLE_DEFAULT_RESTOCK.keep });
+  });
+
+  it("只補到 keep；已有的不重買；錢不夠買得起幾瓶算幾瓶", () => {
+    const restock = { itemId: 24002, keep: 5 };
+    expect(advance(makeState({ money: 1000, restock, bag: { 24002: 3 } }), 0, calm).state).toMatchObject({
+      money: 1000 - 77 * 2,
+      bag: { 24002: 5 },
+    });
+    expect(advance(makeState({ money: 1000, restock, bag: { 24002: 9 } }), 0, calm).state).toMatchObject({
+      money: 1000,
+      bag: { 24002: 9 },
+    });
+    expect(advance(makeState({ money: 160, restock }), 0, calm).state).toMatchObject({ money: 6, bag: { 24002: 2 } });
+    expect(advance(makeState({ money: 76, restock }), 0, calm).state.bag ?? {}).toEqual({});
+  });
+
+  it("keep 0、藥鋪不賣、資料沒有藥鋪 = 不買", () => {
+    expect(advance(makeState({ money: 1000, restock: { itemId: 24001, keep: 0 } }), 0, calm).state.money).toBe(1000);
+    expect(advance(makeState({ money: 1000, restock: { itemId: 24016, keep: 5 } }), 0, calm).state.money).toBe(1000);
+    const noShop = arena(brute({ hit: 0 }, { attack: null }), { potions });
+    expect(advance(makeState({ money: 1000 }), 0, noShop).state.money).toBe(1000);
+    expect(restockTarget({}, noShop)).toBeNull();
+    expect(restockTarget({ restock: { itemId: 24001, keep: 500 } }, calm)).toEqual({ itemId: 24001, keep: IDLE_RESTOCK_MAX, price: 31 });
+  });
+
+  it("喝掉一瓶馬上補回，potion 事件的 left 是補完的瓶數", () => {
+    const data = arena(brute({ damageMin: 1, damageMax: 1, critical: 100 }), { potions, shopPotions });
+    const max = hpMaxOf(makeState(), data);
+    const atLine = Math.ceil((max * POTION_THRESHOLD_PCT) / 100);
+    const state = makeState({ hp: atLine, money: 31 * 4 + 10, restock: { itemId: 24001, keep: 3 } });
+    const { events, state: next, summary } = advance(state, SEARCH_TICKS + 60, data, { collectEvents: true });
+    // 開頭買 3 瓶，喝一瓶再買 1 瓶。
+    expect(events.find((e) => e.type === "potion")).toMatchObject({ itemId: 24001, heal: 50, left: 3 });
+    expect(next.bag).toEqual({ 24001: 3 });
+    expect(next.money).toBe(10);
+    expect(summary).toMatchObject({ potions: 1, drunk: { 24001: 1 }, bought: 4, spent: 31 * 4 });
+  });
+
+  it("擊倒拿到錢就補；錢用完停在買得起的瓶數", () => {
+    // 打得死、會打人的怪：一路被打、喝藥、擊倒拿錢、補貨。
+    const data = makeData({
+      skills: [],
+      monsters: {
+        5407: monster({ id: 5407, hp: 50, dropMoneyMin: 20, dropMoneyMax: 40, attack: { damageMin: 17, damageMax: 18, hit: 46, critical: 1, swingTicks: 60 } }),
+      },
+      spawns: [{ monsterId: 5407, weight: 1 }],
+      potions,
+      shopPotions,
+    });
+    const { summary, state } = advance(makeState({ restock: { itemId: 24001, keep: 2 } }), 200_000, data);
+    expect(summary.kills).toBeGreaterThan(0);
+    expect(summary.bought).toBeGreaterThan(0);
+    expect(state.stats.spent).toBe(summary.bought * 31);
+    expect(state.stats.money - summary.spent).toBe(state.money);
+    // 結束時要嘛補滿，要嘛錢不夠買下一瓶。
+    expect((state.bag?.[24001] ?? 0) >= 2 || state.money < 31).toBe(true);
+  });
+
+  it.each([1, 60, 599, 3601, 12_345, 99_999])("有補貨時 advance(s, a + b) 等於分兩段跑：a = %i", (a) => {
+    const data = makeData({
+      skills: [],
+      monsters: {
+        5407: monster({ id: 5407, hp: 50, dropMoneyMin: 5, dropMoneyMax: 30, attack: { damageMin: 17, damageMax: 18, hit: 46, critical: 1, swingTicks: 60 } }),
+        5408: monster({ id: 5408, hp: 400, level: 5, dropMoneyMin: 10, dropMoneyMax: 60, attack: { damageMin: 30, damageMax: 60, hit: 300, critical: 10, swingTicks: 72 } }),
+      },
+      potions,
+      shopPotions,
+    });
+    const b = 150_000;
+    const state = makeState({ money: 100, restock: { itemId: 24002, keep: 4 } });
+    const whole = advance(state, a + b, data, { collectEvents: true });
+    const first = advance(state, a, data, { collectEvents: true });
+    const second = advance(first.state, b, data, { collectEvents: true });
+    expect(whole.summary.bought).toBeGreaterThan(0);
+    expect(json(second.state)).toEqual(json(whole.state));
+    expect(json([...first.events, ...shift(second.events, a)])).toEqual(json(whole.events));
+    expect(first.summary.bought + second.summary.bought).toBe(whole.summary.bought);
+    expect(first.summary.spent + second.summary.spent).toBe(whole.summary.spent);
   });
 });
 

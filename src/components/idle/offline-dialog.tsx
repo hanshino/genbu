@@ -20,6 +20,16 @@ function Stat({ label, value, accent }: { label: string; value: string; accent?:
   );
 }
 
+/** 「小活絡藥 21 瓶、五苓散 3 瓶」：喝得多的在前；舊伺服器的摘要沒有分種類就寫總數。 */
+function drunkText(summary: IdleSummary, items: IdleData["items"]): string {
+  const kinds = Object.entries(summary.drunk ?? {}).filter(([, n]) => n > 0);
+  if (kinds.length === 0) return `回血藥 ${formatNumber(summary.potions)} 瓶`;
+  return kinds
+    .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
+    .map(([id, n]) => `${items[Number(id)]?.name || "回血藥"} ${formatNumber(n)} 瓶`)
+    .join("、");
+}
+
 /** 歡迎回來視窗最多列幾種掉落物（依煉化值高到低），其餘合併成一行。 */
 const LOOT_SHOWN = 6;
 
@@ -27,14 +37,12 @@ export function OfflineDialog({
   summary,
   stageName,
   items,
-  potionName,
   onClose,
   onAllocate,
 }: {
   summary: IdleSummary | null;
   stageName: string;
   items: IdleData["items"];
-  potionName: string;
   onClose: () => void;
   onAllocate: () => void;
 }) {
@@ -77,10 +85,16 @@ export function OfflineDialog({
                 </div>
               )}
             </div>
-            {summary.potions > 0 && (
-              <p className="text-muted-foreground mt-3 text-[13px]">
-                喝掉{potionName} {formatNumber(summary.potions)} 瓶。
-              </p>
+            {(summary.potions > 0 || (summary.bought ?? 0) > 0) && (
+              <div className="text-muted-foreground mt-3 space-y-0.5 text-[13px]">
+                {summary.potions > 0 && <p>喝掉{drunkText(summary, items)}。</p>}
+                {(summary.bought ?? 0) > 0 && (
+                  <p>
+                    藥鋪自動補貨 {formatNumber(summary.bought)} 瓶，
+                    <span className="whitespace-nowrap">花 {formatNumber(summary.spent ?? 0)} 金錢。</span>
+                  </p>
+                )}
+              </div>
             )}
             {loot.length > 0 && (
               <div className="border-border/60 mt-3 rounded-lg border p-3">

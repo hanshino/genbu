@@ -36,6 +36,7 @@ import { POST as refine } from "../refine/route";
 import { POST as armory } from "../armory/route";
 import { POST as awaken } from "../awaken/route";
 import { POST as gearRoute } from "../gear/route";
+import { POST as restockRoute } from "../restock/route";
 
 const dir = mkdtempSync(join(tmpdir(), "genbu-idle-routes-"));
 const file = join(dir, "user.sqlite");
@@ -877,11 +878,18 @@ describe("GET /api/idle/data 的防具、回血藥與怪物反擊（真資料）
     expect(data.twoHanded).toBe(false);
   });
 
-  it("拳套是雙手武器；五苓散回 30、新手的初心丸回 20；海馬、龜會反擊（龜攻速 1 比較慢）", async () => {
+  it("拳套是雙手武器；五苓散回 30、新手的初心丸回 20、藥鋪四種活絡藥照最低價；海馬、龜會反擊（龜攻速 1 比較慢）", async () => {
     expect((await read(await get("preset=300&weapon=20259"))).data.twoHanded).toBe(true);
     const { data } = await read(await get("preset=304"));
-    expect(data.potions).toEqual({ 24016: 30, 24020: 20 });
+    expect(data.potions).toEqual({ 24001: 50, 24002: 100, 24003: 200, 24004: 350, 24016: 30, 24020: 20 });
     expect(data.items[24020].name).toBe("初心丸");
+    expect(data.items[24001].name).toBe("小活絡藥");
+    expect(data.shopPotions).toEqual([
+      { itemId: 24001, price: 31 },
+      { itemId: 24002, price: 77 },
+      { itemId: 24003, price: 187 },
+      { itemId: 24004, price: 425 },
+    ]);
     expect(data.monsters[5407].attack).toEqual({ damageMin: 17, damageMax: 18, hit: 46, critical: 1, swingTicks: 60 });
     expect(data.monsters[5408].attack).toEqual({ damageMin: 19, damageMax: 21, hit: 48, critical: 2, swingTicks: 72 });
   });
@@ -956,5 +964,57 @@ describe("回血藥不煉化", () => {
     const res = await post(refine, { saveCounter: 1, itemId: 24016 });
     expect(res.status).toBe(400);
     expect((await read(res)).error).toBe("五苓散留著自動喝，不能煉化。");
+  });
+});
+
+describe("POST /api/idle/restock", () => {
+  const flower = (over: Partial<IdleState> = {}) =>
+    makeState({ presetId: 304, weaponItemId: 20101, sectId: 4, gender: "m", level: 12, lastSettledAt: T0, ...over });
+
+  it("沒設定的存檔照預設補小活絡藥 10 瓶；改成中活絡藥 5 瓶馬上用金錢補到 5 瓶", async () => {
+    putState(flower({ money: 1000 }));
+    const a = await read(await post(restockRoute, { saveCounter: 0, itemId: 24002, keep: 5 }));
+    // 改設定前先結算（0 tick）：舊設定（預設小活絡藥 10 瓶）先補，再照新設定補中活絡藥。
+    expect(a.state).toMatchObject({
+      restock: { itemId: 24002, keep: 5 },
+      bag: { 24001: 10, 24002: 5 },
+      money: 1000 - 31 * 10 - 77 * 5,
+      saveCounter: 1,
+    });
+    expect(a.state.stats).toMatchObject({ bought: 15, spent: 31 * 10 + 77 * 5 });
+  });
+
+  it("keep 0 = 不買；錢不夠買得起幾瓶算幾瓶", async () => {
+    putState(flower({ money: 100, restock: { itemId: 24001, keep: 0 } }));
+    const off = await read(await post(restockRoute, { saveCounter: 0, itemId: 24003, keep: 0 }));
+    expect(off.state).toMatchObject({ money: 100, restock: { itemId: 24003, keep: 0 } });
+    expect(off.state.bag ?? {}).toEqual({});
+    const some = await read(await post(restockRoute, { saveCounter: 1, itemId: 24001, keep: 20 }));
+    expect(some.state).toMatchObject({ money: 100 - 31 * 3, bag: { 24001: 3 } });
+  });
+
+  it("驗證請求內容：藥鋪沒賣的藥、瓶數超出範圍或不是整數、缺 saveCounter、舊的 saveCounter、沒有存檔", async () => {
+    putState(flower({ money: 0 }));
+    const cases: [unknown, unknown, string][] = [
+      [24016, 5, "藥鋪沒有賣這種藥。"],
+      [20101, 5, "藥鋪沒有賣這種藥。"],
+      ["24001", 5, "藥鋪沒有賣這種藥。"],
+      [24001, -1, "保持的瓶數要在 0 到 99 之間。"],
+      [24001, 100, "保持的瓶數要在 0 到 99 之間。"],
+      [24001, 2.5, "保持的瓶數要在 0 到 99 之間。"],
+      [24001, undefined, "保持的瓶數要在 0 到 99 之間。"],
+    ];
+    for (const [itemId, keep, error] of cases) {
+      const res = await post(restockRoute, { saveCounter: 0, itemId, keep });
+      expect(res.status).toBe(400);
+      expect((await read(res)).error).toBe(error);
+    }
+    const saved = JSON.parse((getUserDb().prepare("SELECT state FROM idle_saves WHERE sub = ?").get(sub) as { state: string }).state);
+    expect(saved).toMatchObject({ saveCounter: 0 });
+    expect(saved.restock).toBeUndefined();
+    expect((await post(restockRoute, { itemId: 24001, keep: 5 })).status).toBe(400);
+    expect((await post(restockRoute, { saveCounter: 9, itemId: 24001, keep: 5 })).status).toBe(409);
+    getUserDb().prepare("DELETE FROM idle_saves").run();
+    expect((await post(restockRoute, { saveCounter: 0, itemId: 24001, keep: 5 })).status).toBe(404);
   });
 });

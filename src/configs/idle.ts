@@ -194,6 +194,15 @@ export const IDLE_STARTER_GEAR: Readonly<Partial<Record<IdleGearSlot, number>>> 
 export const IDLE_STARTER_POTION = { itemId: 24020, count: 5 } as const;
 
 /**
+ * 藥鋪（使用者 2026-12-06：藥水用買的，來源才穩定；選「金錢＋自動補貨」）：商店有賣的活絡藥系列，
+ * 價格 = shop_sells.real_price 的最低價（資料層讀）。小活絡藥 +50、中活絡藥 +100、活絡養生丹 +200、大活絡藥 +350。
+ */
+export const IDLE_SHOP_POTION_IDS = [24001, 24002, 24003, 24004] as const;
+/** 存檔沒設定補貨時的預設：小活絡藥保持 10 瓶。keep 0 = 不買。 */
+export const IDLE_DEFAULT_RESTOCK = { itemId: 24001, keep: 10 } as const;
+export const IDLE_RESTOCK_MAX = 99;
+
+/**
  * 怪物普攻的出手間隔（tthol-emulator go/internal/field/mobfight.go）：npc.attack_speed ≤ 1 的怪 1.2 秒（實機中位數），
  * 其餘用 emulator 的預設 1 秒（官方值不明）。
  */
