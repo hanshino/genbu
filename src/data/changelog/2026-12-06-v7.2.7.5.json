@@ -1,0 +1,47 @@
+{
+  "version": "7.2.7.5",
+  "date": "2026-12-06",
+  "note": "掛機場景的角色照身上的衣帽鞋盾疊出外觀（遊戲資料未變）",
+  "summary": {
+    "added": 15701,
+    "changed": 0,
+    "removed": 0
+  },
+  "addedTables": [],
+  "removedTables": [],
+  "tables": [
+    {
+      "table": "actor_strip_images",
+      "label": "actor_strip_images",
+      "tier": "count",
+      "counts": {
+        "added": 15701,
+        "changed": 0,
+        "removed": 0
+      },
+      "structural": {
+        "addedColumns": [
+          "layer_frames"
+        ],
+        "removedColumns": []
+      },
+      "rebuilt": true
+    },
+    {
+      "table": "effect_presets",
+      "label": "effect_presets",
+      "tier": "count",
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "removed": 0
+      },
+      "structural": {
+        "addedColumns": [
+          "doll_parts"
+        ],
+        "removedColumns": []
+      }
+    }
+  ]
+}
