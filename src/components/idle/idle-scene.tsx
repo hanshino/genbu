@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type MutableRefObject, type ReactNode } from "react";
-import type { EffectSprite } from "@/lib/skill-effect";
+import type { EffectSprite, StripSet } from "@/lib/skill-effect";
 import type { IdleData } from "@/lib/idle/types";
 import type { IdleSceneAssets } from "@/lib/queries/idle";
 import { timelineFor } from "./bundles";
@@ -14,6 +14,8 @@ interface IdleSceneProps {
   rt: MutableRefObject<Runtime>;
   data: IdleData;
   scene: IdleSceneAssets;
+  /** 角色的動作圖：疊好的紙娃娃，還沒疊好時是 scene.casterStrips。 */
+  casterStrips: StripSet;
   reducedMotion: boolean;
   /** 角色體力上限（面板）。 */
   hpMax: number;
@@ -23,7 +25,7 @@ interface IdleSceneProps {
 }
 
 /** 場景：畫布不跟網站主題走（加算混合的特效需要固定的底色），上面疊 DOM 的狀態與提示。 */
-export function IdleScene({ rt, data, scene, reducedMotion, hpMax, drawRef, children }: IdleSceneProps) {
+export function IdleScene({ rt, data, scene, casterStrips, reducedMotion, hpMax, drawRef, children }: IdleSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const size = useRef({ w: 0, h: 0, dpr: 1 });
 
@@ -68,7 +70,7 @@ export function IdleScene({ rt, data, scene, reducedMotion, hpMax, drawRef, chil
           data,
           fx,
           clock,
-          casterStrips: scene.casterStrips,
+          casterStrips,
           monsterStrips: scene.monsterStrips,
           timeline: effect?.timeline ?? null,
           sprites: effect?.sprites ?? NO_SPRITES,
@@ -84,7 +86,7 @@ export function IdleScene({ rt, data, scene, reducedMotion, hpMax, drawRef, chil
     return () => {
       drawRef.current = null;
     };
-  }, [rt, data, scene, reducedMotion, hpMax, drawRef]);
+  }, [rt, data, scene, casterStrips, reducedMotion, hpMax, drawRef]);
 
   return (
     <div className="relative h-[220px] w-full overflow-hidden bg-scene-ground sm:h-[360px]">

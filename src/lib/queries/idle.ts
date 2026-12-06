@@ -19,6 +19,7 @@ import {
   type IdleWeaponType,
 } from "@/configs/idle";
 import { SECTS } from "@/configs/stat-sim";
+import type { DollLayer, DollLayerFrame, DollLayerSlot, DollLayerStrip, DollLayout } from "@/lib/idle/doll";
 import { getDb } from "@/lib/db";
 import { getItemIconMap } from "@/lib/queries/images";
 import { parseDropItem } from "@/lib/queries/monsters";
@@ -453,8 +454,10 @@ function loadArmory(sectId: number, presetId: number): IdleWeaponInfo[] {
 export interface IdleSceneAssets {
   presetLabel: string;
   stageName: string;
-  /** 玩家角色的全部動作圖（dir = 1），依身上武器的外觀挑預設角色（lookPresetId）。 */
+  /** 玩家角色的全部動作圖（dir = 1），依身上武器的外觀挑預設角色（lookPresetId）。紙娃娃還沒疊好時畫這組。 */
   casterStrips: StripSet;
+  /** 紙娃娃的圖層：畫面依身上的武器與防具疊出角色。資料庫沒有圖層（舊版）時為 null，只畫 casterStrips。 */
+  casterDoll: DollLayout | null;
   /** monster id → 動作圖（npc.pic 對到 actor_strip_images 的 monster）。 */
   monsterStrips: Record<number, StripSet>;
   /** 角色分頁用的遊戲「基本屬性」視窗（與屬性模擬器同一份版面）。 */
@@ -484,6 +487,91 @@ export function lookPresetId(presetId: number, weaponItemId: number | null): num
   return row?.id ?? presetId;
 }
 
+function hasColumn(table: string, column: string): boolean {
+  return (getDb().pragma(`table_info(${table})`) as { name: string }[]).some((c) => c.name === column);
+}
+
+/**
+ * 紙娃娃的圖層資料（見 src/lib/idle/doll.ts）：預設角色本身的部位，加上這個性別能穿的武器（武器線）與防具
+ * （IDLE_GEAR_LINES）會畫的部位，各自的動作圖與掛點。資料庫是 2026-12-06 以前的版本（沒有 points /
+ * doll_parts 欄位）、或缺任何一個部位的圖時回傳 null，畫面只畫預設角色的動作圖。
+ */
+export function loadDollLayout(data: Pick<IdleData, "presetId" | "gender" | "armory" | "gear">): DollLayout | null {
+  if (!hasColumn("actor_strip_images", "layer_frames") || !hasColumn("effect_presets", "doll_parts")) return null;
+  const db = getDb();
+  const preset = db.prepare("SELECT doll_parts AS parts FROM effect_presets WHERE id = ?").get(data.presetId) as
+    { parts: string | null } | undefined;
+  if (!preset?.parts) return null;
+  const base = JSON.parse(preset.parts) as number[];
+  const itemIds = [...new Set([...data.armory.map((w) => w.id), ...(data.gear ?? []).map((g) => g.id)])];
+  const items: Record<number, number[]> = {};
+  if (itemIds.length > 0) {
+    for (const row of db
+      .prepare(
+        `SELECT item_id AS itemId, sequence FROM item_doll
+         WHERE gender = ? AND has_part AND role IN ('main', 'pair') AND item_id IN (${itemIds.map(() => "?").join(",")})
+         ORDER BY item_id, slot`,
+      )
+      .all(data.gender, ...itemIds) as { itemId: number; sequence: number }[]) {
+      (items[row.itemId] ??= []).push(row.sequence);
+    }
+  }
+  const seqs = [...new Set([...base, ...Object.values(items).flat()])];
+  const slots = new Map(
+    (
+      db
+        .prepare(`SELECT sequence, slot FROM doll_parts WHERE gender = ? AND sequence IN (${seqs.map(() => "?").join(",")})`)
+        .all(data.gender, ...seqs) as { sequence: number; slot: string }[]
+    ).map((r) => [r.sequence, r.slot]),
+  );
+  const layers: Record<number, DollLayer> = {};
+  for (const row of db
+    .prepare(
+      `SELECT actor_id AS seq, action, url, cell_w AS cellW, cell_h AS cellH, frames,
+              anchor_x AS anchorX, anchor_y AS anchorY, delays, layer_frames AS layerFrames
+       FROM actor_strip_images WHERE kind = 'layer' AND dir = 1 AND actor_id IN (${seqs.map(() => "?").join(",")})`,
+    )
+    .all(...seqs) as (Omit<DollLayerStrip, "delays" | "layerFrames"> & {
+      seq: number;
+      action: string;
+      delays: string;
+      layerFrames: string | null;
+    })[]) {
+    const slot = slots.get(row.seq);
+    if (!isDollSlot(slot) || row.layerFrames == null) continue;
+    // 只有衣服、褲子的掛點會用到；其他部位不送掛點。
+    const layerFrames = (JSON.parse(row.layerFrames) as (DollLayerFrame | null)[]).map((f) =>
+      f == null ? null : { box: f.box, points: slot === "body" || slot === "foot" ? f.points : [] },
+    );
+    const layer = (layers[row.seq] ??= { slot, strips: {} });
+    layer.strips[row.action] = {
+      url: row.url,
+      cellW: row.cellW,
+      cellH: row.cellH,
+      frames: row.frames,
+      anchorX: row.anchorX,
+      anchorY: row.anchorY,
+      delays: JSON.parse(row.delays) as number[],
+      layerFrames,
+    };
+  }
+  // 缺圖的部位：預設角色缺就整個不疊，裝備缺就當那件沒有外觀（寧可不換外觀，也不要畫出缺一塊的角色）。
+  if (!base.every((seq) => layers[seq])) return null;
+  for (const [id, parts] of Object.entries(items)) {
+    if (!parts.every((seq) => layers[seq])) delete items[Number(id)];
+  }
+  const z: Partial<Record<DollLayerSlot, number>> = {};
+  for (const r of db.prepare("SELECT slot, z_order AS z FROM doll_slot_rules WHERE dir = 1").all() as { slot: string; z: number }[]) {
+    if (isDollSlot(r.slot)) z[r.slot] = r.z;
+  }
+  return { base, items, layers, z };
+}
+
+const DOLL_SLOTS: readonly DollLayerSlot[] = ["head", "cap", "body", "foot", "right", "left"];
+function isDollSlot(slot: string | undefined): slot is DollLayerSlot {
+  return slot !== undefined && (DOLL_SLOTS as readonly string[]).includes(slot);
+}
+
 export function loadIdleSceneAssets(data: IdleData): IdleSceneAssets {
   const lookId = lookPresetId(data.presetId, data.weapon?.id ?? null);
   const key = `${data.stageId}:${data.presetId}:${lookId}`;
@@ -504,6 +592,7 @@ export function loadIdleSceneAssets(data: IdleData): IdleSceneAssets {
     presetLabel: label?.label ?? "",
     stageName: stage?.name ?? "",
     casterStrips: getStrips("preset", lookId),
+    casterDoll: loadDollLayout(data),
     monsterStrips,
     attributeWindow: getStatSimWindows().attribute,
   };

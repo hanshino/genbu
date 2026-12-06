@@ -19,6 +19,7 @@ import { skillOptions } from "@/lib/idle/skills";
 import { makeState } from "@/lib/idle/__tests__/fixtures";
 import type { IdleData, IdleState } from "@/lib/idle/types";
 import { createLayout } from "@/lib/idle/create-layout";
+import { composeDoll, dollParts } from "@/lib/idle/doll";
 import { getIdlePreset, loadCreateAssets, loadIdleData, loadIdleSceneAssets, lookPresetId } from "../idle";
 import { getStrips } from "../skill-effect";
 
@@ -438,5 +439,72 @@ describe("角色手上的武器外觀（lookPresetId）", () => {
       expect(long.casterStrips[action].url, action).not.toBe(bronze.casterStrips[action].url);
     }
     expect(long.presetLabel).toBe(bronze.presetLabel);
+  });
+});
+
+describe("紙娃娃圖層（loadDollLayout / composeDoll）", () => {
+  const geometry = (s: { cellW: number; cellH: number; anchorX: number; anchorY: number; delays: number[] }) => ({
+    cellW: s.cellW,
+    cellH: s.cellH,
+    anchorX: s.anchorX,
+    anchorY: s.anchorY,
+    delays: s.delays,
+  });
+
+  // tthol_data 端已逐像素比過（圖層重疊 = 預設角色的動作圖）；這裡確認 genbu 的疊法算出同樣的格子與錨點，
+  // 而且換武器時疊出來的和那把武器外觀的預設角色一樣。
+  it("每個武器流派（含入門弟子）× 男女 × 武器線每一把、不穿防具：疊出的每個動作和預設角色動作圖的格子、腳底、停留時間一樣", () => {
+    let checked = 0;
+    for (const gender of ["m", "f"] as const) {
+      const cases = [
+        { presetId: NOVICE_PRESET_IDS[gender], ladder: [NOVICE_WEAPON_ID, ...IDLE_WEAPON_LADDERS[NOVICE_WEAPON_TYPE]] },
+        ...Object.values(WEAPON_STYLES).flatMap((styles) =>
+          styles.map((s) => ({ presetId: s.presetIds[gender], ladder: [s.weaponItemId, ...IDLE_WEAPON_LADDERS[s.weaponType]] })),
+        ),
+      ];
+      for (const { presetId, ladder } of cases) {
+        for (const weaponId of ladder) {
+          const data = loadIdleData(IDLE_STAGE_ID, presetId, weaponId)!;
+          const layout = loadIdleSceneAssets(data).casterDoll;
+          expect(layout, `${presetId}`).not.toBeNull();
+          const composed = composeDoll(layout!, dollParts(layout!, weaponId, []));
+          const ref = getStrips("preset", lookPresetId(presetId, weaponId));
+          for (const [action, strip] of Object.entries(ref)) {
+            expect(geometry(composed[action]), `${presetId} 武器 ${weaponId} ${action}`).toEqual(geometry(strip));
+            expect(composed[action].frames).toHaveLength(strip.frames);
+          }
+          checked++;
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(80);
+  }, 30_000); // 約 90 組資料各載一次；全套平行跑時會超過預設的 5 秒
+
+  it("圖層表含每件有外觀的防具；沒外觀（oicon 0）的新手布衣、草鞋不在表裡", () => {
+    const data = loadIdleData(IDLE_STAGE_ID, BLADE, 20001)!;
+    const layout = loadIdleSceneAssets(data).casterDoll!;
+    const withLook = getDb()
+      .prepare("SELECT DISTINCT item_id AS id FROM item_doll WHERE gender = 'm' AND has_part AND role = 'main' AND item_id IN (SELECT value FROM json_each(?))")
+      .all(JSON.stringify((data.gear ?? []).map((g) => g.id))) as { id: number }[];
+    expect(withLook.length).toBeGreaterThan(10);
+    for (const { id } of withLook) expect(layout.items[id], `${id}`).toBeDefined();
+    expect(layout.items[23002]).toBeUndefined(); // 新手用布衣
+    expect(layout.items[23001]).toBeUndefined(); // 新手用草鞋
+  });
+
+  it("穿上有外觀的防具：衣、帽、鞋、盾換成那件的部位，畫面跟沒穿不同；帽子讓角色變高", () => {
+    const data = loadIdleData(IDLE_STAGE_ID, BLADE, 20001)!;
+    const layout = loadIdleSceneAssets(data).casterDoll!;
+    const bare = dollParts(layout, 20001, [23002, 23001]);
+    expect(bare).toEqual(dollParts(layout, 20001, []));
+    const dressed = dollParts(layout, 20001, [21045, 20905, 21146, 20801]); // 青錦布甲 道冠 藍布鞋 木盾
+    expect(dressed.body).not.toBe(bare.body);
+    expect(dressed.foot).not.toBe(bare.foot);
+    expect(dressed.cap).toBeDefined();
+    expect(dressed.left).toBeDefined();
+    const a = composeDoll(layout, bare).wait;
+    const b = composeDoll(layout, dressed).wait;
+    expect(b.frames[0].map((d) => d.url)).not.toEqual(a.frames[0].map((d) => d.url));
+    expect(b.anchorY).toBeGreaterThan(a.anchorY);
   });
 });

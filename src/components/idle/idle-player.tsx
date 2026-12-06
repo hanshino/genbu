@@ -18,7 +18,7 @@ import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DOWN_TICKS, GAME_SPEED, POTION_THRESHOLD_PCT, REVIVE_PCT, SYNC_INTERVAL_MS, TICK_MS } from "@/configs/idle";
-import { buildCombatant, wornAwakenLevel, wornGearKey } from "@/lib/idle/character";
+import { buildCombatant, wornAwakenLevel, wornGear, wornGearKey } from "@/lib/idle/character";
 import { advance, clampHp, expToNext, restockTarget } from "@/lib/idle/engine";
 import { canChangeJob, stylesFor, type JobChoice } from "@/lib/idle/job";
 import { awakenLevel, bagEntries, gearStatus, nextAwakenStep, potionCount, weaponStatus } from "@/lib/idle/armory";
@@ -46,6 +46,7 @@ import { prefetchBundle } from "./bundles";
 import { CharacterTab, type Draft } from "./character-tab";
 import { InventoryTab } from "./inventory-tab";
 import { JobDialog } from "./job-dialog";
+import { useCasterStrips } from "./caster-doll";
 import { IdleScene } from "./idle-scene";
 import { LogTab } from "./log-tab";
 import { OfflineDialog } from "./offline-dialog";
@@ -537,6 +538,13 @@ export function IdlePlayer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [data, snap.level, attrKey, awakenKey, gearKey],
   );
+  // 場景的角色照身上的武器與防具疊紙娃娃（拿雙手武器時 wornGear 已經不含盾）。
+  const wornIds = useMemo(
+    () => wornGear(snap, data).map((g) => g.id),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [data, gearKey],
+  );
+  const casterStrips = useCasterStrips(scene.casterDoll, data.weapon?.id ?? null, wornIds, scene.casterStrips);
   const active = useMemo(
     () => activeSkill(data, snap.level, combatant, snap.skillId),
     [data, snap.level, combatant, snap.skillId],
@@ -613,7 +621,7 @@ export function IdlePlayer({
       </header>
 
       <Card className="gap-0 py-0">
-        <IdleScene rt={rt} data={data} scene={scene} reducedMotion={reducedMotion} hpMax={hpMax} drawRef={drawRef}>
+        <IdleScene rt={rt} data={data} scene={scene} casterStrips={casterStrips} reducedMotion={reducedMotion} hpMax={hpMax} drawRef={drawRef}>
           <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-4">
             {phase.kind === "blocked" ? (
               <Badge className="bg-destructive text-destructive-foreground h-7 gap-1.5 px-3 text-sm sm:h-8">

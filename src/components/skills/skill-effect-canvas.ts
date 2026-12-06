@@ -40,14 +40,16 @@ const BLEND_OPS: Record<EffectBlend, GlobalCompositeOperation> = {
   normal: "source-over",
 };
 
-const imageCache = new Map<string, HTMLImageElement>();
+/** 網址 → 圖片；也放程式畫好的畫布（registerCanvas，例如掛機疊好的紙娃娃），用自訂的鍵。 */
+const imageCache = new Map<string, HTMLImageElement | HTMLCanvasElement>();
 
-function isReady(im: HTMLImageElement | undefined): im is HTMLImageElement {
-  return im !== undefined && im.complete && im.naturalWidth > 0;
+function isReady(im: HTMLImageElement | HTMLCanvasElement | undefined): im is HTMLImageElement | HTMLCanvasElement {
+  if (im === undefined) return false;
+  return im instanceof HTMLCanvasElement || (im.complete && im.naturalWidth > 0);
 }
 
 /** 已載入完成的圖片（沒載好回傳 undefined）。 */
-export function readyImage(url: string): HTMLImageElement | undefined {
+export function readyImage(url: string): HTMLImageElement | HTMLCanvasElement | undefined {
   const im = imageCache.get(url);
   return isReady(im) ? im : undefined;
 }
@@ -60,8 +62,13 @@ export function requestImage(url: string, onLoad: () => void): void {
     im.src = url;
     imageCache.set(url, im);
   }
-  if (im.complete && im.naturalWidth > 0) return;
+  if (im instanceof HTMLCanvasElement || (im.complete && im.naturalWidth > 0)) return;
   im.addEventListener("load", onLoad, { once: true });
+}
+
+/** 把畫好的畫布放進快取，之後動作圖的 url 寫這個鍵就會畫它。 */
+export function registerCanvas(key: string, canvas: HTMLCanvasElement): void {
+  imageCache.set(key, canvas);
 }
 
 export interface SceneInput {
