@@ -13,17 +13,19 @@ interface Props {
   className?: string;
   /** 手機摺疊面板裡觸發列已經寫了「建議配置」，不再重複。 */
   showTitle?: boolean;
+  /** 表上的基準換成使用者挑的那件了：這一格不再標「表上的基準」。 */
+  baseOverridden?: boolean;
 }
 
 /**
  * 建議配置：每格挑這個等級排第 3 的裝備，排行的每個分數都是「把這套的這一格換成那件」算的。
  * 還沒裝備的人可以照著買，所以裝備清單放最上面；不影響傷害的格子不列裝備名，標「自選」。
  */
-export function ReferenceCard({ ranking, build, iconMap, className, showTitle = true }: Props) {
+export function ReferenceCard({ ranking, build, iconMap, className, showTitle = true, baseOverridden = false }: Props) {
   const { reference, slotKey } = ranking;
   const { panel } = reference;
   const hitShort = panel.hit < reference.hitNeed;
-  const anyFree = reference.gear.some((g) => g.lowImpact && g.slot !== slotKey);
+  const anyFree = reference.gear.some((g) => g.lowImpact && (g.slot !== slotKey || baseOverridden));
   return (
     <div className={cn("rounded-xl bg-card p-4 ring-1 ring-foreground/10", className)}>
       {showTitle && (
@@ -39,7 +41,7 @@ export function ReferenceCard({ ranking, build, iconMap, className, showTitle = 
       </p>
       <ul className="mt-3 space-y-0.5 text-sm">
         {reference.gear.map((g) => {
-          const current = g.slot === slotKey;
+          const current = g.slot === slotKey && !baseOverridden;
           // 目前這一格是表上的基準線，就算不影響傷害也照列。
           if (g.lowImpact && !current) {
             return (

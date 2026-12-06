@@ -21,7 +21,6 @@ const STATIC_ROUTES: Array<{
   { path: "/skills", changeFrequency: "weekly", priority: 0.8, data: true },
   { path: "/monsters", changeFrequency: "weekly", priority: 0.8, data: true },
   { path: "/ranking", changeFrequency: "weekly", priority: 0.7, data: true },
-  { path: "/compare", changeFrequency: "weekly", priority: 0.5 },
   { path: "/maps", changeFrequency: "weekly", priority: 0.7, data: true },
   { path: "/npcs", changeFrequency: "weekly", priority: 0.6, data: true },
   { path: "/missions", changeFrequency: "weekly", priority: 0.7, data: true },

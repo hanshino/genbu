@@ -3,7 +3,6 @@ import { Geist_Mono, Noto_Sans_TC, Noto_Serif_TC } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
-import { CompareBar } from "@/components/compare/compare-bar";
 import { UmamiAnalytics } from "@/components/analytics/umami";
 import { NavigationTracker } from "@/lib/nav-history";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -71,7 +70,6 @@ export default async function RootLayout({
         <Navbar user={user && { nickname: user.nickname, tag: user.tag }} />
         <main className="flex-1">{children}</main>
         <Footer />
-        <CompareBar />
         <UmamiAnalytics />
         <NavigationTracker />
       </body>

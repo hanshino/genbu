@@ -223,10 +223,6 @@
   }
 }
 
-body.has-compare-bar {
-  padding-bottom: 5rem;
-}
-
 /* 手機上寬表格右緣的淡出，提示還能往右滑；捲到底時淡掉（不支援 scroll timeline 的瀏覽器就常駐）。 */
 @media (max-width: 767px) {
   .scroll-hint-x {

@@ -45,6 +45,7 @@ export default async function RankingPage({ searchParams }: Props) {
           rands={rands}
           iconMap={iconMap}
           carry={{ build: first(params.build), lv: first(params.lv) }}
+          initialBaseId={Number(first(params.base)) || null}
         />
       </div>
     );
@@ -54,9 +55,13 @@ export default async function RankingPage({ searchParams }: Props) {
   const level = resolveLevel(first(params.lv));
   const highlightId = Number(first(params.highlight)) || null;
   const ranking = computeCombatRanking(build, level, slotKeyOf(pool));
-  // 0 分（對這個流派沒有幫助）的不列；基準線那件與從詳情頁標記的那件例外。
+  // 網址帶的基準：要是這張表上的裝備（同部位、角色等級穿得上），而且不是建議配置那件本身，否則當沒帶。
+  const wantBase = Number(first(params.base)) || null;
+  const baseId =
+    wantBase !== null && wantBase !== ranking.referenceItemId && ranking.entries.some((e) => e.id === wantBase) ? wantBase : null;
+  // 0 分（對這個流派沒有幫助）的不列；建議配置那件、使用者挑的基準與從詳情頁標記的那件例外。
   // 同名、同等級、屬性完全一樣的不同編號（活動版等）只列一件（留基準線／標記的那件，否則編號小的）。
-  const keep = new Set([ranking.referenceItemId, highlightId]);
+  const keep = new Set([ranking.referenceItemId, highlightId, baseId]);
   const seen = new Map<string, number>();
   const entries = ranking.entries
     .filter((e) => e.gain > 0 || keep.has(e.id))
@@ -78,6 +83,7 @@ export default async function RankingPage({ searchParams }: Props) {
         zeroCount={ranking.entries.filter((e) => e.gain <= 0 && !keep.has(e.id)).length}
         pool={pool}
         highlightId={highlightId}
+        baseId={baseId}
         iconMap={iconMap}
       />
     </div>

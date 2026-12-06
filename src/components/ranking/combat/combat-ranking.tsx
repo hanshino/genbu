@@ -16,6 +16,7 @@ import { track } from "@/lib/analytics/track";
 import { cn } from "@/lib/utils";
 import { ReferenceCard } from "./reference-card";
 import { CombatTable } from "./combat-table";
+import { BaseBar, replaceBaseParam } from "../base-pin";
 import { fmt, sectLabel } from "./format";
 
 interface Props {
@@ -24,6 +25,8 @@ interface Props {
   zeroCount: number;
   pool: RankingPool;
   highlightId: number | null;
+  /** 網址帶的基準（伺服器確認過在這張表上；null = 建議配置那件）。 */
+  baseId: number | null;
   iconMap: Map<number, EntityImage>;
 }
 
@@ -36,7 +39,7 @@ const SLOT_PARAMS: Record<CombatSlotKey, { type: string; slot: string | null }> 
   ornament3: { type: "ORNAMENT", slot: "ORNAMENT_3" },
 };
 
-export function CombatRankingView({ ranking, zeroCount, pool, highlightId, iconMap }: Props) {
+export function CombatRankingView({ ranking, zeroCount, pool, highlightId, baseId: urlBaseId, iconMap }: Props) {
   const router = useRouter();
   const search = useSearchParams();
   const [pending, startTransition] = useTransition();
@@ -53,6 +56,24 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, iconM
     startTransition(() => router.replace(`/ranking?${params.toString()}`, { scroll: false }));
   };
 
+  // 基準只影響畫面上的比較，不用重算：換基準只改網址（replaceState），不打伺服器。
+  // 換流派／等級後伺服器回來的基準（可能因為等級不夠被拿掉）蓋過畫面上的。
+  const [baseId, setBaseId] = useState(urlBaseId);
+  const [lastUrlBaseId, setLastUrlBaseId] = useState(urlBaseId);
+  const rankingKey = `${ranking.buildId}:${ranking.level}:${ranking.slotKey}`;
+  const [lastRankingKey, setLastRankingKey] = useState(rankingKey);
+  if (urlBaseId !== lastUrlBaseId || rankingKey !== lastRankingKey) {
+    setLastUrlBaseId(urlBaseId);
+    setLastRankingKey(rankingKey);
+    setBaseId(urlBaseId);
+  }
+  const baseEntry = baseId !== null && baseId !== ranking.referenceItemId ? ranking.entries.find((e) => e.id === baseId) : undefined;
+  const changeBase = (id: number | null) => {
+    track("ranking_base", { action: id === null ? "reset" : "pin", item_id: id ?? 0, mode: "combat" });
+    setBaseId(id);
+    replaceBaseParam(id);
+  };
+
   const levels = ranking.entries.map((e) => e.level);
   const absoluteMin = levels.length ? Math.min(...levels) : 1;
   const absoluteMax = ranking.level;
@@ -67,8 +88,9 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, iconM
     setMaxLv(absoluteMax);
   }
   const rows = useMemo(
-    () => ranking.entries.filter((e) => (e.level >= minLv && e.level <= maxLv) || e.id === highlightId),
-    [ranking.entries, minLv, maxLv, highlightId],
+    () =>
+      ranking.entries.filter((e) => (e.level >= minLv && e.level <= maxLv) || e.id === highlightId || e.id === baseEntry?.id),
+    [ranking.entries, minLv, maxLv, highlightId, baseEntry?.id],
   );
 
   const controls = (
@@ -155,7 +177,11 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, iconM
       <aside className="flex flex-col gap-5 md:sticky md:top-20 md:self-start">
         <div className="flex flex-col gap-3">
           <h1 className="font-heading text-3xl font-bold tracking-tight">裝備排行</h1>
-          <RankingModeSwitch mode="combat" pool={pool} carry={{ build: ranking.buildId, lv: String(ranking.level) }} />
+          <RankingModeSwitch
+            mode="combat"
+            pool={pool}
+            carry={{ build: ranking.buildId, lv: String(ranking.level), base: baseEntry ? String(baseEntry.id) : undefined }}
+          />
         </div>
         {controls}
         {/* 手機：建議配置收成一行摘要；桌機一直展開。 */}
@@ -170,10 +196,10 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, iconM
             <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[panel-open]:rotate-180" />
           </CollapsibleTrigger>
           <CollapsiblePanel>
-            <ReferenceCard ranking={ranking} build={build} iconMap={iconMap} showTitle={false} className="mt-2" />
+            <ReferenceCard ranking={ranking} build={build} iconMap={iconMap} baseOverridden={baseEntry !== undefined} showTitle={false} className="mt-2" />
           </CollapsiblePanel>
         </Collapsible>
-        <ReferenceCard ranking={ranking} build={build} iconMap={iconMap} className="hidden md:block" />
+        <ReferenceCard ranking={ranking} build={build} iconMap={iconMap} baseOverridden={baseEntry !== undefined} className="hidden md:block" />
       </aside>
 
       <section aria-label="排行" className="min-w-0 space-y-3">
@@ -185,7 +211,7 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, iconM
               const next = v[0] as CombatSlotKey | undefined;
               if (!next || next === ranking.slotKey) return;
               const p = SLOT_PARAMS[next];
-              navigate({ type: p.type, slot: p.slot, highlight: null }, "slot", next);
+              navigate({ type: p.type, slot: p.slot, highlight: null, base: null }, "slot", next);
             }}
             className="w-full sm:w-auto"
           >
@@ -211,6 +237,14 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, iconM
             />
           </div>
         </div>
+        {baseEntry && (
+          <BaseBar
+            name={baseEntry.name}
+            detail={`每下 ${fmt(baseEntry.damage)}`}
+            resetLabel="回到建議配置"
+            onReset={() => changeBase(null)}
+          />
+        )}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5">
           <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
             {pending ? "重新計算中" : `${rows.length} 件`}
@@ -219,7 +253,7 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, iconM
           <ul className="flex items-center gap-4 text-xs text-muted-foreground" aria-label="長條圖例">
             <li className="flex items-center gap-1.5">
               <span aria-hidden className="h-3 w-0.5 bg-foreground" />
-              建議配置的{COMBAT_SLOTS.find((s) => s.key === ranking.slotKey)?.label}
+              {baseEntry ? "基準" : `建議配置的${COMBAT_SLOTS.find((s) => s.key === ranking.slotKey)?.label}`}
             </li>
             <li className="flex items-center gap-1.5">
               <span aria-hidden className="h-2 w-4 rounded-[2px] bg-celadon-ink" />
@@ -237,11 +271,20 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, iconM
               這個等級範圍沒有對 {build.label} 有幫助的裝備
             </div>
           ) : (
-            <CombatTable ranking={ranking} rows={rows} build={build} highlightId={highlightId} iconMap={iconMap} />
+            <CombatTable
+              ranking={ranking}
+              rows={rows}
+              build={build}
+              highlightId={highlightId}
+              baseId={baseId}
+              onBaseChange={changeBase}
+              iconMap={iconMap}
+            />
           )}
         </div>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          「比建議配置」= 把建議配置的{COMBAT_SLOTS.find((s) => s.key === ranking.slotKey)?.label}換成這件，每下期望傷害差幾 %。只算輸出：假設打得中（命中不加分），不算防禦、體力、被動、強化、鑲嵌；公式為個人整理，僅供參考。
+          差幾 % = 其他部位照建議配置，{COMBAT_SLOTS.find((s) => s.key === ranking.slotKey)?.label}換成這件，每下期望傷害比
+          {baseEntry ? "基準那件" : "建議配置那件"}多或少多少；按每列的圖釘可以改用那件當基準。只算輸出：假設打得中（命中不加分），不算防禦、體力、被動、強化、鑲嵌；公式為個人整理，僅供參考。
         </p>
       </section>
     </div>

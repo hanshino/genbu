@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { CheckIcon, ChevronDownIcon, PlusIcon } from "lucide-react";
+import { ChevronDownIcon } from "lucide-react";
 import { presets, type Weights } from "@/lib/scoring";
 import type { ScoredItem } from "@/lib/scoring";
 import { itemAttributeNames } from "@/lib/constants/i18n";
@@ -13,10 +13,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PresetChips } from "@/components/ranking/preset-chips";
-import { useCompareTray } from "@/lib/hooks/use-compare-tray";
-import { track } from "@/lib/analytics/track";
 import { cn } from "@/lib/utils";
 import { COLLAPSE_MD, COLLAPSE_SM } from "./collapse-columns";
+import { BasePinButton, MobileBaseAction } from "./base-pin";
 
 export interface RankingRow {
   scored: ScoredItem;
@@ -36,6 +35,9 @@ interface Props {
   /** 工具列左邊的狀態文字（件數）。 */
   status?: React.ReactNode;
   highlightId?: number | null;
+  /** 使用者挑的基準：設了之後分數欄改成「比那件差幾分」。 */
+  baseId?: number | null;
+  onBaseChange?: (id: number | null) => void;
   limit?: number;
   onShowAll?: () => void;
   showingAll?: boolean;
@@ -68,6 +70,15 @@ function breakdown(scored: ScoredItem, weights: Weights) {
 
 const num = (n: number) => (Number.isInteger(n) ? n.toLocaleString("en-US") : n.toFixed(1));
 
+/** 跟基準差幾分：取整、帶正負號，0 就是 0。 */
+const signed = (n: number) => {
+  const v = Math.round(n);
+  return v > 0 ? `+${v}` : v < 0 ? `-${Math.abs(v)}` : "0";
+};
+
+/** 長條與基準線換位置時的動態：只動 transform。 */
+const BAR_MOTION = "transition-transform duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none";
+
 /**
  * 自訂權重的排行表。版型跟戰鬥公式那張一樣：名稱下一行屬性摘要、分數畫長條（佔最高分的比例）、
  * 展開看分數怎麼加出來。窄螢幕收掉的欄用 0 寬（見 collapse-columns）。
@@ -78,6 +89,8 @@ export function RankingTable({
   weights,
   status,
   highlightId,
+  baseId = null,
+  onBaseChange,
   limit = 30,
   onShowAll,
   showingAll,
@@ -86,7 +99,6 @@ export function RankingTable({
   const [sortKey, setSortKey] = useState<SortKey>("current");
   const [compact, setCompact] = useInitialCompactMode();
   const [openId, setOpenId] = useState<number | null>(null);
-  const tray = useCompareTray();
 
   const scoreOf = (r: RankingRow) => (sortKey === "current" ? r.scored.score : (r.presetScores[sortKey] ?? 0));
   const sorted = useMemo(() => {
@@ -96,15 +108,26 @@ export function RankingTable({
   // 展開說明拆的是表上顯示的那個分數：照某個預設配方排時，用那個配方的權重。
   const shownWeights = sortKey === "current" ? weights : presets.find((p) => p.id === sortKey)?.weights;
 
-  // 從詳情頁跳過來時，被標記的那件不在前 limit 名也要看得到：接在後面、名次照實際排名。
+  const baseRow = baseId === null ? undefined : rows.find((r) => r.scored.item.id === baseId);
+
+  // 從詳情頁跳過來時，被標記的那件與基準那件不在前 limit 名也要看得到：接在後面、名次照實際排名。
   const shown = useMemo(() => {
     const ranked = sorted.map((row, i) => ({ row, rank: i + 1 }));
     if (showingAll) return ranked;
     const top = ranked.slice(0, limit);
-    const marked = ranked.find((r) => r.row.scored.item.id === highlightId);
-    return marked && marked.rank > limit ? [...top, marked] : top;
-  }, [sorted, showingAll, limit, highlightId]);
+    const extra = ranked
+      .slice(limit)
+      .filter((r) => r.row.scored.item.id === highlightId || r.row.scored.item.id === baseId);
+    return [...top, ...extra];
+  }, [sorted, showingAll, limit, highlightId, baseId]);
   const maxScore = Math.max(1e-9, ...shown.map((s) => scoreOf(s.row)));
+  // 有基準時：長條畫在「比基準差幾分」的軸上，基準那件的位置畫一條直線（跟戰鬥公式那張一樣）。
+  const baseScore = baseRow ? scoreOf(baseRow) : 0;
+  const diffs = baseRow ? [0, ...shown.map((s) => scoreOf(s.row) - baseScore)] : [0];
+  const lo = Math.min(...diffs);
+  const span = Math.max(Math.max(...diffs) - lo, 1e-9);
+  const pos = (g: number) => 4 + ((g - lo) / span) * 92;
+  const linePct = pos(0);
   const columnCount = compact ? 6 : 7;
 
   const highlightRef = useRef<HTMLTableRowElement>(null);
@@ -176,10 +199,16 @@ export function RankingTable({
               <TableHead className={cn("py-2 text-right", COLLAPSE_SM)}>
                 <span className="hidden sm:inline">等級</span>
               </TableHead>
-              <TableHead className="w-24 py-2 text-right sm:w-[26%] sm:text-left">
-                {sortKey === "current"
-                  ? "分數"
-                  : (presets.find((p) => p.id === sortKey)?.label.replace("系列", "") ?? "分數")}
+              <TableHead className="w-24 truncate py-2 text-right sm:w-[26%] sm:text-left">
+                {baseRow ? (
+                  <>
+                    比 <span className="font-semibold text-foreground">{baseRow.scored.item.name}</span>
+                  </>
+                ) : sortKey === "current" ? (
+                  "分數"
+                ) : (
+                  (presets.find((p) => p.id === sortKey)?.label.replace("系列", "") ?? "分數")
+                )}
               </TableHead>
               {!compact && (
                 <TableHead
@@ -190,7 +219,7 @@ export function RankingTable({
                 </TableHead>
               )}
               <TableHead className={cn("py-2", COLLAPSE_MD)}>
-                <span className="sr-only">加入比較</span>
+                <span className="sr-only">基準</span>
               </TableHead>
               <TableHead className="w-10 py-2">
                 <span className="sr-only">展開說明</span>
@@ -201,8 +230,10 @@ export function RankingTable({
             {shown.map(({ row, rank }) => {
               const { item } = row.scored;
               const isHighlighted = highlightId === item.id;
+              const isBase = baseRow?.scored.item.id === item.id;
               const open = openId === item.id;
               const score = scoreOf(row);
+              const diff = score - baseScore;
               const parts = shownWeights ? breakdown(row.scored, shownWeights) : [];
               const summary = parts
                 .slice(0, 3)
@@ -214,7 +245,12 @@ export function RankingTable({
                   <TableRow
                     ref={isHighlighted ? highlightRef : undefined}
                     aria-current={isHighlighted ? "true" : undefined}
-                    className={cn("group", isHighlighted && "bg-mark hover:bg-mark", open && "border-b-0")}
+                    className={cn(
+                      "group",
+                      isBase && "bg-gilt hover:bg-gilt",
+                      isHighlighted && !isBase && "bg-mark hover:bg-mark",
+                      open && "border-b-0",
+                    )}
                   >
                     <TableCell className="py-1.5 font-mono tabular-nums text-muted-foreground">{rank}</TableCell>
                     <TableCell className="py-1.5">
@@ -239,17 +275,48 @@ export function RankingTable({
                       <span className="hidden sm:inline">{item.level}</span>
                     </TableCell>
                     <TableCell className="py-1.5">
-                      <div className="flex items-center gap-2">
-                        <div aria-hidden className="relative hidden h-4 min-w-0 flex-1 sm:block">
+                      {baseRow ? (
+                        <div className="flex items-center gap-2">
+                          <div aria-hidden className="relative hidden h-4 min-w-0 flex-1 overflow-x-clip sm:block">
+                            <span
+                              className={cn(
+                                "pointer-events-none absolute top-1 left-0 h-2 w-full origin-left rounded-[2px]",
+                                BAR_MOTION,
+                                diff >= 0 ? "bg-celadon-ink" : "bg-muted-foreground/50",
+                              )}
+                              style={{
+                                transform: `translateX(${pos(Math.min(diff, 0))}%) scaleX(${Math.abs(pos(diff) - linePct) / 100})`,
+                              }}
+                            />
+                            <span
+                              className={cn("pointer-events-none absolute inset-x-0 -top-1 -bottom-1", BAR_MOTION)}
+                              style={{ transform: `translateX(${linePct}%)` }}
+                            >
+                              <span className="absolute inset-y-0 left-0 w-0.5 -translate-x-1/2 bg-foreground" />
+                            </span>
+                          </div>
                           <span
-                            className="absolute top-1 left-0 h-2 rounded-[2px] bg-primary/60"
-                            style={{ width: `${Math.max(0, (score / maxScore) * 100)}%` }}
-                          />
+                            className={cn(
+                              "ml-auto w-12 shrink-0 text-right font-mono font-semibold tabular-nums",
+                              isBase ? "text-gilt-foreground" : diff > 0 ? "text-celadon-ink" : "text-foreground/75",
+                            )}
+                          >
+                            {isBase ? "基準" : signed(diff)}
+                          </span>
                         </div>
-                        <span className="ml-auto w-12 shrink-0 text-right font-mono font-semibold tabular-nums">
-                          {Math.round(score)}
-                        </span>
-                      </div>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <div aria-hidden className="relative hidden h-4 min-w-0 flex-1 overflow-x-clip sm:block">
+                            <span
+                              className={cn("pointer-events-none absolute top-1 left-0 h-2 w-full origin-left rounded-[2px] bg-primary/60", BAR_MOTION)}
+                              style={{ transform: `scaleX(${Math.max(0, score / maxScore)})` }}
+                            />
+                          </div>
+                          <span className="ml-auto w-12 shrink-0 text-right font-mono font-semibold tabular-nums">
+                            {Math.round(score)}
+                          </span>
+                        </div>
+                      )}
                     </TableCell>
                     {!compact && (
                       <TableCell className="w-0 px-0 py-1.5 md:px-2">
@@ -265,33 +332,13 @@ export function RankingTable({
                     )}
                     <TableCell className={cn("py-1.5", COLLAPSE_MD)}>
                       <span className="hidden md:inline">
-                        {tray.has(item.id) ? (
-                          <Button
-                            size="icon"
-                            variant="secondary"
-                            onClick={() => tray.remove(item.id)}
-                            aria-label="移出比較盤"
-                            title="移出比較盤"
-                            className="size-7"
-                          >
-                            <CheckIcon className="size-3.5" />
-                          </Button>
-                        ) : (
-                          <Button
-                            size="icon"
-                            variant="outline"
-                            onClick={() => {
-                              tray.add(item.id);
-                              track("compare_add", { item_id: item.id, source: "ranking" });
-                            }}
-                            disabled={tray.isFull}
-                            aria-label={tray.isFull ? "比較盤已滿" : "加入比較"}
-                            title={tray.isFull ? "比較盤已滿（最多 5 件）" : "加入比較"}
-                            className="size-7 text-muted-foreground hover:text-foreground disabled:opacity-40"
-                          >
-                            <PlusIcon className="size-3.5" />
-                          </Button>
-                        )}
+                        <BasePinButton
+                          name={item.name}
+                          isBase={isBase}
+                          canReset
+                          onPin={() => onBaseChange?.(item.id)}
+                          onReset={() => onBaseChange?.(null)}
+                        />
                       </span>
                     </TableCell>
                     <TableCell className="py-1.5">
@@ -310,9 +357,29 @@ export function RankingTable({
                     </TableCell>
                   </TableRow>
                   {open && (
-                    <TableRow id={panelId} className={cn("hover:bg-transparent", isHighlighted && "bg-mark hover:bg-mark")}>
+                    <TableRow
+                      id={panelId}
+                      className={cn(
+                        "hover:bg-transparent",
+                        isBase && "bg-gilt hover:bg-gilt",
+                        isHighlighted && !isBase && "bg-mark hover:bg-mark",
+                      )}
+                    >
                       <TableCell colSpan={columnCount} className="whitespace-normal pt-0 pb-4">
-                        <ScoreBreakdown parts={parts} total={score} />
+                        {onBaseChange && (
+                          <MobileBaseAction
+                            isBase={isBase}
+                            canReset
+                            resetLabel="取消基準"
+                            onPin={() => onBaseChange(item.id)}
+                            onReset={() => onBaseChange(null)}
+                          />
+                        )}
+                        <ScoreBreakdown
+                          parts={parts}
+                          total={score}
+                          vsBase={baseRow && !isBase ? { name: baseRow.scored.item.name, diff } : undefined}
+                        />
                       </TableCell>
                     </TableRow>
                   )}
@@ -333,9 +400,17 @@ export function RankingTable({
   );
 }
 
-function ScoreBreakdown({ parts, total }: { parts: ReturnType<typeof breakdown>; total: number }) {
+function ScoreBreakdown({
+  parts,
+  total,
+  vsBase,
+}: {
+  parts: ReturnType<typeof breakdown>;
+  total: number;
+  vsBase?: { name: string; diff: number };
+}) {
   return (
-    <div className="pl-10 text-sm">
+    <div className="mt-1 text-sm md:mt-0 md:pl-10">
       <div className="text-xs text-muted-foreground">分數怎麼來的（隨機屬性用期望值）</div>
       <table className="mt-1 font-mono tabular-nums">
         <tbody>
@@ -354,6 +429,15 @@ function ScoreBreakdown({ parts, total }: { parts: ReturnType<typeof breakdown>;
             <td colSpan={4} />
             <td className="pt-1 text-right font-semibold">{Math.round(total)}</td>
           </tr>
+          {vsBase && (
+            <tr>
+              <td className="pt-1 pr-4 font-sans text-muted-foreground">比 {vsBase.name}</td>
+              <td colSpan={4} />
+              <td className={cn("pt-1 text-right", vsBase.diff > 0 ? "text-celadon-ink" : "text-muted-foreground")}>
+                {signed(vsBase.diff)}
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
     </div>

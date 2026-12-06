@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ChevronRightIcon, HammerIcon, PackageSearchIcon, TrendingUpIcon } from "lucide-react";
+import { ChevronRightIcon, HammerIcon, PackageSearchIcon, PinIcon, TrendingUpIcon } from "lucide-react";
 import { DetailBreadcrumb } from "@/components/common/detail-breadcrumb";
 import { getItemById, getItemRands, getItemRandsByIds, getItemsByType } from "@/lib/queries/items";
 import { getMonstersByDropItem } from "@/lib/queries/monsters";
@@ -61,7 +61,7 @@ import { MysteryContentsSection, MysterySourcesSection } from "@/components/item
 import { ItemSectionGroup, summarizeSourceRoutes } from "@/components/items/item-section-group";
 import { MarketPriceSection } from "@/components/items/market-price-section";
 import { ItemMarketListings } from "@/components/market/item-market-listings";
-import { CompareButton } from "@/components/items/compare-button";
+import { buttonVariants } from "@/components/ui/button";
 import { ItemTags } from "@/components/items/item-tags";
 import { PresetPercentile } from "@/components/items/preset-percentile";
 import { imageOfItem } from "@/lib/equipment-images";
@@ -183,7 +183,13 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
 
       {rankingPool && (
         <div className="flex flex-wrap items-center gap-2">
-          <CompareButton itemId={item.id} />
+          <Link
+            href={`/ranking?${rankingPoolParams(rankingPool)}&base=${item.id}&highlight=${item.id}`}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <PinIcon aria-hidden />
+            在排行中當基準比較
+          </Link>
           <Link
             href={`/ranking?${rankingPoolParams(rankingPool)}&highlight=${item.id}`}
             className="inline-flex items-center gap-1 text-sm text-muted-foreground underline hover:text-foreground"

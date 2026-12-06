@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect, beforeAll, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { RankingTable, type RankingRow } from "../ranking-table";
 import type { RankingItem } from "@/lib/ranking-payload";
@@ -79,5 +79,30 @@ describe("RankingTable 標記列", () => {
     render(<RankingTable rows={rows} activePresetId={null} highlightId={3} iconMap={new Map()} />);
     expect(screen.getAllByRole("row")).toHaveLength(31);
     expect(within(screen.getByRole("row", { current: true })).getByText("裝備3")).toBeTruthy();
+  });
+});
+
+describe("RankingTable 以這件為基準", () => {
+  const rows = Array.from({ length: 40 }, (_, i) => row(i + 1, 100 - i));
+  const rowOf = (name: string) => screen.getAllByRole("row").find((x) => x.querySelector("a")?.textContent === name)!;
+
+  it("沒基準時照舊顯示分數；設了基準欄名改成「比 那件」、分數改成差幾分", () => {
+    const { rerender } = render(<RankingTable rows={rows} activePresetId={null} iconMap={new Map()} />);
+    expect([...document.querySelectorAll("thead th")].map((th) => th.textContent)).toContain("分數");
+    rerender(<RankingTable rows={rows} activePresetId={null} baseId={3} onBaseChange={() => {}} iconMap={new Map()} />);
+    expect([...document.querySelectorAll("thead th")].map((th) => th.textContent)).toContain("比 裝備3");
+    expect(within(rowOf("裝備3")).getByText("基準")).toBeTruthy();
+    expect(within(rowOf("裝備1")).getByText("+2")).toBeTruthy(); // 100 − 98
+    expect(within(rowOf("裝備5")).getByText("-2")).toBeTruthy(); // 96 − 98
+  });
+
+  it("圖釘換基準、再按基準那件取消；基準在 limit 名外也列出來", () => {
+    const on = vi.fn();
+    render(<RankingTable rows={rows} activePresetId={null} baseId={35} onBaseChange={on} iconMap={new Map()} />);
+    expect(within(rowOf("裝備35")).getByText("基準")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "以裝備2為基準" }));
+    expect(on).toHaveBeenLastCalledWith(2);
+    fireEvent.click(screen.getByRole("button", { name: "裝備35是目前的基準，按一下回到預設" }));
+    expect(on).toHaveBeenLastCalledWith(null);
   });
 });

@@ -28,6 +28,7 @@ import { LevelRange } from "@/components/ranking/level-range";
 import { ThresholdFilters } from "@/components/ranking/threshold-filters";
 import { THRESHOLD_KEYS as thresholdKeys, type Thresholds } from "@/lib/constants/ranking";
 import { RankingTable, type RankingRow } from "@/components/ranking/ranking-table";
+import { BaseBar, replaceBaseParam } from "@/components/ranking/base-pin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { track } from "@/lib/analytics/track";
@@ -50,6 +51,8 @@ interface Props {
   iconMap: Map<number, EntityImage>;
   /** 切回戰鬥公式模式時要帶回去的流派、角色等級。 */
   carry?: { build?: string; lv?: string };
+  /** 網址帶的基準（不在這個裝備池就當沒帶）。 */
+  initialBaseId?: number | null;
 }
 
 /** 五個部位分頁（跟戰鬥公式模式同一排）→ 網址的 type / slot。 */
@@ -93,7 +96,7 @@ function resolveInitialSelection(
   return { kind: "ad-hoc" };
 }
 
-export function RankingClient({ pool, items: packedItems, rands, iconMap, carry }: Props) {
+export function RankingClient({ pool, items: packedItems, rands, iconMap, carry, initialBaseId = null }: Props) {
   const { type } = pool;
   const items = useMemo(() => unpackRankingItems(packedItems), [packedItems]);
   const router = useRouter();
@@ -118,6 +121,15 @@ export function RankingClient({ pool, items: packedItems, rands, iconMap, carry 
   }, [items]);
 
   const highlightId = Number(search.get("highlight")) || null;
+  // 基準只影響畫面上的比較：換基準只改網址（replaceState），不打伺服器。
+  const [baseId, setBaseId] = useState<number | null>(() =>
+    initialBaseId !== null && items.some((i) => i.id === initialBaseId) ? initialBaseId : null,
+  );
+  const changeBase = (id: number | null) => {
+    track("ranking_base", { action: id === null ? "reset" : "pin", item_id: id ?? 0, mode: "weights" });
+    setBaseId(id);
+    replaceBaseParam(id);
+  };
   const highlightLevel = items.find((i) => i.id === highlightId)?.level;
 
   // 上限預設到這個裝備池的最高等級（飾品左飾到 180、背飾到 185），不要寫死。
@@ -320,8 +332,10 @@ export function RankingClient({ pool, items: packedItems, rands, iconMap, carry 
 
   const rows = useMemo<RankingRow[]>(() => {
     return items
-      .filter((it) => it.level >= minLv && it.level <= maxLv)
+      // 基準那件不受等級範圍、門檻篩選：拿來比的那件一直在表上。
+      .filter((it) => it.id === baseId || (it.level >= minLv && it.level <= maxLv))
       .filter((it) => {
+        if (it.id === baseId) return true;
         for (const k of thresholdKeys) {
           const min = thresholds[k];
           if (min !== undefined && (it[k] ?? 0) < min) return false;
@@ -335,8 +349,8 @@ export function RankingClient({ pool, items: packedItems, rands, iconMap, carry 
         alignedPresets: alignedPresetsByItem.get(it.id) ?? [],
         primaryStrengths: primaryStrengthByItem.get(it.id) ?? {},
       }))
-      // 0 分的不列；但被標記的那件照樣列出（例：只有體力的飾品在純外配方下是 0 分）
-      .filter((r) => r.scored.score !== 0 || r.scored.item.id === highlightId);
+      // 0 分的不列；但被標記的那件與基準那件照樣列出（例：只有體力的飾品在純外配方下是 0 分）
+      .filter((r) => r.scored.score !== 0 || r.scored.item.id === highlightId || r.scored.item.id === baseId);
   }, [
     items,
     randsByItem,
@@ -349,9 +363,11 @@ export function RankingClient({ pool, items: packedItems, rands, iconMap, carry 
     maxLv,
     thresholds,
     highlightId,
+    baseId,
   ]);
 
   const activePresetId = selection.kind === "builtin" ? selection.id : null;
+  const baseRow = baseId === null ? undefined : rows.find((r) => r.scored.item.id === baseId);
 
   const onConfirmSave = () => {
     const name = presetName.trim();
@@ -426,7 +442,7 @@ export function RankingClient({ pool, items: packedItems, rands, iconMap, carry 
       <aside className="flex flex-col gap-5 md:sticky md:top-20 md:self-start">
         <div className="flex flex-col gap-3">
           <h1 className="font-heading text-3xl font-bold tracking-tight">裝備排行</h1>
-          <RankingModeSwitch mode="weights" pool={pool} carry={carry} />
+          <RankingModeSwitch mode="weights" pool={pool} carry={{ ...carry, base: baseId !== null ? String(baseId) : undefined }} />
           <p className="text-sm leading-relaxed text-muted-foreground">
             自己決定每種屬性值幾分，分數 = 屬性 × 權重加總。不套流派公式，也不管角色等級。
           </p>
@@ -465,7 +481,7 @@ export function RankingClient({ pool, items: packedItems, rands, iconMap, carry 
               const next = POOL_SLOTS.find((s) => s.key === v[0]);
               if (!next || next.key === slotKeyOf(pool)) return;
               track("ranking_change", { control: "slot", value: next.key });
-              pushUrl({ type: next.type, slot: next.slot, minLv: null, maxLv: null, highlight: null });
+              pushUrl({ type: next.type, slot: next.slot, minLv: null, maxLv: null, highlight: null, base: null });
             }}
             className="w-full sm:w-auto"
           >
@@ -489,6 +505,14 @@ export function RankingClient({ pool, items: packedItems, rands, iconMap, carry 
             }}
           />
         </div>
+        {baseRow && (
+          <BaseBar
+            name={baseRow.scored.item.name}
+            detail={`${Math.round(baseRow.scored.score)} 分`}
+            resetLabel="取消基準"
+            onReset={() => changeBase(null)}
+          />
+        )}
         {rows.length === 0 ? (
           <>
             <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
@@ -505,6 +529,8 @@ export function RankingClient({ pool, items: packedItems, rands, iconMap, carry 
             weights={weights}
             status={`${rows.length} 件`}
             highlightId={highlightId}
+            baseId={baseId}
+            onBaseChange={changeBase}
             showingAll={showAll}
             iconMap={iconMap}
             onShowAll={() => {
@@ -514,7 +540,7 @@ export function RankingClient({ pool, items: packedItems, rands, iconMap, carry 
           />
         )}
         <p className="text-xs leading-relaxed text-muted-foreground">
-          隨機屬性用期望值算。「適合流派」：這件在該流派的分數排到同類前 20%，而且那個流派的主屬性在同類裡少見才標；兩個以上不相上下標「通用」。
+          隨機屬性用期望值算。「適合流派」：這件在該流派的分數排到同類前 20%，而且那個流派的主屬性在同類裡少見才標；兩個以上不相上下標「通用」。按每列的圖釘，可以拿那件當基準，看其他件比它多幾分。
         </p>
       </section>
     </div>
