@@ -1,0 +1,9 @@
+[Unit]
+Description=run stack-deploy when the deploy webhook touches its trigger file
+
+[Path]
+PathModified=/home/ubuntu/stack/.deploy-trigger
+Unit=stack-deploy.service
+
+[Install]
+WantedBy=multi-user.target

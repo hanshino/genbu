@@ -1,0 +1,18 @@
+[Unit]
+Description=deploy webhook (Caddy /hooks/* -> 172.17.0.1:9300)
+After=docker.service
+Requires=docker.service
+
+[Service]
+User=ubuntu
+ExecStart=/usr/bin/python3 /home/ubuntu/stack/deploy_hook.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/home/ubuntu/stack/.deploy-trigger
+ProtectHome=read-only
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

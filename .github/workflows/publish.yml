@@ -65,3 +65,16 @@ jobs:
             ghcr.io/hanshino/genbu:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      # Tell the EC2 host to deploy now instead of at its next 5-minute poll (deploy/host/README.md). It pulls the
+      # :latest image and genbu main's db.lock.json itself; a failed call only means waiting for the poll.
+      - name: Trigger deploy on the host
+        continue-on-error: true
+        env:
+          HOOK_SECRET: ${{ secrets.DEPLOY_HOOK_SECRET }}
+        run: |
+          if [ -z "$HOOK_SECRET" ]; then echo "no DEPLOY_HOOK_SECRET, the host will pick this up on its poll"; exit 0; fi
+          ts=$(date +%s)
+          body="{\"repo\":\"genbu\",\"commit\":\"$GITHUB_SHA\",\"run\":\"$GITHUB_RUN_ID\"}"
+          sig=$(printf '%s.%s' "$ts" "$body" | openssl dgst -sha256 -hmac "$HOOK_SECRET" -r | cut -d' ' -f1)
+          curl -fsS --max-time 20 -X POST https://genbu.hanshino.dev/hooks/deploy \
+            -H "Content-Type: application/json" -H "X-Hook-Timestamp: $ts" -H "X-Hook-Signature: $sig" --data "$body"

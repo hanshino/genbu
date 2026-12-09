@@ -1,0 +1,14 @@
+[Unit]
+Description=game DB sync, then pull & converge compose stack
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/stack
+# "-": a DB sync failure (GitHub down) must not hold back image updates; callers check the sha via /hooks/status
+ExecStart=-/home/ubuntu/stack/db-sync.sh
+ExecStart=/usr/bin/docker compose pull --quiet
+ExecStart=/usr/bin/docker compose up -d --remove-orphans
+ExecStart=/usr/bin/docker image prune -f
