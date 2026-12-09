@@ -62,3 +62,6 @@ next-env.d.ts
 
 # local user db (GENBU_USER_DB_PATH in .env)
 /genbu-user.sqlite*
+
+# python bytecode (deploy/host tests)
+__pycache__/
