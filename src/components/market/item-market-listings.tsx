@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ListingsCollapsible } from "@/components/market/listings-collapsible";
+import { PriceTrend } from "@/components/market/price-trend";
 import { ServerPanels } from "@/components/market/server-switch";
 import {
   EquipmentCard,
@@ -11,13 +12,17 @@ import {
   stallHref,
 } from "@/components/market/listing-parts";
 import {
+  isEquipmentType,
   isIndividualListing,
+  isStale,
   mergeStacks,
   pickDefaultServer,
   type MarketItemInfo,
   type MarketListing,
   type MarketScan,
 } from "@/lib/market-listings";
+import { cleanLow, dayNumber } from "@/lib/market-trend";
+import { getItemTrend, type ItemTrend } from "@/lib/queries/market-daily";
 import {
   getItemListings,
   getMarketItemInfo,
@@ -100,17 +105,34 @@ function ServerBody({
   listings,
   item,
   stones,
+  trend,
 }: {
   scan: MarketScan;
   listings: MarketListing[];
   item: MarketItemInfo;
   stones: Map<number, StoneInfo>;
+  /** 資料不夠畫走勢的道具是 null，版面和沒有走勢圖時一樣 */
+  trend: ItemTrend | null;
 }) {
+  const now = cleanLow(listings);
+  const trendBlock = trend && (
+    <PriceTrend
+      days={trend.days}
+      sellers={trend.sellers}
+      now={now}
+      asOf={dayNumber(scan.started)}
+      stale={isStale(scan.started)}
+      equipment={isEquipmentType(item.type)}
+      modifiedOnly={now == null && listings.length > 0}
+    />
+  );
+
   if (listings.length === 0) {
     return (
       <div className="space-y-2">
         <Header scan={scan}>，目前沒有人在賣「{item.name}」</Header>
         <StaleNotice scan={scan} />
+        {trendBlock}
       </div>
     );
   }
@@ -118,16 +140,19 @@ function ServerBody({
   const cards = listings.some((l) => isIndividualListing(l, item.type));
   // 清單模式畫的是合併後的列，展開按鈕的筆數要跟看到的列數一致；卡片模式一筆掛單一張卡。
   const rows = cards ? listings : mergeStacks(listings);
+  // 走勢圖上已經有「目前最低」，同價的掛單就不再重複一次價格。
+  const samePrice = trend != null && listings.every((l) => l.price === now);
 
   return (
     <div className="space-y-3">
-      <Header scan={scan} />
+      <Header scan={scan}>{trend && `，${countText(listings)}`}</Header>
       <StaleNotice scan={scan} />
-      {cards ? (
+      {trendBlock}
+      {samePrice || (trend && !cards) ? null : cards ? (
         <div>
           <div className="mb-1.5 flex items-baseline justify-between gap-3 text-xs text-muted-foreground">
             <span>掛單價</span>
-            <span className="font-mono">{countText(listings)}</span>
+            {!trend && <span className="font-mono">{countText(listings)}</span>}
           </div>
           <PriceScaleBar prices={listings.map((l) => l.price)} />
         </div>
@@ -155,11 +180,13 @@ export async function ItemMarketListings({ itemId }: { itemId: number }) {
   let data: ReturnType<typeof getItemListings>;
   let item: MarketItemInfo | undefined;
   let stones: Map<number, StoneInfo>;
+  let trends: (ItemTrend | null)[];
   try {
     data = getItemListings(itemId);
     if (data.length === 0) return null; // 沒有任何伺服器有掃描資料：整塊不出現
     item = getMarketItemInfo([itemId]).get(itemId);
     stones = getStoneInfo(data.flatMap((d) => d.listings.flatMap((l) => l.stones)));
+    trends = data.map((d) => getItemTrend(d.scan.server, itemId));
   } catch (error) {
     console.error("market listings read failed", error);
     return (
@@ -172,9 +199,10 @@ export async function ItemMarketListings({ itemId }: { itemId: number }) {
     );
   }
   if (!item) return null;
+  const soldOut = data.every((d) => d.listings.length === 0);
 
   const panels = Object.fromEntries(
-    data.map((d) => [
+    data.map((d, i) => [
       d.scan.server,
       <ServerBody
         key={d.scan.server}
@@ -182,6 +210,7 @@ export async function ItemMarketListings({ itemId }: { itemId: number }) {
         listings={d.listings}
         item={item}
         stones={stones}
+        trend={trends[i]}
       />,
     ]),
   );
@@ -193,7 +222,11 @@ export async function ItemMarketListings({ itemId }: { itemId: number }) {
           servers={data.map((d) => d.scan.server)}
           panels={panels}
           initial={pickDefaultServer(
-            data.map((d) => ({ server: d.scan.server, listings: d.listings })),
+            // 兩台都沒人賣時，先看有走勢的那台。
+            data.map((d, i) => ({
+              server: d.scan.server,
+              listings: soldOut ? (trends[i]?.days ?? []) : d.listings,
+            })),
           )}
         />
       ) : (

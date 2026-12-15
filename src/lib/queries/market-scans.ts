@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { REFERENCE_WINDOW_DAYS } from "@/lib/market-price";
 import { getUserDb } from "@/lib/user-db";
+import { updateDaily } from "./market-daily";
 import type { ServerId } from "./market-prices";
 
 export type ScanItem = {
@@ -157,6 +158,9 @@ export function ingestScan(input: ScanInput): {
           item.data === null ? null : JSON.stringify(item.data),
         );
       }
+
+      // 要在刪過期掛單之前：同一天剩下的掃描都還在，彙總才算得對。
+      updateDaily(db, input, now);
 
       const since = now - REFERENCE_WINDOW_DAYS * 86_400;
       db.prepare(

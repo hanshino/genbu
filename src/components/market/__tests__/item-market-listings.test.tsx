@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { MarketItemInfo, MarketListing } from "@/lib/market-listings";
+import { dayNumber } from "@/lib/market-trend";
 
 const queries = vi.hoisted(() => ({
   getItemListings: vi.fn(),
@@ -9,6 +10,8 @@ const queries = vi.hoisted(() => ({
   getStoneInfo: vi.fn(),
 }));
 vi.mock("@/lib/queries/market-listings", () => queries);
+const daily = vi.hoisted(() => ({ getItemTrend: vi.fn() }));
+vi.mock("@/lib/queries/market-daily", () => daily);
 
 import { ItemMarketListings } from "@/components/market/item-market-listings";
 
@@ -52,7 +55,50 @@ async function renderSection() {
   render(await ItemMarketListings({ itemId: 7 }));
 }
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  daily.getItemTrend.mockReturnValue(null);
+});
+
+describe("ItemMarketListings 走勢圖", () => {
+  const trendOf = (price: number) => {
+    const day = dayNumber(Date.now() / 1000);
+    return {
+      sellers: 3,
+      days: [1, 0].map((i) => ({ day: day - i, price, low: price, high: price, stalls: 1 })),
+    };
+  };
+
+  it("有走勢：只有強化過的在賣時，不把它的價當成目前最低", async () => {
+    mockData([listing(2_000_000, "a")], { ...item, type: "SWORD" });
+    daily.getItemTrend.mockReturnValue(trendOf(1_000_000));
+    await renderSection();
+    expect(screen.getByText("目前沒有未強化的在賣")).toBeInTheDocument();
+    expect(screen.getByText(/最後開價 100 萬銀兩/)).toBeInTheDocument();
+  });
+
+  it("兩台都沒人賣：預設看有走勢的那台", async () => {
+    queries.getItemListings.mockReturnValue([
+      { scan: scanOf("fish"), listings: [] },
+      { scan: scanOf("flower"), listings: [] },
+    ]);
+    queries.getMarketItemInfo.mockReturnValue(new Map([[7, item]]));
+    queries.getStoneInfo.mockReturnValue(new Map());
+    daily.getItemTrend.mockImplementation((server) =>
+      server === "flower" ? trendOf(1_000_000) : null,
+    );
+    await renderSection();
+    expect(screen.getByText("目前沒人賣")).toBeInTheDocument();
+  });
+
+  it("沒人賣但達標過：空狀態下面仍有走勢", async () => {
+    mockData([]);
+    daily.getItemTrend.mockReturnValue(trendOf(1_000_000));
+    await renderSection();
+    expect(screen.getByText(/目前沒有人在賣「測試長劍」/)).toBeInTheDocument();
+    expect(screen.getByText("目前沒人賣")).toBeInTheDocument();
+  });
+});
 
 describe("ItemMarketListings 多伺服器", () => {
   it("預設顯示第一個有這件道具掛單的伺服器", async () => {

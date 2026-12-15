@@ -26,9 +26,11 @@ import {
   stallHref,
   typeLevelText,
 } from "@/components/market/listing-parts";
+import { PriceChange, SPARK_DAYS, TrendSparkline } from "@/components/market/trend-parts";
 import { STALL_PREVIEW_LIMIT, StallListings } from "@/components/market/stall-listings";
 import { getGroupForType, itemTypeGroups } from "@/lib/constants/item-types";
 import {
+  SHOWCASE_PRICE,
   groupByStall,
   normalizeSearchParams,
   shownListingCount,
@@ -39,6 +41,8 @@ import {
   type RawSearchParams,
   type StallSummary,
 } from "@/lib/market-listings";
+import { cleanLow, dayNumber, smooth, weekRatio } from "@/lib/market-trend";
+import { getRecentTrends } from "@/lib/queries/market-daily";
 import {
   getLatestScans,
   getMarketItemInfo,
@@ -157,14 +161,28 @@ function ItemsView({
     else params.set("item", String(itemId));
     return `/market${params.size > 0 ? `?${params}` : ""}`;
   };
+  const asOf = dayNumber(scan.started);
+  const trends = getRecentTrends(
+    scan.server,
+    rows.map((r) => r.itemId),
+    // 多拿兩天，第一個點才平滑得到。
+    asOf - SPARK_DAYS - 1,
+  );
+  const hasTrends = trends.size > 0;
   return (
     <div className="rounded-lg border border-border/60 bg-card">
       <Table>
         <TableHeader>
           <TableRow>
             <TableHead>道具</TableHead>
+            {hasTrends && (
+              <>
+                <TableHead className="hidden text-right sm:table-cell">30 天走勢</TableHead>
+                <TableHead className="hidden text-right sm:table-cell">7 天</TableHead>
+              </>
+            )}
             <TableHead className="text-right">最低價</TableHead>
-            <TableHead className="hidden text-right sm:table-cell">最高價</TableHead>
+            <TableHead className="hidden text-right lg:table-cell">最高價</TableHead>
             <TableHead className="text-right">攤數</TableHead>
             <TableHead className="hidden text-right sm:table-cell">件數</TableHead>
           </TableRow>
@@ -174,6 +192,14 @@ function ItemsView({
             const item = items.get(row.itemId);
             const sub = item ? typeLevelText(item) : "";
             const open = item != null && expanded === row.itemId;
+            const trend = trends.get(row.itemId);
+            const now = trend
+              ? cleanLow(listings.filter((l) => l.itemId === row.itemId && l.price < SHOWCASE_PRICE))
+              : null;
+            const ratio = trend ? weekRatio(smooth(trend), now, asOf) : null;
+            const spark = trend && now != null && (
+              <TrendSparkline days={trend} now={now} asOf={asOf} />
+            );
             return (
               <Fragment key={row.itemId}>
                 <TableRow>
@@ -191,10 +217,24 @@ function ItemsView({
                       </span>
                     </span>
                   </TableCell>
+                  {hasTrends && (
+                    <>
+                      <TableCell className="hidden sm:table-cell">{spark}</TableCell>
+                      <TableCell className="hidden text-right sm:table-cell">
+                        <PriceChange ratio={ratio} />
+                      </TableCell>
+                    </>
+                  )}
                   <TableCell className="text-right">
                     <Price silver={row.min} className="font-mono text-sm font-normal" />
+                    {spark && (
+                      <div className="mt-0.5 flex items-center justify-end gap-2 text-xs sm:hidden">
+                        {spark}
+                        <PriceChange ratio={ratio} />
+                      </div>
+                    )}
                   </TableCell>
-                  <TableCell className="hidden text-right sm:table-cell">
+                  <TableCell className="hidden text-right lg:table-cell">
                     {row.max !== row.min && (
                       <Price silver={row.max} className="font-mono text-sm font-normal" />
                     )}
@@ -227,7 +267,7 @@ function ItemsView({
                 </TableRow>
                 {open && (
                   <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={5} className="bg-muted/30 p-3 whitespace-normal sm:p-4">
+                    <TableCell colSpan={7} className="bg-muted/30 p-3 whitespace-normal sm:p-4">
                       <ItemListingList
                         listings={listings.filter((l) => l.itemId === row.itemId)}
                         item={item}

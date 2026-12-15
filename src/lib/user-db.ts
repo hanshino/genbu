@@ -88,6 +88,37 @@ export function getUserDb(): Database.Database {
         y INTEGER,
         PRIMARY KEY (scan_id, owner_hash)
       )`);
+      // 市集每日彙總（永久保留，原始掛單只留 30 天）。day 是台灣時間的日序，見 market-trend.ts。
+      // market_days 記「那天有掃描」，才分得出沒人賣和沒掃描；market_trend_items 是達標過的道具。
+      db.exec(`CREATE TABLE IF NOT EXISTS market_days (
+        server TEXT NOT NULL,
+        day INTEGER NOT NULL,
+        PRIMARY KEY (server, day)
+      ) WITHOUT ROWID`);
+      db.exec(`CREATE TABLE IF NOT EXISTS market_daily (
+        server TEXT NOT NULL,
+        item_id INTEGER NOT NULL,
+        day INTEGER NOT NULL,
+        price INTEGER NOT NULL,
+        low INTEGER NOT NULL,
+        high INTEGER NOT NULL,
+        stalls INTEGER NOT NULL,
+        PRIMARY KEY (server, item_id, day)
+      ) WITHOUT ROWID`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_market_daily_day ON market_daily(server, day)`);
+      db.exec(`CREATE TABLE IF NOT EXISTS market_daily_sellers (
+        server TEXT NOT NULL,
+        item_id INTEGER NOT NULL,
+        day INTEGER NOT NULL,
+        seller TEXT NOT NULL,
+        PRIMARY KEY (server, item_id, day, seller)
+      ) WITHOUT ROWID`);
+      db.exec(`CREATE TABLE IF NOT EXISTS market_trend_items (
+        server TEXT NOT NULL,
+        item_id INTEGER NOT NULL,
+        day INTEGER NOT NULL,
+        PRIMARY KEY (server, item_id)
+      ) WITHOUT ROWID`);
       // 放置掛機存檔：state 是版本化 JSON（見 src/lib/idle/types.ts），之後的階段只加欄位、用 version 判斷。
       db.exec(`CREATE TABLE IF NOT EXISTS idle_saves (
         sub TEXT PRIMARY KEY,

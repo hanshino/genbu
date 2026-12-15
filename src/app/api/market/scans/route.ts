@@ -1,21 +1,12 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { rejectIngest } from "@/lib/ingest-auth";
 import { ingestScan, parseScanInput, type ScanInput } from "@/lib/queries/market-scans";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  const token = process.env.GENBU_INGEST_TOKEN;
-  if (!token) {
-    return NextResponse.json({ error: "掃描匯入服務尚未設定。" }, { status: 503 });
-  }
-
-  const authorization = request.headers.get("Authorization");
-  const supplied = Buffer.from(authorization?.match(/^Bearer (\S+)$/)?.[1] ?? "");
-  const expected = Buffer.from(token);
-  if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) {
-    return NextResponse.json({ error: "掃描匯入憑證無效。" }, { status: 401 });
-  }
+  const rejected = rejectIngest(request);
+  if (rejected) return rejected;
 
   let input: ScanInput;
   try {

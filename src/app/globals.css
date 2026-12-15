@@ -31,6 +31,8 @@
   --color-gilt-foreground: var(--gilt-foreground);
   --color-gilt-ring: var(--gilt-ring);
   --color-mark: var(--mark);
+  --color-rise: var(--rise);
+  --color-fall: var(--fall);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -102,6 +104,9 @@
   --gilt-ring: oklch(0.82 0.08 80);
   /* 從其他頁跳過來時被標記的那一列（取代 Tailwind yellow） */
   --mark: oklch(0.94 0.05 92);
+  /* 市價漲跌，照台股紅漲綠跌；只給漲跌數字與走勢末端用，一定搭配箭頭或正負號 */
+  --rise: oklch(0.53 0.19 20);
+  --fall: oklch(0.45 0.09 165);
   --radius: 0.625rem;
   /* 地圖怪物標記：沙地／草地上都讀得到的中低明度色，白字編號；超過 12 種就循環（編號才是主要辨識） */
   --marker-1: oklch(0.45 0.12 262);
@@ -174,6 +179,8 @@
   --gilt-foreground: oklch(0.86 0.09 85);
   --gilt-ring: oklch(0.46 0.07 75);
   --mark: oklch(0.28 0.04 85);
+  --rise: oklch(0.71 0.17 20);
+  --fall: oklch(0.76 0.1 165);
   /* 暗色：稍提亮，但保留白字可讀的明度 */
   --marker-1: oklch(0.55 0.13 262);
   --marker-2: oklch(0.58 0.17 27);
