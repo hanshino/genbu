@@ -270,11 +270,11 @@ export function groupByStall(listings: readonly MarketListing[]): StallSummary[]
   );
 }
 
-/** /market 切換伺服器：保留 view、q 等條件，丟掉 group、page、stall、item（新伺服器不一定有同樣的類型群組、攤位或道具）。 */
+/** /market 切換伺服器：保留 view、q 等條件，丟掉 group、sub、page、stall、item（新伺服器不一定有同樣的類型、攤位或道具）。 */
 export function switchServerParams(search: string, server: ServerId): URLSearchParams {
   const params = new URLSearchParams(search);
   params.set("server", server);
-  for (const key of ["group", "page", "stall", "item"]) params.delete(key);
+  for (const key of ["group", "sub", "page", "stall", "item"]) params.delete(key);
   return params;
 }
 

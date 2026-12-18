@@ -8,17 +8,25 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 const ALL = "all";
 
-/** /market 的搜尋與類型篩選，狀態都放在網址上（q、group），改了就回第一頁。 */
+/** /market 的搜尋與兩層類型篩選，狀態都放在網址上（q、group、sub），改了就回第一頁。 */
 export function MarketFilters({
   initialQuery,
   group,
   groups,
+  sub,
+  subs,
+  subsTotal,
   placeholder,
 }: {
   initialQuery: string;
   group: string;
-  /** 這次掃描裡實際出現的類型群組（沿用 itemTypeGroups 的 id 與標籤） */
+  /** 這次掃描裡實際出現的大類（id 與標籤來自 market-categories） */
   groups: { id: string; label: string }[];
+  sub: string;
+  /** 目前大類底下的細類，count 是符合搜尋的種數（依攤位瀏覽時是攤數）；空陣列＝不顯示第二層 */
+  subs: { id: string; label: string; count: number }[];
+  /** 「全部」那顆的數字：整個大類的種數／攤數，不是細類相加（依攤位時一攤可跨細類） */
+  subsTotal: number;
   placeholder: string;
 }) {
   const router = useRouter();
@@ -31,12 +39,13 @@ export function MarketFilters({
   //（網址落地時使用者可能已經又打了字）；不在裡面＝上一頁、下一頁等外部跳轉，輸入框要跟上。
   const pushedQueries = useRef<string[]>([]);
 
-  function push(next: { q?: string; group?: string }) {
+  function push(next: { q?: string; group?: string; sub?: string }) {
     const params = new URLSearchParams(searchParams.toString());
     const changed =
       (next.q !== undefined && next.q.trim() !== (params.get("q") ?? "")) ||
       (next.group !== undefined &&
-        (next.group === ALL ? "" : next.group) !== (params.get("group") ?? ""));
+        (next.group === ALL ? "" : next.group) !== (params.get("group") ?? "")) ||
+      (next.sub !== undefined && (next.sub === ALL ? "" : next.sub) !== (params.get("sub") ?? ""));
     // 掛載時 debounce 也會跑一次；條件沒變就不要動網址，否則會洗掉頁碼與展開中的攤位。
     if (!changed) return;
     if (next.q !== undefined) {
@@ -47,6 +56,12 @@ export function MarketFilters({
     if (next.group !== undefined) {
       if (next.group && next.group !== ALL) params.set("group", next.group);
       else params.delete("group");
+      // 換大類，細類跟著清掉（細類只屬於原本的大類）。
+      params.delete("sub");
+    }
+    if (next.sub !== undefined) {
+      if (next.sub && next.sub !== ALL) params.set("sub", next.sub);
+      else params.delete("sub");
     }
     params.delete("page");
     params.delete("stall");
@@ -106,6 +121,46 @@ export function MarketFilters({
           ))}
         </ToggleGroup>
       )}
+      {subs.length > 0 && (
+        <ToggleGroup
+          aria-label="細分類"
+          value={[sub || ALL]}
+          onValueChange={(value) => {
+            if (value[0]) push({ sub: value[0] });
+          }}
+          className="h-auto max-w-full flex-wrap gap-1.5 border-0 bg-transparent p-0"
+        >
+          <SubChip value={ALL} count={subsTotal}>
+            全部
+          </SubChip>
+          {subs.map((s) => (
+            <SubChip key={s.id} value={s.id} count={s.count}>
+              {s.label}
+            </SubChip>
+          ))}
+        </ToggleGroup>
+      )}
     </div>
+  );
+}
+
+/** 第二層的細類：比第一層的分段按鈕輕，單顆描邊、選中只換淡墨底，數字在右邊。 */
+function SubChip({
+  value,
+  count,
+  children,
+}: {
+  value: string;
+  count: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <ToggleGroupItem
+      value={value}
+      className="h-7 gap-1.5 border-border/60 px-2.5 text-[13px] font-normal data-pressed:border-foreground/30 data-pressed:bg-secondary data-pressed:font-medium data-pressed:shadow-none"
+    >
+      {children}
+      <span className="font-mono text-[11px] tabular-nums">{count}</span>
+    </ToggleGroupItem>
   );
 }

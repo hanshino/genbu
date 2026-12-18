@@ -120,9 +120,9 @@ describe("mergeStacks", () => {
 });
 
 describe("switchServerParams", () => {
-  it("換伺服器保留 view 與 q，丟掉 group、page、stall", () => {
+  it("換伺服器保留 view 與 q，丟掉 group、sub、page、stall", () => {
     const params = switchServerParams(
-      "server=flower&view=stalls&q=%E5%8A%8D&group=pet&page=3&stall=abc",
+      "server=flower&view=stalls&q=%E5%8A%8D&group=weapon&sub=CLAW&page=3&stall=abc",
       "fish",
     );
     expect(Object.fromEntries(params)).toEqual({ server: "fish", view: "stalls", q: "劍" });

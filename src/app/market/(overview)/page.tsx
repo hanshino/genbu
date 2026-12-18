@@ -28,7 +28,13 @@ import {
 } from "@/components/market/listing-parts";
 import { PriceChange, SPARK_DAYS, TrendSparkline } from "@/components/market/trend-parts";
 import { STALL_PREVIEW_LIMIT, StallListings } from "@/components/market/stall-listings";
-import { getGroupForType, itemTypeGroups } from "@/lib/constants/item-types";
+import {
+  MARKET_CATEGORIES,
+  categorizeItem,
+  countBySub,
+  normalizeCategoryParams,
+  type MarketCategoryRef,
+} from "@/lib/market-categories";
 import {
   SHOWCASE_PRICE,
   groupByStall,
@@ -347,7 +353,7 @@ export default async function MarketPage({ searchParams }: PageProps) {
   const params = normalizeSearchParams(await searchParams);
   const view = params.view === "stalls" ? "stalls" : "items";
   const query = (params.q ?? "").trim();
-  const group = params.group ?? "";
+  const { group, sub } = normalizeCategoryParams(params.group, params.sub);
   const showcase = params.showcase === "1";
 
   let data: Data | null;
@@ -376,17 +382,60 @@ export default async function MarketPage({ searchParams }: PageProps) {
   const base = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v) base.set(k, v);
 
-  const groupOf = (itemId: number) =>
-    getGroupForType(items.get(itemId)?.type ?? null)?.id ?? "misc";
-  const presentGroups = new Set(listings.map((l) => groupOf(l.itemId)));
-  const groups = itemTypeGroups
-    .filter((g) => presentGroups.has(g.id))
-    .map((g) => ({ id: g.id, label: g.label }));
-  const inGroup = (l: MarketListing) => !group || groupOf(l.itemId) === group;
+  const refCache = new Map<number, MarketCategoryRef>();
+  const refOf = (l: MarketListing) => {
+    let ref = refCache.get(l.itemId);
+    if (!ref) {
+      const item = items.get(l.itemId);
+      ref = categorizeItem({ name: item?.name ?? "", type: item?.type ?? null });
+      refCache.set(l.itemId, ref);
+    }
+    return ref;
+  };
+  const presentGroups = new Set(listings.map((l) => refOf(l).category));
+  const groups = MARKET_CATEGORIES.filter((c) => presentGroups.has(c.id)).map((c) => ({
+    id: c.id,
+    label: c.label,
+  }));
+  const inGroup = (l: MarketListing) => {
+    const ref = refOf(l);
+    return (!group || ref.category === group) && (!sub || ref.sub === sub);
+  };
   const needle = query.toLowerCase();
   const nameOf = (l: MarketListing) => items.get(l.itemId)?.name ?? "";
+  const stallMatches = (s: StallSummary) =>
+    !needle ||
+    (s.sign ?? "").toLowerCase().includes(needle) ||
+    (s.name ?? "").toLowerCase().includes(needle) ||
+    s.listings.some((l) => nameOf(l).toLowerCase().includes(needle));
 
   const allStalls = groupByStall(listings);
+
+  // 第二層：選了大類、而且這次掃描裡那個大類有兩種以上的細類才出現。數字跟著搜尋走。
+  const category = MARKET_CATEGORIES.find((c) => c.id === group);
+  const presentSubs = new Set(
+    listings.filter((l) => refOf(l).category === group).map((l) => refOf(l).sub),
+  );
+  const shownSubs = category ? category.subs.filter((s) => presentSubs.has(s.id)) : [];
+  const counted =
+    shownSubs.length > 1
+      ? view === "items"
+        ? countBySub(
+            listings.filter((l) => !needle || nameOf(l).toLowerCase().includes(needle)),
+            group,
+            refOf,
+            (l) => l.itemId,
+          )
+        : countBySub(
+            allStalls.filter(stallMatches).flatMap((s) => s.listings),
+            group,
+            refOf,
+            (l) => l.ownerHash,
+          )
+      : null;
+  const subs = counted
+    ? shownSubs.map((s) => ({ id: s.id, label: s.label, count: counted.bySub.get(s.id) ?? 0 }))
+    : [];
   const caption = `${scanCaption(scan)}，${allStalls.length} 攤、${new Set(listings.map((l) => l.itemId)).size} 種道具`;
   const requestedPage = Math.max(1, Math.floor(Number(params.page)) || 1);
 
@@ -423,14 +472,7 @@ export default async function MarketPage({ searchParams }: PageProps) {
         ? ""
         : `第 ${(page - 1) * ITEMS_PER_PAGE + 1} 至 ${(page - 1) * ITEMS_PER_PAGE + pageRows.length} 筆，共 ${rows.length} 種，依掛單數排序`;
   } else {
-    const stalls = allStalls.filter(
-      (s) =>
-        s.listings.some(inGroup) &&
-        (!needle ||
-          (s.sign ?? "").toLowerCase().includes(needle) ||
-          (s.name ?? "").toLowerCase().includes(needle) ||
-          s.listings.some((l) => nameOf(l).toLowerCase().includes(needle))),
-    );
+    const stalls = allStalls.filter((s) => s.listings.some(inGroup) && stallMatches(s));
     const totalPages = Math.max(1, Math.ceil(stalls.length / STALLS_PER_PAGE));
     // 帶 stall 參數（沒帶頁碼）時：直接翻到那一攤所在的頁並展開。
     const target = params.stall ? stalls.findIndex((s) => s.ownerHash === params.stall) : -1;
@@ -497,6 +539,9 @@ export default async function MarketPage({ searchParams }: PageProps) {
               initialQuery={query}
               group={group}
               groups={groups}
+              sub={sub}
+              subs={subs}
+              subsTotal={counted?.total ?? 0}
               placeholder={view === "items" ? "搜尋道具名稱" : "搜尋招牌、攤主或道具"}
             />
           </Suspense>
