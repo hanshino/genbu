@@ -4,14 +4,24 @@ After=docker.service
 Requires=docker.service
 
 [Service]
-User=ubuntu
+# Internet-reachable, so it must not run as ubuntu: that user is in the docker group and can read stack/.env.
+# A dedicated system user + an empty /home, with only what the hook needs mounted back.
+# Not DynamicUser=yes: such a user cannot reach D-Bus, so /hooks/status loses the deploy result.
+User=deploy-hook
+# only for writing the 0664 trigger file; this does not pull in ubuntu's docker or sudo groups
+SupplementaryGroups=ubuntu
+# read by systemd as root, so the 0600 secret stays 0600
+LoadCredential=secret:/home/ubuntu/stack/secrets/deploy-hook.secret
+Environment=HOOK_SECRET_FILE=%d/secret
 ExecStart=/usr/bin/python3 /home/ubuntu/stack/deploy_hook.py
 Restart=always
 RestartSec=5
 NoNewPrivileges=true
 ProtectSystem=strict
-ReadWritePaths=/home/ubuntu/stack/.deploy-trigger
-ProtectHome=read-only
+ProtectHome=tmpfs
+BindPaths=/home/ubuntu/stack/.deploy-trigger
+# the data directory, not the DB file: db-sync replaces the file and a file mount would keep the old inode
+BindReadOnlyPaths=/home/ubuntu/stack/deploy_hook.py /home/ubuntu/data
 PrivateTmp=true
 
 [Install]
