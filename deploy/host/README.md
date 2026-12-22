@@ -25,6 +25,9 @@ genbu.hanshino.dev {
 }
 ```
 
+The hook runs as its own `deploy-hook` user, not `ubuntu`: it is internet-reachable and must have no
+docker access. If it needs another file under `/home`, add it to `BindReadOnlyPaths=`.
+
 ## Who calls it
 
 - genbu CI (`.github/workflows/publish.yml`, last step of `publish`): right after the image is pushed. Secret
@@ -49,7 +52,8 @@ Copy the files to their places (`db-sync.sh`, `deploy_hook.py` executable), then
 
 ```bash
 test -f ~/stack/secrets/deploy-hook.secret || (umask 077; openssl rand -hex 32 > ~/stack/secrets/deploy-hook.secret)
-touch ~/stack/.deploy-trigger
+touch ~/stack/.deploy-trigger && chmod 664 ~/stack/.deploy-trigger  # the hook writes it through the group
+id deploy-hook || sudo useradd --system --no-create-home --shell /usr/sbin/nologin deploy-hook
 sudo systemctl daemon-reload
 sudo systemctl enable --now deploy-hook.service stack-deploy.path
 ```
