@@ -507,20 +507,20 @@ describe("mergeBonus", () => {
     expect(over).toBe(0);
   });
 
-  it("同屬性多級距配方、多種不同屬性配方都存在，且分類互斥", () => {
+  it("同屬性多級距配方要合併，且與多屬性配方分類互斥", () => {
     const byRecipe = scanAllMergedBonuses();
     // 單一屬性但拆成多級距 → 必須合併才正確
     const singleAttrMultiSegment = [...byRecipe.values()].filter(
       (list) => list.length === 1 && list[0].target.segments > 1,
     );
     expect(singleAttrMultiSegment.length).toBeGreaterThan(0);
-    // 多屬性配方至少包含 愛珀/信珀/義珀魂珠強化（MDEF + DEF）
+    // 愛珀/信珀/義珀魂珠強化原本最高級距是 DEF（MDEF + DEF 兩種屬性），
+    // client 7.2.7.7 官方改成全部 MDEF，現在是單一屬性多級距
     const multiEntries = new Map([...byRecipe.entries()].filter(([, l]) => l.length > 1));
     for (const id of [10795, 10796, 10797]) {
-      expect(multiEntries.get(id)?.map((r) => r.target.rawType).sort()).toEqual([
-        "ITEM_BONUS_DEF",
-        "ITEM_BONUS_MDEF",
-      ]);
+      const list = byRecipe.get(id);
+      expect(list?.map((r) => r.target.rawType)).toEqual(["ITEM_BONUS_MDEF"]);
+      expect(list?.[0].target.segments).toBeGreaterThan(1);
     }
     // 「需要合併」= 單屬性多級距 + 含多級距的多屬性配方；其餘全是單一屬性單一級距
     const needsMerge = [...byRecipe.values()].filter((list) =>
@@ -844,7 +844,7 @@ describe("強化查詢的 query 數量（N+1 guard）", () => {
     const count = countQueries(() => {
       n = getEnhancementsByBonus({ bonusType: "ITEM_BONUS_DEF", family: "all", slot: null }).length;
     });
-    expect(n).toBe(91);
+    expect(n).toBe(88);
     expect(count).toBeLessThanOrEqual(2);
     expect(count).toBe(1);
   });
@@ -874,7 +874,7 @@ describe("強化查詢的 query 數量（N+1 guard）", () => {
       large = pageFlow("ITEM_BONUS_DEF");
     });
     expect(small).toBe(10);
-    expect(large).toBe(91);
+    expect(large).toBe(88);
     expect(smallCount).toBe(2);
     expect(largeCount).toBe(2);
   });

@@ -220,6 +220,7 @@ describe("doll.ts", () => {
     const expected = db.prepare(
       `SELECT slot, sequence, action, color, dir, url, width, height, anchor_x AS anchorX, anchor_y AS anchorY, points
        FROM doll_frame_images WHERE gender = 'm' AND slot = 'head' AND sequence = ? AND color BETWEEN 0 AND 10
+         AND action IN ('wait', 'prepare')
        ORDER BY color, action, dir`,
     ).all(HEAD_SEQUENCE);
     const frames = getDollFrames("m", [{ slot: "head", sequence: HEAD_SEQUENCE }]);
