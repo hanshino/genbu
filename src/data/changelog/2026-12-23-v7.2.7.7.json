@@ -1,0 +1,1144 @@
+{
+  "version": "7.2.7.7",
+  "date": "2026-12-23",
+  "summary": {
+    "added": 6081,
+    "changed": 302127,
+    "removed": 27
+  },
+  "addedTables": [],
+  "removedTables": [],
+  "tables": [
+    {
+      "table": "items",
+      "label": "道具",
+      "tier": "rich",
+      "counts": {
+        "added": 1,
+        "changed": 4,
+        "removed": 0
+      },
+      "added": [
+        {
+          "idParts": [
+            "34401"
+          ],
+          "name": "新年鈴禧禮盒",
+          "fields": [
+            {
+              "col": "name",
+              "label": "名稱",
+              "value": "新年鈴禧禮盒"
+            },
+            {
+              "col": "summary",
+              "label": "說明",
+              "value": "打開有機會獲得全新背飾「朱闕鈴禧」、悠豚載歲、雷羽之翼、冬嵐貓囊、星龍幻影、和服系列外裝及副門派進階書等超值好禮。"
+            },
+            {
+              "col": "value",
+              "label": "販售價",
+              "value": "100"
+            },
+            {
+              "col": "atk",
+              "label": "物攻",
+              "value": "0"
+            },
+            {
+              "col": "matk",
+              "label": "內勁",
+              "value": "0"
+            },
+            {
+              "col": "extra_def",
+              "label": "防禦",
+              "value": "0"
+            },
+            {
+              "col": "magic_def",
+              "label": "護勁",
+              "value": "0"
+            },
+            {
+              "col": "hp",
+              "label": "體力",
+              "value": "0"
+            },
+            {
+              "col": "mp",
+              "label": "真氣",
+              "value": "0"
+            },
+            {
+              "col": "hit",
+              "label": "命中",
+              "value": "0"
+            },
+            {
+              "col": "dodge",
+              "label": "閃躲",
+              "value": "0"
+            },
+            {
+              "col": "str",
+              "label": "外功",
+              "value": "0"
+            },
+            {
+              "col": "pow",
+              "label": "內力",
+              "value": "0"
+            },
+            {
+              "col": "vit",
+              "label": "根骨",
+              "value": "0"
+            },
+            {
+              "col": "dex",
+              "label": "技巧",
+              "value": "0"
+            },
+            {
+              "col": "agi",
+              "label": "身法",
+              "value": "0"
+            },
+            {
+              "col": "wis",
+              "label": "玄學",
+              "value": "0"
+            },
+            {
+              "col": "damage_min",
+              "label": "傷害下限",
+              "value": "0"
+            },
+            {
+              "col": "damage_max",
+              "label": "傷害上限",
+              "value": "0"
+            },
+            {
+              "col": "base_lv",
+              "label": "需求等級",
+              "value": "0"
+            },
+            {
+              "col": "type_name",
+              "label": "類型",
+              "value": "BONUS"
+            }
+          ]
+        }
+      ],
+      "changed": [
+        {
+          "idParts": [
+            "33555"
+          ],
+          "name": "新年煙火",
+          "fields": [
+            {
+              "col": "name",
+              "label": "名稱",
+              "from": "雲夢蓮子",
+              "to": "新年煙火"
+            },
+            {
+              "col": "summary",
+              "label": "說明",
+              "from": "[活動道具]\\n蓮子發散著超凡的能量，能幫助人們消除心魔。\\n\\n活動道具，活動結束後將統一回收",
+              "to": "[活動道具]\\n拂菻商隊帶來的節慶煙火。\\n\\n活動道具，活動結束後將統一回收"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "33556"
+          ],
+          "name": "糖烤栗子",
+          "fields": [
+            {
+              "col": "name",
+              "label": "名稱",
+              "from": "烤熟栗子",
+              "to": "糖烤栗子"
+            },
+            {
+              "col": "summary",
+              "label": "說明",
+              "from": "[活動道具]\\n剛好是產季，栗子又大又甜，烤熟後香味四溢，入口即化。\\n\\n活動道具，活動結束後將統一回收",
+              "to": "[活動道具]\\n栗子又大又甜，烤熟後香味四溢。\\n\\n活動道具，活動結束後將統一回收"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "52056"
+          ],
+          "name": "朱闕鈴禧",
+          "fields": [
+            {
+              "col": "name",
+              "label": "名稱",
+              "from": "測試道具",
+              "to": "朱闕鈴禧"
+            },
+            {
+              "col": "summary",
+              "label": "說明",
+              "from": "此為測試用物品，無論您從何種管道取得，一經查覺都將回收。",
+              "to": "朱欄映曉，金鈴輕響，\\n雪團般的靈貓端坐簷下，\\n將未說出口的祈願揉進晨風，\\n待第一縷霞光，悄悄照亮萬家心事。"
+            },
+            {
+              "col": "hp",
+              "label": "體力",
+              "from": "0",
+              "to": "4000"
+            },
+            {
+              "col": "mp",
+              "label": "真氣",
+              "from": "0",
+              "to": "800"
+            },
+            {
+              "col": "vit",
+              "label": "根骨",
+              "from": "0",
+              "to": "15"
+            },
+            {
+              "col": "dex",
+              "label": "技巧",
+              "from": "0",
+              "to": "15"
+            },
+            {
+              "col": "atk",
+              "label": "物攻",
+              "from": "0",
+              "to": "200"
+            },
+            {
+              "col": "extra_def",
+              "label": "防禦",
+              "from": "0",
+              "to": "120"
+            },
+            {
+              "col": "magic_def",
+              "label": "護勁",
+              "from": "0",
+              "to": "120"
+            },
+            {
+              "col": "hit",
+              "label": "命中",
+              "from": "0",
+              "to": "100"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "54160"
+          ],
+          "name": "聖裁剛翼",
+          "fields": [
+            {
+              "col": "summary",
+              "label": "說明",
+              "from": "秘寶中的秘寶，裝備後有不可思議的力量，被視為禁忌之力，相傳是域外大能所留下之物。",
+              "to": "[外裝]秘寶中的秘寶，裝備後有不可思議的力量，被視為禁忌之力，相傳是域外大能所留下之物。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "table": "achievements",
+      "label": "成就",
+      "tier": "rich",
+      "counts": {
+        "added": 1,
+        "changed": 0,
+        "removed": 0
+      },
+      "added": [
+        {
+          "idParts": [
+            "30026"
+          ],
+          "name": "遠客共此宵，煙火赴新歲",
+          "fields": [
+            {
+              "col": "name",
+              "label": "名稱",
+              "value": "遠客共此宵，煙火赴新歲"
+            },
+            {
+              "col": "description",
+              "label": "描述",
+              "value": "完成活動任務：煙火流光映新年6次"
+            },
+            {
+              "col": "points",
+              "label": "點數",
+              "value": "0"
+            },
+            {
+              "col": "reward_amount",
+              "label": "獎勵數量",
+              "value": "500"
+            },
+            {
+              "col": "prereq_achievement_id",
+              "label": "前置成就",
+              "value": "0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "table": "compounds",
+      "label": "合成",
+      "tier": "rich",
+      "counts": {
+        "added": 0,
+        "changed": 3,
+        "removed": 0
+      },
+      "changed": [
+        {
+          "idParts": [
+            "10795"
+          ],
+          "name": "愛珀魂珠強化",
+          "fields": [
+            {
+              "col": "mod_prob",
+              "label": "成功率",
+              "from": "[{\"type\":\"ITEM_BONUS_MDEF\",\"min\":10,\"max\":15,\"prob\":200000},{\"type\":\"ITEM_BONUS_MDEF\",\"min\":15,\"max\":20,\"prob\":150000},{…",
+              "to": "[{\"type\":\"ITEM_BONUS_MDEF\",\"min\":10,\"max\":15,\"prob\":200000},{\"type\":\"ITEM_BONUS_MDEF\",\"min\":15,\"max\":20,\"prob\":150000},{…"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "10796"
+          ],
+          "name": "信珀魂珠強化",
+          "fields": [
+            {
+              "col": "mod_prob",
+              "label": "成功率",
+              "from": "[{\"type\":\"ITEM_BONUS_MDEF\",\"min\":15,\"max\":25,\"prob\":180000},{\"type\":\"ITEM_BONUS_MDEF\",\"min\":25,\"max\":30,\"prob\":130000},{…",
+              "to": "[{\"type\":\"ITEM_BONUS_MDEF\",\"min\":15,\"max\":25,\"prob\":180000},{\"type\":\"ITEM_BONUS_MDEF\",\"min\":25,\"max\":30,\"prob\":130000},{…"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "10797"
+          ],
+          "name": "義珀魂珠強化",
+          "fields": [
+            {
+              "col": "mod_prob",
+              "label": "成功率",
+              "from": "[{\"type\":\"ITEM_BONUS_MDEF\",\"min\":20,\"max\":30,\"prob\":150000},{\"type\":\"ITEM_BONUS_MDEF\",\"min\":30,\"max\":40,\"prob\":100000},{…",
+              "to": "[{\"type\":\"ITEM_BONUS_MDEF\",\"min\":20,\"max\":30,\"prob\":150000},{\"type\":\"ITEM_BONUS_MDEF\",\"min\":30,\"max\":40,\"prob\":100000},{…"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "table": "message_options",
+      "label": "對話選項",
+      "tier": "rich",
+      "counts": {
+        "added": 2,
+        "changed": 0,
+        "removed": 0
+      },
+      "added": [
+        {
+          "idParts": [
+            "52",
+            "52732",
+            "1"
+          ],
+          "name": "拔刀相助，義不容辭",
+          "fields": [
+            {
+              "col": "text",
+              "label": "選項文字",
+              "value": "拔刀相助，義不容辭"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "52",
+            "52732",
+            "2"
+          ],
+          "name": "交給東方大哥就可以了",
+          "fields": [
+            {
+              "col": "text",
+              "label": "選項文字",
+              "value": "交給東方大哥就可以了"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "table": "mission_steps",
+      "label": "任務步驟",
+      "tier": "rich",
+      "counts": {
+        "added": 1,
+        "changed": 11,
+        "removed": 3
+      },
+      "added": [
+        {
+          "idParts": [
+            "109",
+            "5"
+          ],
+          "fields": [
+            {
+              "col": "plain_text",
+              "label": "步驟文字",
+              "value": "盆栽的成長指數達到１００嚕"
+            }
+          ]
+        }
+      ],
+      "removed": [
+        {
+          "idParts": [
+            "10734",
+            "8"
+          ],
+          "fields": [
+            {
+              "col": "plain_text",
+              "label": "步驟文字",
+              "value": "敬請期待7"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "10734",
+            "9"
+          ],
+          "fields": [
+            {
+              "col": "plain_text",
+              "label": "步驟文字",
+              "value": "敬請期待8"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "10734",
+            "10"
+          ],
+          "fields": [
+            {
+              "col": "plain_text",
+              "label": "步驟文字",
+              "value": "敬請期待9"
+            }
+          ]
+        }
+      ],
+      "changed": [
+        {
+          "idParts": [
+            "109",
+            "4"
+          ],
+          "fields": [
+            {
+              "col": "plain_text",
+              "label": "步驟文字",
+              "from": "盆栽的成長指數達到１００嚕",
+              "to": "盆栽的成長指數達到８０嚕"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "10126",
+            "2"
+          ],
+          "fields": [
+            {
+              "col": "plain_text",
+              "label": "步驟文字",
+              "from": "協助少年需至峨嵋禁地打倒仙風道長取得奇幻天書給少年",
+              "to": "協助少年需至峨嵋禁地打倒仙風道長取得奇幻天書[item24478×1]給少年"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "10734",
+            "1"
+          ],
+          "fields": [
+            {
+              "col": "plain_text",
+              "label": "步驟文字",
+              "from": "敬請期待0",
+              "to": "到忘憂村找翔"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "10734",
+            "2"
+          ],
+          "fields": [
+            {
+              "col": "plain_text",
+              "label": "步驟文字",
+              "from": "敬請期待1",
+              "to": "與阿凱確認"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "10734",
+            "3"
+          ],
+          "fields": [
+            {
+              "col": "plain_text",
+              "label": "步驟文字",
+              "from": "敬請期待2",
+              "to": "取得新年煙火[item33555×5]交給攻城獅．阿忠"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "10734",
+            "4"
+          ],
+          "fields": [
+            {
+              "col": "plain_text",
+              "label": "步驟文字",
+              "from": "敬請期待3",
+              "to": "找小小"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "10734",
+            "5"
+          ],
+          "fields": [
+            {
+              "col": "plain_text",
+              "label": "步驟文字",
+              "from": "敬請期待4",
+              "to": "找歌姬珮"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "10734",
+            "6"
+          ],
+          "fields": [
+            {
+              "col": "plain_text",
+              "label": "步驟文字",
+              "from": "敬請期待5",
+              "to": "取得糖烤栗子[item33556×5]交給一碟小菜"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "10734",
+            "7"
+          ],
+          "fields": [
+            {
+              "col": "plain_text",
+              "label": "步驟文字",
+              "from": "敬請期待6",
+              "to": "回去向翔回報"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "16033",
+            "8"
+          ],
+          "fields": [
+            {
+              "col": "plain_text",
+              "label": "步驟文字",
+              "from": "打敗探幽曲徑 山匪嘍囉(夜晚才出現)",
+              "to": "到探幽曲徑找義賊，打敗山匪嘍囉"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "16033",
+            "9"
+          ],
+          "fields": [
+            {
+              "col": "plain_text",
+              "label": "步驟文字",
+              "from": "打敗探幽曲徑 山匪頭目",
+              "to": "到探幽曲徑找義賊，打敗山匪嘍囉、山匪頭目"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "table": "missions",
+      "label": "任務",
+      "tier": "rich",
+      "counts": {
+        "added": 0,
+        "changed": 1,
+        "removed": 0
+      },
+      "changed": [
+        {
+          "idParts": [
+            "10734"
+          ],
+          "name": "煙火流光映新年",
+          "fields": [
+            {
+              "col": "name",
+              "label": "名稱",
+              "from": "保留",
+              "to": "煙火流光映新年"
+            },
+            {
+              "col": "help",
+              "label": "說明",
+              "from": "敬請期待",
+              "to": "拂菻商隊抵達中原後，司天監隱士與拂菻國星象學者共同觀測天象，推算太陽曆新歲將至。為慶祝這場跨越地域的太陽曆新歲，忘憂村決定在廣場舉辦跨年煙火會。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "table": "npc",
+      "label": "NPC",
+      "tier": "rich",
+      "counts": {
+        "added": 3,
+        "changed": 2,
+        "removed": 0
+      },
+      "added": [
+        {
+          "idParts": [
+            "12573"
+          ],
+          "name": "峨嵋弟子",
+          "fields": [
+            {
+              "col": "name",
+              "label": "名稱",
+              "value": "峨嵋弟子"
+            },
+            {
+              "col": "level",
+              "label": "等級",
+              "value": "110"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "12574"
+          ],
+          "name": "峨嵋弟子菁英",
+          "fields": [
+            {
+              "col": "name",
+              "label": "名稱",
+              "value": "峨嵋弟子菁英"
+            },
+            {
+              "col": "level",
+              "label": "等級",
+              "value": "110"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "12575"
+          ],
+          "name": "峨嵋大弟子",
+          "fields": [
+            {
+              "col": "name",
+              "label": "名稱",
+              "value": "峨嵋大弟子"
+            },
+            {
+              "col": "level",
+              "label": "等級",
+              "value": "110"
+            }
+          ]
+        }
+      ],
+      "changed": [
+        {
+          "idParts": [
+            "7078"
+          ],
+          "name": "司天監隱士",
+          "fields": [
+            {
+              "col": "name",
+              "label": "名稱",
+              "from": "梧桐",
+              "to": "司天監隱士"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "7874"
+          ],
+          "name": "義賊",
+          "fields": [
+            {
+              "col": "name",
+              "label": "名稱",
+              "from": "汪海生",
+              "to": "義賊"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "table": "npc_strings",
+      "label": "NPC 對話",
+      "tier": "rich",
+      "counts": {
+        "added": 0,
+        "changed": 2,
+        "removed": 0
+      },
+      "changed": [
+        {
+          "idParts": [
+            "30807"
+          ],
+          "name": "司天監隱士",
+          "fields": [
+            {
+              "col": "name",
+              "label": "顯示名",
+              "from": "梧桐",
+              "to": "司天監隱士"
+            }
+          ]
+        },
+        {
+          "idParts": [
+            "30811"
+          ],
+          "name": "拂菻星象學者",
+          "fields": [
+            {
+              "col": "name",
+              "label": "顯示名",
+              "from": "小胖阿智",
+              "to": "拂菻星象學者"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "table": "achievement_targets",
+      "label": "achievement_targets",
+      "tier": "count",
+      "counts": {
+        "added": 1,
+        "changed": 58,
+        "removed": 0
+      }
+    },
+    {
+      "table": "dialogue_edges",
+      "label": "dialogue_edges",
+      "tier": "count",
+      "counts": {
+        "added": 0,
+        "changed": 78430,
+        "removed": 16
+      }
+    },
+    {
+      "table": "dialogue_rewards",
+      "label": "dialogue_rewards",
+      "tier": "count",
+      "counts": {
+        "added": 0,
+        "changed": 667,
+        "removed": 2
+      }
+    },
+    {
+      "table": "doll_frame_images",
+      "label": "doll_frame_images",
+      "tier": "count",
+      "counts": {
+        "added": 5915,
+        "changed": 0,
+        "removed": 0
+      }
+    },
+    {
+      "table": "doll_parts",
+      "label": "doll_parts",
+      "tier": "count",
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "removed": 0
+      },
+      "structural": {
+        "addedColumns": [
+          "sit_frame",
+          "attack_frame"
+        ],
+        "removedColumns": []
+      }
+    },
+    {
+      "table": "item_doll",
+      "label": "item_doll",
+      "tier": "count",
+      "counts": {
+        "added": 2,
+        "changed": 0,
+        "removed": 0
+      }
+    },
+    {
+      "table": "item_images",
+      "label": "item_images",
+      "tier": "count",
+      "counts": {
+        "added": 3,
+        "changed": 1,
+        "removed": 0
+      }
+    },
+    {
+      "table": "map_dims",
+      "label": "map_dims",
+      "tier": "count",
+      "counts": {
+        "added": 0,
+        "changed": 12,
+        "removed": 0
+      }
+    },
+    {
+      "table": "map_event_ops",
+      "label": "map_event_ops",
+      "tier": "count",
+      "counts": {
+        "added": 0,
+        "changed": 37399,
+        "removed": 5
+      }
+    },
+    {
+      "table": "map_events",
+      "label": "map_events",
+      "tier": "count",
+      "counts": {
+        "added": 4,
+        "changed": 6734,
+        "removed": 0
+      }
+    },
+    {
+      "table": "map_images",
+      "label": "map_images",
+      "tier": "count",
+      "counts": {
+        "added": 0,
+        "changed": 5,
+        "removed": 0
+      }
+    },
+    {
+      "table": "map_placements",
+      "label": "map_placements",
+      "tier": "count",
+      "counts": {
+        "added": 16,
+        "changed": 39825,
+        "removed": 0
+      }
+    },
+    {
+      "table": "map_walkability",
+      "label": "map_walkability",
+      "tier": "count",
+      "counts": {
+        "added": 0,
+        "changed": 5,
+        "removed": 0
+      }
+    },
+    {
+      "table": "map_warps",
+      "label": "地圖傳送點",
+      "tier": "count",
+      "counts": {
+        "added": 15,
+        "changed": 5428,
+        "removed": 0
+      }
+    },
+    {
+      "table": "messages",
+      "label": "對話訊息",
+      "tier": "count",
+      "counts": {
+        "added": 0,
+        "changed": 142,
+        "removed": 0
+      }
+    },
+    {
+      "table": "mission_events",
+      "label": "mission_events",
+      "tier": "count",
+      "counts": {
+        "added": 17,
+        "changed": 9402,
+        "removed": 0
+      }
+    },
+    {
+      "table": "mission_refs",
+      "label": "任務關聯",
+      "tier": "count",
+      "counts": {
+        "added": 13,
+        "changed": 2297,
+        "removed": 0
+      }
+    },
+    {
+      "table": "mission_requirements",
+      "label": "mission_requirements",
+      "tier": "count",
+      "counts": {
+        "added": 1,
+        "changed": 2123,
+        "removed": 0
+      }
+    },
+    {
+      "table": "mission_rewards",
+      "label": "mission_rewards",
+      "tier": "count",
+      "counts": {
+        "added": 1,
+        "changed": 1085,
+        "removed": 0
+      }
+    },
+    {
+      "table": "monster_spawns",
+      "label": "monster_spawns",
+      "tier": "count",
+      "counts": {
+        "added": 0,
+        "changed": 11803,
+        "removed": 1
+      }
+    },
+    {
+      "table": "npc_images",
+      "label": "npc_images",
+      "tier": "count",
+      "counts": {
+        "added": 3,
+        "changed": 1,
+        "removed": 0
+      }
+    },
+    {
+      "table": "op_defs",
+      "label": "op_defs",
+      "tier": "count",
+      "counts": {
+        "added": 0,
+        "changed": 26,
+        "removed": 0
+      }
+    },
+    {
+      "table": "trigger_ops",
+      "label": "trigger_ops",
+      "tier": "count",
+      "counts": {
+        "added": 82,
+        "changed": 106661,
+        "removed": 0
+      }
+    }
+  ],
+  "ai": {
+    "model": "claude-opus-5-5",
+    "edited": true,
+    "highlights": [
+      "新活動任務「煙火流光映新年」上線（原本是「保留／敬請期待」佔位）：拂菻商隊抵達中原，司天監隱士和拂菻國星象學者推算太陽曆新歲將至，忘憂村要在廣場辦跨年煙火會。流程：到忘憂村找翔 → 與阿凱確認 → 新年煙火×5 交給攻城獅．阿忠 → 找小小 → 找歌姬珮 → 糖烤栗子×5 交給一碟小菜 → 回去向翔回報",
+      "新成就「遠客共此宵，煙火赴新歲」：完成活動任務「煙火流光映新年」6 次，獎勵魅力值 500",
+      "新背飾「朱闕鈴禧」上線（原本是測試道具的欄位）：體力 4000、真氣 800、根骨 15、技巧 15、物攻 200、防禦 120、護勁 120、命中 100",
+      "新道具「新年鈴禧禮盒」：說明寫開箱有機會拿到全新背飾「朱闕鈴禧」、悠豚載歲、雷羽之翼、冬嵐貓囊、星龍幻影、和服系列外裝和副門派進階書等獎勵",
+      "活動道具改名沿用：雲夢蓮子 → 新年煙火（拂菻商隊帶來的節慶煙火）、烤熟栗子 → 糖烤栗子，兩個都是煙火活動要交的道具，活動結束後統一回收",
+      "新增 NPC：峨嵋弟子、峨嵋弟子菁英、峨嵋大弟子，三隻都是 110 級",
+      "NPC 改名配合活動劇情：梧桐 → 司天監隱士、汪海生 → 義賊、小胖阿智 → 拂菻星象學者（顯示名稱）",
+      "任務步驟調整：盆栽任務在「成長指數達到 100」之前多了一步「成長指數達到 80」；探幽曲徑山匪任務改成先到探幽曲徑找義賊再打山匪嘍囉／山匪頭目，步驟文字也不再註明「夜晚才出現」",
+      "愛珀、信珀、義珀三種魂珠強化修正：最高一級（+35~40，機率 2%）原本給的是防禦，現在跟其他級距一樣是護勁，和配方說明「護勁+10~40」一致；其餘級距與機率沒變",
+      "其他幾十萬筆觸發、對話連結、地圖事件、怪物配置的計數變動屬於建置重新編號，不是玩法改動；另外新增約 5900 張紙娃娃圖框，絕大多數是資料庫這次開始收錄攻擊、坐下動作的圖框，不是新外裝"
+    ],
+    "tables": {
+      "missions": {
+        "mode": "detail",
+        "note": "佔位任務填入內容，新活動「煙火流光映新年」上線"
+      },
+      "mission_steps": {
+        "mode": "detail",
+        "note": "敬請期待0~6 填成煙火活動流程；盆栽任務在 100 之前多一步成長指數 80；探幽曲徑山匪步驟改成找義賊；奇幻天書步驟加上道具連結"
+      },
+      "items": {
+        "mode": "detail",
+        "note": "新背飾朱闕鈴禧、新年鈴禧禮盒、兩個活動道具改名沿用；聖裁剛翼說明加上 [外裝] 標記"
+      },
+      "achievements": {
+        "mode": "detail",
+        "note": "煙火活動新成就，完成任務 6 次"
+      },
+      "npc": {
+        "mode": "detail",
+        "note": "新增三隻 110 級峨嵋弟子系列；梧桐、汪海生改名"
+      },
+      "npc_strings": {
+        "mode": "summary",
+        "note": "配合活動改 NPC 顯示名（司天監隱士、拂菻星象學者）"
+      },
+      "message_options": {
+        "mode": "summary",
+        "note": "新增 2 個對話選項：「拔刀相助，義不容辭」「交給東方大哥就可以了」"
+      },
+      "compounds": {
+        "mode": "summary",
+        "note": "愛珀／信珀／義珀魂珠強化最高一級由防禦改成護勁"
+      },
+      "trigger_ops": {
+        "mode": "summary",
+        "note": "10 萬筆以上建置重排"
+      },
+      "dialogue_edges": {
+        "mode": "summary",
+        "note": "建置重排"
+      },
+      "map_event_ops": {
+        "mode": "summary",
+        "note": "建置重排"
+      },
+      "map_placements": {
+        "mode": "summary",
+        "note": "建置重排"
+      },
+      "map_events": {
+        "mode": "summary",
+        "note": "建置重排"
+      },
+      "map_warps": {
+        "mode": "summary",
+        "note": "建置重排"
+      },
+      "monster_spawns": {
+        "mode": "summary",
+        "note": "建置重排"
+      },
+      "mission_events": {
+        "mode": "summary",
+        "note": "建置重排"
+      },
+      "mission_refs": {
+        "mode": "summary",
+        "note": "建置重排"
+      },
+      "mission_requirements": {
+        "mode": "summary",
+        "note": "建置重排"
+      },
+      "mission_rewards": {
+        "mode": "summary",
+        "note": "建置重排"
+      },
+      "dialogue_rewards": {
+        "mode": "summary",
+        "note": "建置重排"
+      },
+      "messages": {
+        "mode": "summary",
+        "note": "對話訊息小幅調整"
+      },
+      "achievement_targets": {
+        "mode": "summary",
+        "note": "新增 1 筆（新成就），其餘是重新編號"
+      },
+      "doll_frame_images": {
+        "mode": "summary",
+        "note": "新增約 5900 張圖框，絕大多數是開始收錄攻擊、坐下動作，不是新外裝"
+      },
+      "op_defs": {
+        "mode": "summary",
+        "note": "建置調整"
+      }
+    }
+  }
+}
