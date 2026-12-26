@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { CombatTable } from "../combat/combat-table";
+import type { ObtainMap } from "../obtain";
 import { BUILDS } from "@/lib/combat-score/builds";
 import type { CombatEntry, CombatRanking, PanelSummary } from "@/lib/combat-score/ranking-shared";
 
@@ -48,18 +49,19 @@ const ranking: CombatRanking = {
 const build = BUILDS.find((b) => b.id === "bad-blade")!;
 
 describe("CombatTable", () => {
-  it("販售中：有才多一欄；只看販售中時名次照全部裝備排", () => {
-    const saleMap = new Map([[3, { boxItemId: 34401, boxName: "測試禮盒", prob: 0.005, boxCount: 2 }]]);
-    const props = { ranking, rows: ranking.entries, build, highlightId: null, iconMap: new Map() };
-    const { rerender } = render(<CombatTable {...props} />);
+  it("取得標籤在名稱旁、不多一欄；展開列有「哪裡拿」；篩選時名次照全部裝備排", () => {
+    const obtainMap: ObtainMap = new Map([[3, [{ kind: "sale", label: "測試禮盒", href: "/items/34401", prob: 0.005 }]]]);
+    const props = { ranking, rows: ranking.entries, build, highlightId: null, iconMap: new Map(), obtainMap };
+    const { rerender } = render(<CombatTable {...props} topUpIds={new Set([1])} />);
     expect(document.querySelectorAll("thead th")).toHaveLength(6);
-    rerender(<CombatTable {...props} saleMap={saleMap} />);
-    const heads = document.querySelectorAll("thead th");
-    expect(heads).toHaveLength(7);
-    fireEvent.click(screen.getByRole("button", { name: "好馬：為什麼是這個分數" }));
-    expect(document.querySelector<HTMLTableCellElement>("#why-1 td")!.colSpan).toBe(7);
-    expect(screen.getByRole("link", { name: /^測試禮盒/ }).textContent).toBe("測試禮盒0.5% · 共 2 種禮盒");
-    rerender(<CombatTable {...props} saleMap={saleMap} saleOnly />);
+    const rowText = (id: number) => document.querySelector(`tr[data-flip-id="${id}"]`)!.textContent;
+    expect(rowText(3)).toContain("商城0.5%");
+    expect(rowText(2)).not.toContain("商城");
+    expect(rowText(1)).toContain("儲值活動");
+    fireEvent.click(screen.getByRole("button", { name: "差馬：為什麼是這個分數" }));
+    const panelRow = document.getElementById("why-3")!;
+    expect(within(panelRow).getByRole("link", { name: "測試禮盒" }).getAttribute("href")).toBe("/items/34401");
+    rerender(<CombatTable {...props} obtainFilter="sale" />);
     const rows = [...document.querySelectorAll("tbody tr[data-flip-id]")];
     expect(rows).toHaveLength(1);
     expect(rows[0].textContent).toMatch(/^3差馬/);

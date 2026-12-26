@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { getItemsByType, getItemRandsByIds, type RankingItem } from "@/lib/queries/items";
+import { getItemsByType, getItemRandsByIds, getTopUpOrnamentIds, type RankingItem } from "@/lib/queries/items";
 import { packRankingItems } from "@/lib/ranking-payload";
-import { getSaleSourceMap } from "@/lib/queries/mystery";
-import type { SaleSource } from "@/lib/types/mystery";
+import { getObtainMap } from "@/lib/queries/obtain";
+import { isPlaceholderItemName } from "@/lib/placeholder-data";
+import type { ObtainSource } from "@/lib/types/obtain";
 import { getItemIconMap } from "@/lib/queries/images";
 import { resolveRankingPool, type RankingPool } from "@/lib/constants/item-types";
 import { computeCombatRanking, resolveBuild, resolveLevel, type CombatSlotKey } from "@/lib/combat-score/ranking";
@@ -26,9 +27,9 @@ function slotKeyOf(pool: RankingPool): CombatSlotKey {
   return pool.slot === "ORNAMENT_1" ? "ornament1" : pool.slot === "ORNAMENT_2" ? "ornament2" : "ornament3";
 }
 
-/** 只留表上那些裝備的販售來源，不把整份禮盒內容送到瀏覽器。 */
-function pickSale(sale: Map<number, SaleSource>, ids: number[]): Map<number, SaleSource> {
-  return new Map(ids.flatMap((id) => (sale.has(id) ? [[id, sale.get(id)!] as const] : [])));
+/** 只留表上那些裝備的（不把整份資料送到瀏覽器）。 */
+function pick<T>(all: ReadonlyMap<number, T>, ids: number[]): Map<number, T> {
+  return new Map(ids.flatMap((id) => (all.has(id) ? [[id, all.get(id)!] as const] : [])));
 }
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -39,10 +40,11 @@ export default async function RankingPage({ searchParams }: Props) {
   // 舊網址（配方、權重）與明確切到自訂權重時，走原本的權重排行。
   const weightsMode = first(params.mode) === "weights" || params.preset !== undefined || params.weights !== undefined;
 
-  const sale = getSaleSourceMap();
+  const obtain = getObtainMap();
+  const topUp = getTopUpOrnamentIds();
 
   if (weightsMode) {
-    const items: RankingItem[] = getItemsByType(pool.type, pool.slot);
+    const items: RankingItem[] = getItemsByType(pool.type, pool.slot).filter((i) => !isPlaceholderItemName(i.name));
     const rands = getItemRandsByIds(items.map((i) => i.id));
     const iconMap = getItemIconMap(items.map((i) => i.id));
     return (
@@ -53,7 +55,8 @@ export default async function RankingPage({ searchParams }: Props) {
           items={packRankingItems(items)}
           rands={rands}
           iconMap={iconMap}
-          saleMap={pickSale(sale, items.map((i) => i.id))}
+          obtainMap={pick(obtain, items.map((i) => i.id))}
+          topUpIds={items.filter((i) => topUp.has(i.id)).map((i) => i.id)}
           carry={{ build: first(params.build), lv: first(params.lv) }}
           initialBaseId={Number(first(params.base)) || null}
         />
@@ -73,6 +76,7 @@ export default async function RankingPage({ searchParams }: Props) {
   // 同名、同等級、屬性完全一樣的不同編號（活動版等）只列一件（留基準線／標記的那件，否則編號小的）。
   const keep = new Set([ranking.referenceItemId, highlightId, baseId]);
   const seen = new Map<string, number>();
+  const merged = new Map<number, ObtainSource[]>();
   const entries = ranking.entries
     .filter((e) => e.gain > 0 || keep.has(e.id))
     .filter((e) => {
@@ -82,9 +86,10 @@ export default async function RankingPage({ searchParams }: Props) {
         seen.set(key, e.id);
         return true;
       }
-      // 留下來的那件沒在賣、同款的這件有：販售資訊算在留下來的那件上。
-      if (sale.has(e.id) && !sale.has(other)) sale.set(other, sale.get(e.id)!);
-      return keep.has(e.id) && !keep.has(other);
+      // 同款的另一個編號拿得到、列出來的這件查不到：管道算在列出來的這件上。
+      if (keep.has(e.id) && !keep.has(other)) return true;
+      if (!obtain.has(other) && !merged.has(other) && obtain.has(e.id)) merged.set(other, obtain.get(e.id)!);
+      return false;
     });
   const iconMap = getItemIconMap([...entries.map((e) => e.id), ...ranking.reference.gear.map((g) => g.id)]);
 
@@ -97,7 +102,8 @@ export default async function RankingPage({ searchParams }: Props) {
         highlightId={highlightId}
         baseId={baseId}
         iconMap={iconMap}
-        saleMap={pickSale(sale, entries.map((e) => e.id))}
+        obtainMap={new Map([...pick(obtain, entries.map((e) => e.id)), ...merged])}
+        topUpIds={entries.filter((e) => topUp.has(e.id)).map((e) => e.id)}
       />
     </div>
   );

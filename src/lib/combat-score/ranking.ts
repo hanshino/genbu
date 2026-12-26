@@ -26,7 +26,7 @@ import {
   type ScoreContext,
 } from "./reference";
 import { getEquipment, getMonsterStats, getScoreSkills } from "@/lib/queries/combat-score";
-import { getItemRandsByIds } from "@/lib/queries/items";
+import { getItemRandsByIds, getTopUpOrnamentIds } from "@/lib/queries/items";
 import { groupRandsByItemId } from "@/lib/scoring/pool";
 import type { ScoreSkillDef } from "./builds";
 import type { MonsterStats } from "./reference";
@@ -70,7 +70,10 @@ function prepare(build: BuildDef, level: number): Prepared {
     const rands = groupRandsByItemId(getItemRandsByIds(items.map((i) => i.id)));
     candidates[spec.key] = items.map((it) => toGearItem(it, rands.get(it.id) ?? [], spec.role));
   }
-  const reference = referenceLoadout(ctx, candidates);
+  // 建議配置是「還沒有裝備照這套買」：儲值活動飾品買不到，不列入。
+  const topUp = getTopUpOrnamentIds();
+  const buyable = Object.fromEntries(Object.entries(candidates).map(([k, items]) => [k, items.filter((i) => !topUp.has(i.id))]));
+  const reference = referenceLoadout(ctx, buyable);
   const ref = evaluate(ctx, reference);
   const p1 = ctx.skills.find((s) => s.name === ref.skill)?.skill.funcHitP1 || 100;
   const band = targetBandOf(shared.monsters, level);
@@ -79,7 +82,7 @@ function prepare(build: BuildDef, level: number): Prepared {
     const without = { ...reference, [spec.key]: undefined };
     const empty = evaluate(ctx, without).damage;
     let best = empty;
-    for (const item of candidates[spec.key] ?? []) best = Math.max(best, evaluate(ctx, { ...without, [spec.key]: item }).damage);
+    for (const item of buyable[spec.key] ?? []) best = Math.max(best, evaluate(ctx, { ...without, [spec.key]: item }).damage);
     slotBestGain[spec.key] = ref.damage > 0 ? (best - empty) / ref.damage : 0;
   }
   const out: Prepared = {
