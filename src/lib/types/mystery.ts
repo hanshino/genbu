@@ -49,6 +49,8 @@ export interface MysterySource {
   boxIcon: EntityImage | null;
   /** 商城現在的單買價（購物金）；沒在賣為 null。 */
   saleGp: number | null;
+  /** 推出年份；查不到為 null。 */
+  year: number | null;
   mysteryId: number;
   seq: number;
   qty: number;

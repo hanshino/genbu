@@ -59,6 +59,7 @@ import {
 } from "@/components/items/box-sections";
 import { BoxJackpots, MysteryContentsSection, MysterySourcesSection } from "@/components/items/mystery-sections";
 import { SaleBadge } from "@/components/items/sale-badge";
+import { getBoxYear } from "@/lib/box-years";
 import { getSalePrice } from "@/lib/shop-sale";
 import { ItemSectionGroup, summarizeSourceRoutes } from "@/components/items/item-section-group";
 import { MarketPriceSection } from "@/components/items/market-price-section";
@@ -181,6 +182,7 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
         cover={cover}
         fallbackIcon={fallbackIcon}
         titleBadge={salePrice != null && <SaleBadge gp={salePrice} />}
+        releaseYear={getBoxYear(item.id)}
         titleNote={mysteryContents && <BoxJackpots contents={mysteryContents} />}
       />
 
