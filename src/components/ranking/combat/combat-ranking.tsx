@@ -7,6 +7,7 @@ import { BUILD_CATEGORIES, BUILDS, CATEGORY_DEFAULT_BUILD, type BuildCategory } 
 import { COMBAT_LEVELS, COMBAT_SLOTS, type CombatRanking, type CombatSlotKey } from "@/lib/combat-score/ranking-shared";
 import type { RankingPool } from "@/lib/constants/item-types";
 import type { EntityImage } from "@/lib/queries/images";
+import type { SaleSource } from "@/lib/types/mystery";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -17,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { ReferenceCard } from "./reference-card";
 import { CombatTable } from "./combat-table";
 import { BaseBar, replaceBaseParam } from "../base-pin";
+import { SaleFilter, useSaleOnly } from "../sale-source";
 import { fmt, sectLabel } from "./format";
 
 interface Props {
@@ -28,6 +30,8 @@ interface Props {
   /** 網址帶的基準（伺服器確認過在這張表上；null = 建議配置那件）。 */
   baseId: number | null;
   iconMap: Map<number, EntityImage>;
+  /** 商城販售中的禮盒開得到的裝備。 */
+  saleMap: Map<number, SaleSource>;
 }
 
 /** 部位 key → 網址的 type / slot。 */
@@ -39,7 +43,7 @@ const SLOT_PARAMS: Record<CombatSlotKey, { type: string; slot: string | null }> 
   ornament3: { type: "ORNAMENT", slot: "ORNAMENT_3" },
 };
 
-export function CombatRankingView({ ranking, zeroCount, pool, highlightId, baseId: urlBaseId, iconMap }: Props) {
+export function CombatRankingView({ ranking, zeroCount, pool, highlightId, baseId: urlBaseId, iconMap, saleMap }: Props) {
   const router = useRouter();
   const search = useSearchParams();
   const [pending, startTransition] = useTransition();
@@ -92,6 +96,10 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, baseI
       ranking.entries.filter((e) => (e.level >= minLv && e.level <= maxLv) || e.id === highlightId || e.id === baseEntry?.id),
     [ranking.entries, minLv, maxLv, highlightId, baseEntry?.id],
   );
+
+  const [saleOnly, setSaleOnly] = useSaleOnly();
+  const saleCount = rows.filter((e) => saleMap.has(e.id)).length;
+  const filtering = saleOnly && saleMap.size > 0;
 
   const controls = (
     <div className="grid grid-cols-2 gap-x-3 gap-y-3 md:grid-cols-1">
@@ -180,7 +188,7 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, baseI
           <RankingModeSwitch
             mode="combat"
             pool={pool}
-            carry={{ build: ranking.buildId, lv: String(ranking.level), base: baseEntry ? String(baseEntry.id) : undefined }}
+            carry={{ build: ranking.buildId, lv: String(ranking.level), base: baseEntry ? String(baseEntry.id) : undefined, sale: saleOnly }}
           />
         </div>
         {controls}
@@ -237,6 +245,7 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, baseI
             />
           </div>
         </div>
+        {saleMap.size > 0 && <SaleFilter pressed={saleOnly} count={saleCount} onChange={setSaleOnly} />}
         {baseEntry && (
           <BaseBar
             name={baseEntry.name}
@@ -247,8 +256,8 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, baseI
         )}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5">
           <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
-            {pending ? "重新計算中" : `${rows.length} 件`}
-            {!pending && zeroCount > 0 && <span>，另有 {zeroCount} 件對這個流派沒有幫助</span>}
+            {pending ? "重新計算中" : filtering ? `${saleCount} 件，商城現在賣的禮盒開得到` : `${rows.length} 件`}
+            {!pending && !filtering && zeroCount > 0 && <span>，另有 {zeroCount} 件對這個流派沒有幫助</span>}
           </p>
           <ul className="flex items-center gap-4 text-xs text-muted-foreground" aria-label="長條圖例">
             <li className="flex items-center gap-1.5">
@@ -266,9 +275,9 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, baseI
           </ul>
         </div>
         <div className={cn("transition-opacity duration-200", pending && "opacity-50")} aria-busy={pending}>
-          {rows.length === 0 ? (
+          {(filtering ? saleCount : rows.length) === 0 ? (
             <div className="rounded-lg border border-dashed border-border/60 px-4 py-10 text-center text-sm text-muted-foreground">
-              這個等級範圍沒有對 {build.label} 有幫助的裝備
+              這個等級範圍沒有{filtering && "販售中、"}對 {build.label} 有幫助的裝備
             </div>
           ) : (
             <CombatTable
@@ -279,12 +288,14 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, baseI
               baseId={baseId}
               onBaseChange={changeBase}
               iconMap={iconMap}
+              saleMap={saleMap}
+              saleOnly={filtering}
             />
           )}
         </div>
         <p className="text-xs leading-relaxed text-muted-foreground">
           差幾 % = 其他部位照建議配置，{COMBAT_SLOTS.find((s) => s.key === ranking.slotKey)?.label}換成這件，每下期望傷害比
-          {baseEntry ? "基準那件" : "建議配置那件"}多或少多少；按每列的圖釘可以改用那件當基準。只算輸出：假設打得中（命中不加分），不算防禦、體力、被動、強化、鑲嵌；公式為個人整理，僅供參考。
+          {baseEntry ? "基準那件" : "建議配置那件"}多或少多少；按每列的圖釘可以改用那件當基準。只算輸出：假設打得中（命中不加分），不算防禦、體力、被動、強化、鑲嵌；「販售中」依客戶端的商城清單，每次改版更新；公式為個人整理，僅供參考。
         </p>
       </section>
     </div>

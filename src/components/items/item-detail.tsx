@@ -12,11 +12,15 @@ interface ItemDetailProps {
   maxValues?: Record<string, number>;
   cover?: EquipmentImage | null;
   fallbackIcon?: EntityImage | null;
+  /** 名稱旁的額外標籤（販售中）。 */
+  titleBadge?: React.ReactNode;
+  /** 名稱下面那一行（禮盒的大獎）。 */
+  titleNote?: React.ReactNode;
 }
 
 const formatSigned = (value: number) => (value > 0 ? `+${value}` : String(value));
 
-export function ItemDetail({ item, maxValues, cover, fallbackIcon }: ItemDetailProps) {
+export function ItemDetail({ item, maxValues, cover, fallbackIcon, titleBadge, titleNote }: ItemDetailProps) {
   const attributes = displayableAttributeKeys
     .map((key) => ({ key, label: itemAttributeNames[key] ?? key, value: item[key] }))
     .filter((row) => row.value !== 0);
@@ -43,7 +47,9 @@ export function ItemDetail({ item, maxValues, cover, fallbackIcon }: ItemDetailP
             {item.type && (
               <Badge variant="secondary">{ITEM_TYPE_LABELS[item.type] ?? item.type}</Badge>
             )}
+            {titleBadge}
           </div>
+          {titleNote}
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <span className="font-mono">#{item.id}</span>
             <span>等級 {item.level}</span>

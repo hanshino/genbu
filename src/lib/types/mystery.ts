@@ -47,8 +47,20 @@ export interface MysterySource {
   boxItemId: number;
   boxName: string | null;
   boxIcon: EntityImage | null;
+  /** 商城現在的單買價（購物金）；沒在賣為 null。 */
+  saleGp: number | null;
   mysteryId: number;
   seq: number;
   qty: number;
   prob: number;
+}
+
+/** 商城現在賣的禮盒裡，開得到某件道具的那一盒（機率最高的）。 */
+export interface SaleSource {
+  boxItemId: number;
+  boxName: string;
+  /** 開一次抽中的機率（同一盒不同數量加總）。 */
+  prob: number;
+  /** 販售中、開得到它的禮盒總共幾種。 */
+  boxCount: number;
 }
