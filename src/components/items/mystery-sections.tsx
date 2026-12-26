@@ -28,6 +28,13 @@ export function formatDrop(info: Pick<MysteryBoxInfo, "minDrop" | "maxDrop">): s
 
 const HIDDEN_NOTE = "此寶箱內容由伺服器決定，客戶端資料未公開";
 
+function contentsNote({ hasData, announcedOn }: MysteryBoxInfo): string | undefined {
+  if (!hasData) return undefined;
+  return announcedOn
+    ? `機率取自官方網站 ${announcedOn} 的公告。公告只寫道具名稱，遇到同名道具時連結可能指到另一件。`
+    : "機率為單次抽取的機率，依客戶端資料計算；每次開出多樣時，每一樣各自依此機率抽出。";
+}
+
 function entryName(e: MysteryEntry): { node: React.ReactNode; text: string; icon: React.ReactNode } {
   if (e.rewardType === "item") {
     const name = e.itemName ?? `道具 #${e.refId}`;
@@ -108,11 +115,7 @@ export function MysteryContentsSection({ contents }: { contents: MysteryBoxConte
       title="開啟可能獲得（隨機）"
       count={info.hasData ? `${contents.entries.length} 項` : "未公開"}
       highlight={info.hasData ? formatDrop(info) : null}
-      note={
-        info.hasData
-          ? "機率為單次抽取的機率，依客戶端資料計算；每次開出多樣時，每一樣各自依此機率抽出。"
-          : undefined
-      }
+      note={contentsNote(info)}
     >
       <MysteryBody contents={contents} />
     </ItemSubSection>

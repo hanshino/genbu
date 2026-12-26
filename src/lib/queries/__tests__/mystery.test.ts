@@ -3,6 +3,7 @@ import { getMysteryBoxInfo, getMysteryContents, getMysterySources } from "../mys
 import { formatDrop, formatProb } from "@/components/items/mystery-sections";
 import type { MysteryBoxContents } from "@/lib/types/mystery";
 import { getDb } from "@/lib/db";
+import { announcedBoxIds, getAnnouncedBox } from "@/lib/official-box-odds";
 
 const byName = (c: MysteryBoxContents, name: string) => c.entries.find((e) => e.itemName === name);
 
@@ -63,12 +64,11 @@ describe("隨機寶箱內容", () => {
     expect(c.entries[0].contents).not.toBeNull(); // 24059 → 27157 紅包 → 表 4
   });
 
-  it("32862、34394：has_data = 0，沒有內容", () => {
-    for (const id of [32862, 34394]) {
-      const c = getMysteryContents(id)!;
-      expect(c.info.hasData).toBe(false);
-      expect(c.entries).toEqual([]);
-    }
+  it("32862：客戶端沒有表、官方也沒公告，沒有內容", () => {
+    const c = getMysteryContents(32862)!;
+    expect(c.info.hasData).toBe(false);
+    expect(c.info.announcedOn).toBeNull();
+    expect(c.entries).toEqual([]);
   });
 
   it("不是隨機寶箱的道具回傳 null", () => {
@@ -100,5 +100,50 @@ describe("可從這些寶箱開出", () => {
     const byTable = new Map<number, Set<number>>();
     for (const r of rows) byTable.set(r.mysteryId, (byTable.get(r.mysteryId) ?? new Set()).add(r.boxItemId));
     expect([...byTable.values()].some((s) => s.size > 1)).toBe(true);
+  });
+});
+
+describe("官方公告的禮盒機率", () => {
+  it("34401 新年鈴禧禮盒：27 項、每次 1 樣，照公告的機率", () => {
+    const c = getMysteryContents(34401)!;
+    expect(c.info).toMatchObject({ hasData: true, announcedOn: "2026-12-23", entries: 27 });
+    expect(formatDrop(c.info)).toBe("每次開出 1 樣");
+    expect(c.entries).toHaveLength(27);
+    expect(c.entries.find((e) => e.refId === 28986)).toMatchObject({ qty: 15, prob: 0.105 });
+    const probs = c.entries.map((e) => e.prob);
+    expect(probs).toEqual([...probs].sort((a, b) => b - a));
+  });
+
+  it("每一盒：道具都在 DB、機率合計 100%（公告四捨五入差 0.01%）", () => {
+    expect(announcedBoxIds.length).toBeGreaterThan(90);
+    for (const id of announcedBoxIds) {
+      const c = getMysteryContents(id, 1)!;
+      expect(c.entries.length, `${id}`).toBeGreaterThan(0);
+      expect(c.entries.filter((e) => e.itemName == null), `${id}`).toEqual([]);
+      const sum = c.entries.reduce((n, e) => n + e.prob, 0);
+      expect(Math.abs(sum - 1), `${id}`).toBeLessThan(0.00011);
+    }
+  });
+
+  it("客戶端已經有表的盒子不收（有的話重跑 npm run sync:boxes）", () => {
+    const { ids } = getDb()
+      .prepare(`SELECT json_group_array(box_item_id) AS ids FROM v_item_mystery WHERE has_data = 1`)
+      .get() as { ids: string };
+    const client = new Set(JSON.parse(ids) as number[]);
+    expect(announcedBoxIds.filter((id) => client.has(id))).toEqual([]);
+  });
+
+  it("公告用英雄舊名的符令對到現在的道具（李大嘴符令 → 食魔星符令）", () => {
+    expect(byName(getMysteryContents(33998)!, "食魔星符令")).toMatchObject({ refId: 33004, qty: 5, prob: 0.015 });
+  });
+
+  it("反查和正查一致：公告裡的每一項都查得到來源", () => {
+    for (const id of announcedBoxIds.slice(-5)) {
+      for (const e of getAnnouncedBox(id)!.entries) {
+        expect(getMysterySources(e.itemId)).toContainEqual(
+          expect.objectContaining({ boxItemId: id, seq: e.seq, qty: e.qty, prob: e.prob }),
+        );
+      }
+    }
   });
 });

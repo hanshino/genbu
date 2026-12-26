@@ -17,7 +17,9 @@ function columnsOf(db: Database.Database): string[] {
 }
 
 function forgetCachedConnection(): void {
-  delete (globalThis as { _userDb?: Database.Database })._userDb;
+  const cached = globalThis as { _userDb?: Database.Database };
+  cached._userDb?.close(); // 沒關的話 Windows 不讓刪暫存目錄
+  delete cached._userDb;
 }
 
 beforeAll(() => {
