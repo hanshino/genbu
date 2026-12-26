@@ -202,6 +202,7 @@ function SourceRow({ group: { first, seqs, total } }: { group: SourceGroup }) {
       <ItemIcon image={first.boxIcon} alt={name} className="size-6 self-center" />
       <span className="font-medium">{name}</span>
       {first.saleGp != null && <SaleBadge gp={first.saleGp} />}
+      {first.year != null && <span className="text-xs text-muted-foreground"><span className="font-mono tabular-nums">{first.year}</span> 年</span>}
       <span className="font-mono text-xs text-muted-foreground">#{first.boxItemId}</span>
       <span className="font-mono text-xs text-muted-foreground">{qtyRange(seqs)}</span>
       <span className="ml-auto font-mono text-sm tabular-nums">
@@ -232,15 +233,18 @@ export function MysterySourcesSection({ sources }: { sources: MysterySource[] })
   if (sources.length === 0) return null;
   const groups = groupSources(sources);
   const onSale = groups.filter((g) => g.first.saleGp != null);
-  const rest = groups.filter((g) => g.first.saleGp == null);
-  const top = (onSale[0] ?? groups[0]).first;
+  // 沒在賣的新的排前面：越新的越可能還有人賣；查不到年份的排最後，同年照機率。
+  const rest = groups
+    .filter((g) => g.first.saleGp == null)
+    .sort((a, b) => (b.first.year ?? 0) - (a.first.year ?? 0));
+  const top = (onSale[0] ?? rest[0]).first;
   const topName = top.boxName ?? `道具 #${top.boxItemId}`;
   return (
     <ItemSubSection
       title="可從這些寶箱開出（隨機）"
       count={onSale.length > 0 ? `販售中 ${onSale.length} 種` : `${groups.length} 種`}
-      highlight={onSale.length > 0 ? `${topName} ${formatProb(onSale[0].total)}` : topName}
-      note="機率為開啟一次時抽中此道具的機率；同一寶箱可開出不同數量時，另列各數量的機率並加總。「販售中」依客戶端的商城清單，每次改版更新；沒標的寶箱仍可能從活動、任務或市集取得。"
+      highlight={onSale.length > 0 ? `${topName} ${formatProb(onSale[0].total)}` : top.year ? `${topName}（${top.year}）` : topName}
+      note="機率為開啟一次時抽中此道具的機率；同一寶箱可開出不同數量時，另列各數量的機率並加總。「販售中」依客戶端的商城清單，每次改版更新；年份是官方公告第一次提到的時間，查不到的不標。沒在賣的寶箱仍可能從活動、任務或市集取得。"
     >
       <SourceList groups={onSale.length > 0 ? onSale : rest} />
       {onSale.length > 0 && rest.length > 0 && (

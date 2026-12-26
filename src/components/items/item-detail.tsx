@@ -16,11 +16,13 @@ interface ItemDetailProps {
   titleBadge?: React.ReactNode;
   /** 名稱下面那一行（禮盒的大獎）。 */
   titleNote?: React.ReactNode;
+  /** 禮盒推出的年份。 */
+  releaseYear?: number | null;
 }
 
 const formatSigned = (value: number) => (value > 0 ? `+${value}` : String(value));
 
-export function ItemDetail({ item, maxValues, cover, fallbackIcon, titleBadge, titleNote }: ItemDetailProps) {
+export function ItemDetail({ item, maxValues, cover, fallbackIcon, titleBadge, titleNote, releaseYear }: ItemDetailProps) {
   const attributes = displayableAttributeKeys
     .map((key) => ({ key, label: itemAttributeNames[key] ?? key, value: item[key] }))
     .filter((row) => row.value !== 0);
@@ -52,6 +54,7 @@ export function ItemDetail({ item, maxValues, cover, fallbackIcon, titleBadge, t
           {titleNote}
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <span className="font-mono">#{item.id}</span>
+            {releaseYear != null && <span>{releaseYear} 年推出</span>}
             <span>等級 {item.level}</span>
             <span>重量 {item.weight}</span>
             {item.value > 0 && <span>販售價 {item.value}</span>}

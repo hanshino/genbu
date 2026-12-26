@@ -7,6 +7,9 @@
 // 同時產出 src/data/shop-sale.json：商城現在賣的隨機禮盒與價格，取自客戶端的商城清單
 // （shopcity.ini，每次改版會換；讀 ../tthol-core/go/gamedata/shopcity.json）。
 //
+// 還有 src/data/box-years.json：禮盒推出的年份，取自官方公告第一次提到它的日期
+// （emulator 的 go/tools/shop/box-years.json）。查不到的不列，不用編號猜。
+//
 // 不帶進來的：`added`（emulator 自訂的獎項，官方沒有）和 guessed-boxes.json（猜測表）。
 
 import fs from "node:fs";
@@ -22,6 +25,10 @@ const SOURCE = path.resolve(
 const OUT = path.join(ROOT, "src", "data", "official-box-odds.json");
 const SHOP = path.resolve(ROOT, "..", "tthol-core", "go", "gamedata", "shopcity.json");
 const SHOP_OUT = path.join(ROOT, "src", "data", "shop-sale.json");
+const YEARS = path.resolve(ROOT, "..", "tthol-emulator", "go", "tools", "shop", "box-years.json");
+const YEARS_OUT = path.join(ROOT, "src", "data", "box-years.json");
+/** 舊禮盒的機率表是 2023 年以後才補公告的：只有機率表日期時，跟編號最近的禮盒差超過這麼多天就不採用。 */
+const TRUST_DAYS = 400;
 const TOTAL = 10000;
 
 const db = new Database(path.join(ROOT, "tthol.sqlite"), { readonly: true });
@@ -81,6 +88,22 @@ for (const row of shop.rows) {
 if (sale.size === 0) errors.push("商城清單裡沒有任何隨機禮盒");
 for (const [id, { num }] of sale) if (num !== 1) errors.push(`商城的 #${id} 只有 ${num} 入，沒有單買價`);
 
+const mentions = new Map(Object.entries(JSON.parse(fs.readFileSync(YEARS, "utf8")).dates).map(([id, d]) => [Number(id), d]));
+const releases = new Map(mentions);
+for (const [key, box] of Object.entries(boxes)) {
+  const id = Number(key);
+  if (!box.date) continue;
+  const seen = mentions.get(id);
+  if (seen) {
+    if (box.date < seen) releases.set(id, box.date);
+    continue;
+  }
+  const near = [...mentions.keys()].reduce((a, b) => (Math.abs(b - id) < Math.abs(a - id) ? b : a));
+  const days = Math.abs(Date.parse(box.date) - Date.parse(mentions.get(near))) / 86_400_000;
+  if (days <= TRUST_DAYS) releases.set(id, box.date);
+}
+for (const id of releases.keys()) if (!boxInfo.get(id)) errors.push(`box-years.json 的 #${id}：DB 裡沒有這個隨機禮盒`);
+
 if (errors.length > 0) {
   console.error(`沒有寫入，先處理這些：\n${errors.map((e) => `  - ${e}`).join("\n")}`);
   process.exit(1);
@@ -101,3 +124,9 @@ fs.writeFileSync(
   `{\n  "_source": ${JSON.stringify(saleSource)},\n  "code": ${JSON.stringify(shop.control.code)},\n  "boxes": {\n${saleLines.join(",\n")}\n  }\n}\n`,
 );
 console.log(`${path.relative(ROOT, SHOP_OUT)}：販售中 ${sale.size} 種（清單 ${shop.control.code}）`);
+
+const yearLines = [...releases].sort((a, b) => a[0] - b[0]).map(([id, date]) => `    "${id}": ${date.slice(0, 4)}`);
+const yearSource =
+  "禮盒推出的年份，由 scripts/sync-official-box-odds.mjs 從官方公告第一次提到它的日期產生，不要手改。查不到的不列。";
+fs.writeFileSync(YEARS_OUT, `{\n  "_source": ${JSON.stringify(yearSource)},\n  "years": {\n${yearLines.join(",\n")}\n  }\n}\n`);
+console.log(`${path.relative(ROOT, YEARS_OUT)}：${releases.size} 種有年份`);

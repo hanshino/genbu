@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { getTopUpOrnamentIds } from "@/lib/queries/items";
 import { BUILDS } from "../builds";
 import { COMBAT_LEVELS, computeCombatRanking, resolveBuild, resolveLevel } from "../ranking";
 
@@ -52,8 +53,12 @@ describe.skipIf(!hasDb)("computeCombatRanking（真實 tthol.sqlite）", () => {
     expect(vit.reference.gear.find((g) => g.slot === "horse")?.lowImpact).toBe(false);
   });
 
-  it("21 個流派、五個部位都算得出來且有正分的裝備", () => {
+  it("21 個流派、五個部位都算得出來且有正分的裝備；建議配置不用儲值活動飾品（但還是算得出分數）", () => {
+    const topUp = getTopUpOrnamentIds();
+    expect(computeCombatRanking(build, 200, "ornament2").entries.some((e) => topUp.has(e.id) && e.gain > 0)).toBe(true);
     for (const b of BUILDS) {
+      const { gear } = computeCombatRanking(b, 200, "horse").reference;
+      expect(gear.some((g) => topUp.has(g.id)), b.id).toBe(false);
       for (const slot of ["horse", "wing", "ornament1", "ornament2", "ornament3"] as const) {
         const x = computeCombatRanking(b, 200, slot);
         expect(x.reference.damage, `${b.id} ${slot}`).toBeGreaterThan(0);

@@ -6,4 +6,3 @@
  */
 export const COLLAPSE_SM = "w-0 px-0 sm:w-12 sm:px-2";
 export const COLLAPSE_MD = "w-0 px-0 md:w-11 md:px-2";
-export const COLLAPSE_XL = "w-0 px-0 xl:w-[9.5rem] xl:px-2";

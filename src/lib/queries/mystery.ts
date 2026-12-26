@@ -1,5 +1,6 @@
 import { getDb } from "@/lib/db";
 import { announcedBoxesContaining, getAnnouncedBox } from "@/lib/official-box-odds";
+import { getBoxYear } from "@/lib/box-years";
 import { getSalePrice, onSaleBoxIds } from "@/lib/shop-sale";
 import { getItemIconMap } from "@/lib/queries/images";
 import type { MysteryBoxContents, MysteryBoxInfo, MysteryEntry, MysterySource, SaleSource } from "@/lib/types/mystery";
@@ -156,7 +157,7 @@ export function getMysterySources(itemId: number): MysterySource[] {
        WHERE m.reward_type = 'item' AND m.ref_id = ?
        ORDER BY m.prob DESC, v.box_item_id, m.seq`,
     )
-    .all(itemId) as Omit<MysterySource, "boxIcon" | "saleGp">[];
+    .all(itemId) as Omit<MysterySource, "boxIcon" | "saleGp" | "year">[];
   const announced = announcedBoxesContaining(itemId);
   const infos = getMysteryBoxInfoMap(announced.map((a) => a.boxItemId));
   for (const { boxItemId, seq, qty, prob } of announced) {
@@ -166,7 +167,7 @@ export function getMysterySources(itemId: number): MysterySource[] {
   }
   rows.sort((a, b) => b.prob - a.prob || a.boxItemId - b.boxItemId || a.seq - b.seq);
   const icons = getItemIconMap(rows.map((r) => r.boxItemId));
-  return rows.map((r) => ({ ...r, boxIcon: icons.get(r.boxItemId) ?? null, saleGp: getSalePrice(r.boxItemId) }));
+  return rows.map((r) => ({ ...r, boxIcon: icons.get(r.boxItemId) ?? null, saleGp: getSalePrice(r.boxItemId), year: getBoxYear(r.boxItemId) }));
 }
 
 /** 商城現在賣的隨機禮盒開得到哪些道具（道具 id → 機率最高的那一盒）。 */
