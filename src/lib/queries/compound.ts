@@ -457,8 +457,9 @@ export function getAllCompoundGroupsWithStats(): CompoundGroupStats[] {
 }
 
 /**
- * 給定一個 itemId，回傳「以此物品為主材料」的所有煉化配方。
+ * 給定一個 itemId，回傳把它當材料消耗（主材料或副材料）的所有煉化配方，一條配方一筆。
  * 用於「這個道具能煉化什麼」的反查（item detail 頁的「煉化用途」段落）。
+ * ITEM_COMPOUND_EQUIPMENT 的 material_items 是裝備槽代碼 1–5、不是道具 id，只比主材料。
  */
 export function getCompoundUsesForItem(itemId: number): CompoundUse[] {
   const db = getDb();
@@ -467,9 +468,13 @@ export function getCompoundUsesForItem(itemId: number): CompoundUse[] {
       `SELECT ${ENRICHED_COMPOUND_SELECT}
        FROM ${ENRICHED_COMPOUND_FROM}
        WHERE c.material_core_id = ?
+          OR (c.type <> 'ITEM_COMPOUND_EQUIPMENT' AND EXISTS (
+                SELECT 1
+                FROM json_each(CASE WHEN json_valid(c.material_items) THEN c.material_items END) m
+                WHERE json_extract(m.value, '$.id') = ?))
        ORDER BY g.id NULLS LAST, c.id`,
     )
-    .all(itemId) as EnrichedCompoundRow[];
+    .all(itemId, itemId) as EnrichedCompoundRow[];
   return enrichCompoundRows(rows);
 }
 

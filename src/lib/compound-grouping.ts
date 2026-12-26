@@ -1,4 +1,39 @@
-import type { CompoundUse } from "@/lib/queries/compound";
+import type { CompoundMaterial, CompoundUse } from "@/lib/queries/compound";
+
+/**
+ * 以某個道具的視角拆一條配方的材料：它用掉幾個、主材料是誰、其他副材料有哪些。
+ * main 只在主材料是「別的道具」時有值；同一個副材料分好幾格的合併成一筆。
+ */
+export function splitMaterialsForItem(use: CompoundUse, itemId: number) {
+  // 裝備配方的副材料是槽位代碼，數字就算撞到 itemId 也不是這個道具
+  const isEquipment = use.type === "ITEM_COMPOUND_EQUIPMENT";
+  const core = use.coreMaterial?.id === itemId ? use.coreMaterial : null;
+  const own = core ? [core] : [];
+  const others = new Map<number, CompoundMaterial>();
+  for (const side of use.sideMaterials) {
+    if (!isEquipment && side.id === itemId) {
+      own.push(side);
+      continue;
+    }
+    const prev = others.get(side.id);
+    others.set(side.id, prev ? { ...side, amount: sumAmounts([prev, side]) } : side);
+  }
+  return {
+    ownAmount: sumAmounts(own),
+    main: core ? null : use.coreMaterial,
+    others: [...others.values()],
+  };
+}
+
+/** 任一筆數量未知，合計就是未知。 */
+function sumAmounts(materials: CompoundMaterial[]): number | null {
+  let total = 0;
+  for (const m of materials) {
+    if (m.amount == null) return null;
+    total += m.amount;
+  }
+  return total;
+}
 
 /**
  * 將配方按 groupName 分組；沒有 group 的歸到「未分類」並擺在最後。

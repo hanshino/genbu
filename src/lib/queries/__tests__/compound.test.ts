@@ -187,8 +187,71 @@ describe("getCompoundUsesForItem", () => {
     expect(recipe?.outputs[0].label).not.toMatch(/^#?\d+$/);
   });
 
-  it("returns [] for items not used as core material", () => {
+  it("returns [] for items not used as any material", () => {
     expect(getCompoundUsesForItem(999999)).toEqual([]);
+  });
+});
+
+// 副材料用途（material_items）。筆數用 JS 解析整張表獨立計算，不靠被測的 SQL。
+describe("getCompoundUsesForItem：副材料", () => {
+  const allRows = () =>
+    getDb()
+      .prepare(`SELECT id, type, material_core_id, material_items FROM compounds`)
+      .all() as Array<{
+        id: number;
+        type: string;
+        material_core_id: number | null;
+        material_items: string | null;
+      }>;
+  const expectedIds = (itemId: number) =>
+    allRows()
+      .filter(
+        (r) =>
+          r.material_core_id === itemId ||
+          (r.type !== "ITEM_COMPOUND_EQUIPMENT" &&
+            parseMaterialItems(r.material_items).some((m) => m.id === itemId)),
+      )
+      .map((r) => r.id)
+      .sort((a, b) => a - b);
+  const useIds = (itemId: number) =>
+    getCompoundUsesForItem(itemId)
+      .map((u) => u.id)
+      .sort((a, b) => a - b);
+
+  it("lists the 極魂石 recipes that consume 七星靈罈 (32404) as side material, 3 each", () => {
+    const uses = getCompoundUsesForItem(32404);
+    expect(useIds(32404)).toEqual(expectedIds(32404));
+    // 21612–21622 共 11 條「極魂石」
+    expect(useIds(32404)).toEqual(
+      expect.arrayContaining(Array.from({ length: 11 }, (_, i) => 21612 + i)),
+    );
+    for (const u of uses) {
+      expect(u.coreMaterial?.id).not.toBe(32404);
+      expect(u.sideMaterials.find((s) => s.id === 32404)?.amount).toBe(3);
+    }
+  });
+
+  it("keeps the core-material recipes of 大外功赤魂石 (26881)", () => {
+    expect(useIds(26881)).toEqual(expectedIds(26881));
+    expect(useIds(26881)).toContain(21615);
+    expect(getCompoundUsesForItem(26881).every((u) => u.coreMaterial?.id === 26881)).toBe(true);
+  });
+
+  it("does not read equipment slot codes 1–5 as items", () => {
+    for (const slot of [1, 2, 3, 4, 5]) {
+      const uses = getCompoundUsesForItem(slot);
+      expect(uses.filter((u) => u.type === "ITEM_COMPOUND_EQUIPMENT")).toEqual([]);
+      expect(uses.every((u) => u.coreMaterial?.id === slot)).toBe(true);
+    }
+  });
+
+  it("returns each recipe once when an item is core in some and side in others", () => {
+    // 25023 = 玄鐵礦石：主材料 2 條、副材料數十條
+    const ids = useIds(25023);
+    expect(ids).toEqual(expectedIds(25023));
+    expect(new Set(ids).size).toBe(ids.length);
+    // 60 在 23526 同時是主材料與副材料
+    expect(useIds(60).filter((id) => id === 23526)).toHaveLength(1);
   });
 });
 
