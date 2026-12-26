@@ -8,7 +8,6 @@ import type { ScoredItem } from "@/lib/scoring";
 import { itemAttributeNames } from "@/lib/constants/i18n";
 import { ItemIcon } from "@/components/common/item-icon";
 import type { EntityImage } from "@/lib/queries/images";
-import type { SaleSource } from "@/lib/types/mystery";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -17,7 +16,7 @@ import { PresetChips } from "@/components/ranking/preset-chips";
 import { cn } from "@/lib/utils";
 import { COLLAPSE_MD, COLLAPSE_SM } from "./collapse-columns";
 import { BasePinButton, MobileBaseAction } from "./base-pin";
-import { SaleLine } from "./sale-source";
+import { matchesObtain, ObtainList, ObtainTags, type ObtainFilterValue, type ObtainMap } from "./obtain";
 
 export interface RankingRow {
   scored: ScoredItem;
@@ -44,10 +43,11 @@ interface Props {
   onShowAll?: () => void;
   showingAll?: boolean;
   iconMap: Map<number, EntityImage>;
-  /** 商城販售中的禮盒開得到的裝備。 */
-  saleMap?: Map<number, SaleSource>;
-  /** 只列販售中的（名次照全部裝備排）。 */
-  saleOnly?: boolean;
+  /** 裝備現在能從哪裡拿到（名稱旁的標籤）。 */
+  obtainMap?: ObtainMap;
+  /** 照取得方式篩選（名次照全部裝備排）。 */
+  obtainFilter?: ObtainFilterValue;
+  topUpIds?: ReadonlySet<number>;
 }
 
 function useInitialCompactMode() {
@@ -101,8 +101,9 @@ export function RankingTable({
   onShowAll,
   showingAll,
   iconMap,
-  saleMap,
-  saleOnly = false,
+  obtainMap,
+  obtainFilter = "all",
+  topUpIds,
 }: Props) {
   const [sortKey, setSortKey] = useState<SortKey>("current");
   const [compact, setCompact] = useInitialCompactMode();
@@ -121,14 +122,14 @@ export function RankingTable({
   // 從詳情頁跳過來時，被標記的那件與基準那件不在前 limit 名也要看得到：接在後面、名次照實際排名。
   const shown = useMemo(() => {
     const ranked = sorted.map((row, i) => ({ row, rank: i + 1 }));
-    if (saleOnly) return ranked.filter((r) => saleMap?.has(r.row.scored.item.id));
+    if (obtainFilter !== "all") return ranked.filter((r) => matchesObtain(obtainMap?.get(r.row.scored.item.id), obtainFilter));
     if (showingAll) return ranked;
     const top = ranked.slice(0, limit);
     const extra = ranked
       .slice(limit)
       .filter((r) => r.row.scored.item.id === highlightId || r.row.scored.item.id === baseId);
     return [...top, ...extra];
-  }, [sorted, showingAll, limit, highlightId, baseId, saleOnly, saleMap]);
+  }, [sorted, showingAll, limit, highlightId, baseId, obtainFilter, obtainMap]);
   const maxScore = Math.max(1e-9, ...shown.map((s) => scoreOf(s.row)));
   // 有基準時：長條畫在「比基準差幾分」的軸上，基準那件的位置畫一條直線（跟戰鬥公式那張一樣）。
   const baseScore = baseRow ? scoreOf(baseRow) : 0;
@@ -208,7 +209,7 @@ export function RankingTable({
               <TableHead className={cn("py-2 text-right", COLLAPSE_SM)}>
                 <span className="hidden sm:inline">等級</span>
               </TableHead>
-              <TableHead className="w-24 truncate py-2 text-right sm:w-[26%] sm:text-left">
+              <TableHead className="w-24 truncate py-2 text-right sm:w-[20%] sm:text-left xl:w-[26%]">
                 {baseRow ? (
                   <>
                     比 <span className="font-semibold text-foreground">{baseRow.scored.item.name}</span>
@@ -269,15 +270,18 @@ export function RankingTable({
                       >
                         <ItemIcon image={iconMap.get(item.id) ?? null} alt={item.name} className="size-8" />
                         <span className="min-w-0">
-                          <span className="block truncate group-hover/name:text-primary group-hover/name:underline group-focus-visible/name:text-primary group-focus-visible/name:underline">
-                            {item.name}
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span className="truncate group-hover/name:text-primary group-hover/name:underline group-focus-visible/name:text-primary group-focus-visible/name:underline">
+                              {item.name}
+                            </span>
+                            <ObtainTags sources={obtainMap?.get(item.id)} topUp={topUpIds?.has(item.id)} className="hidden xl:inline-flex" />
                           </span>
                           {summary && (
-                            <span className="hidden truncate text-xs text-muted-foreground sm:block" title={summary}>
+                            <span className="hidden truncate text-xs text-muted-foreground sm:block md:hidden lg:block" title={summary}>
                               {summary}
                             </span>
                           )}
-                          <SaleLine source={saleMap?.get(item.id)} />
+                          <ObtainTags sources={obtainMap?.get(item.id)} topUp={topUpIds?.has(item.id)} className="mt-1 flex flex-wrap xl:hidden" />
                         </span>
                       </Link>
                     </TableCell>
@@ -390,6 +394,7 @@ export function RankingTable({
                           total={score}
                           vsBase={baseRow && !isBase ? { name: baseRow.scored.item.name, diff } : undefined}
                         />
+                        <ObtainList sources={obtainMap?.get(item.id)} className="mt-4 md:pl-10" />
                       </TableCell>
                     </TableRow>
                   )}
@@ -398,7 +403,7 @@ export function RankingTable({
             })}
           </TableBody>
         </Table>
-        {!saleOnly && !showingAll && sorted.length > limit && onShowAll && (
+        {obtainFilter === "all" && !showingAll && sorted.length > limit && onShowAll && (
           <div className="border-t border-border/60 p-2 text-center">
             <Button variant="ghost" size="sm" onClick={onShowAll}>
               顯示全部（{sorted.length} 件）

@@ -172,6 +172,16 @@ export function getItemRands(itemId: string): ItemRand[] {
     .all(itemId) as ItemRand[];
 }
 
+/** 儲值活動名次獎勵的中飾（有煉化次數的中飾都是）：極稀有，排行預設不列，也不拿來當建議配置。 */
+export function getTopUpOrnamentIds(): Set<number> {
+  return new Set(
+    getDb()
+      .prepare(`SELECT id FROM items WHERE type_name = 'ORNAMENT' AND equip_slot = 'ORNAMENT_2' AND compound_number > 0`)
+      .pluck()
+      .all() as number[],
+  );
+}
+
 /**
  * 某類型的全部裝備（排行、比較、百分位的裝備池）。
  * 飾品只取左 / 中 / 右三個部位（排除外裝）；給 slot 時再限定單一部位。

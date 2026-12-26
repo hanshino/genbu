@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 interface Props {
   mode: "combat" | "weights";
   pool: RankingPool;
-  /** 切過去再切回來時要留著的參數（流派、角色等級、基準、只看販售中）；自訂權重模式用不到流派等級但照帶。 */
-  carry?: { build?: string; lv?: string; base?: string; sale?: boolean };
+  /** 切過去再切回來時要留著的參數（流派、角色等級、基準、取得方式篩選）；自訂權重模式用不到流派等級但照帶。 */
+  carry?: { build?: string; lv?: string; base?: string; get?: string; topup?: boolean };
   className?: string;
 }
 
@@ -16,7 +16,8 @@ export function RankingModeSwitch({ mode, pool, carry, className }: Props) {
   if (carry?.build) base += `&build=${encodeURIComponent(carry.build)}`;
   if (carry?.lv) base += `&lv=${encodeURIComponent(carry.lv)}`;
   if (carry?.base) base += `&base=${encodeURIComponent(carry.base)}`;
-  if (carry?.sale) base += "&sale=1";
+  if (carry?.get && carry.get !== "all") base += `&get=${carry.get}`;
+  if (carry?.topup) base += "&topup=1";
   const items = [
     { key: "combat", label: "依流派公式", href: `/ranking?${base}` },
     { key: "weights", label: "自訂權重", href: `/ranking?${base}&mode=weights` },
