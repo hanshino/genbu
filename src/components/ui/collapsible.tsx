@@ -1,10 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
 import { cn } from "@/lib/utils";
 
-function Collapsible({ ...props }: CollapsiblePrimitive.Root.Props) {
-  return <CollapsiblePrimitive.Root data-slot="collapsible" {...props} />;
+function Collapsible({ defaultOpen, ...props }: CollapsiblePrimitive.Root.Props) {
+  // 伺服器重繪（例如換頁）可能帶來不同的 defaultOpen；只認掛載當下的值，否則 Base UI 會報錯
+  const [initialOpen] = useState(defaultOpen);
+  return <CollapsiblePrimitive.Root data-slot="collapsible" defaultOpen={initialOpen} {...props} />;
 }
 
 function CollapsibleTrigger({

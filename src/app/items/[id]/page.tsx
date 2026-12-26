@@ -73,7 +73,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 
 interface PageProps {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ from?: string }>;
+  searchParams: Promise<{ from?: string; page?: string }>;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -97,7 +97,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ItemDetailPage({ params, searchParams }: PageProps) {
   const { id } = await params;
-  const { from } = await searchParams;
+  const { from, page } = await searchParams;
   const itemId = Number(id);
   if (!Number.isInteger(itemId) || itemId <= 0) notFound();
 
@@ -282,7 +282,7 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
 
           <MysteryContentsSection contents={mysteryContents} />
 
-          <CompoundUsesSection uses={compoundUses} />
+          <CompoundUsesSection itemId={item.id} uses={compoundUses} page={Number(page)} />
 
           <MissionUsesSection uses={missionUses} takes={missionTakes} excludeIds={rewardMissionIds} />
 

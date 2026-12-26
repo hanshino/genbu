@@ -56,6 +56,7 @@ export function ItemSubSection({
   count,
   highlight,
   note,
+  defaultOpen = false,
   children,
 }: {
   title: string;
@@ -65,10 +66,12 @@ export function ItemSubSection({
   highlight?: string | null;
   /** 區塊說明，收進 ⓘ */
   note?: ReactNode;
+  /** 只看掛載當下的值 */
+  defaultOpen?: boolean;
   children: ReactNode;
 }) {
   return (
-    <Collapsible render={<section />}>
+    <Collapsible render={<section />} defaultOpen={defaultOpen}>
       <div className="flex items-start rounded-lg border border-border/60 bg-card transition-colors hover:bg-muted/50 sm:items-center">
         <h3 className="min-w-0 flex-1">
           <CollapsibleTrigger className="group flex flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-lg px-3 py-2.5 sm:flex-nowrap">

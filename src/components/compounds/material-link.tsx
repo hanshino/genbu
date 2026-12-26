@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ItemIcon } from "@/components/common/item-icon";
 import type { EntityImage } from "@/lib/queries/images";
@@ -12,20 +13,24 @@ export interface MaterialEntry {
  * 配方裡會出現「假 id」當 placeholder：
  * - "slot-kind"：ITEM_COMPOUND_EQUIPMENT 副材料 id ∈ 1..5（武器/帽/衣/鞋/飾品類）
  * - "self"    ：ORNAMENT 配方主材料以 id=1 表示「目標裝備自身」
+ * - "unknown" ：items 表查無此編號（看起來是指一整類道具，資料沒寫清楚），不給連結
  * - "real"    ：真正的 item id，可連結到 /items/{id}
  */
-export type MaterialKind = "slot-kind" | "self" | "real";
+export type MaterialKind = "slot-kind" | "self" | "unknown" | "real";
 
 interface MaterialLinkProps {
   m: MaterialEntry;
   kind?: MaterialKind;
   image?: EntityImage | null;
+  /** 放在材料前面的標記，例：「主材料」 */
+  tag?: ReactNode;
 }
 
-export function MaterialLink({ m, kind = "real", image }: MaterialLinkProps) {
+export function MaterialLink({ m, kind = "real", image, tag }: MaterialLinkProps) {
   const isPlaceholder = kind !== "real";
   return (
     <div className="flex flex-wrap items-baseline gap-x-1 gap-y-0">
+      {tag}
       {isPlaceholder ? (
         <span className="text-muted-foreground italic">{m.name}</span>
       ) : (

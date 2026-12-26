@@ -10,10 +10,13 @@ export function Pagination({
   page,
   totalPages,
   basePath,
+  hash,
 }: {
   page: number;
   totalPages: number;
   basePath: string;
+  /** 換頁後要停在哪個元素 id */
+  hash?: string;
 }) {
   const searchParams = useSearchParams();
 
@@ -21,7 +24,8 @@ export function Pagination({
     const params = new URLSearchParams(searchParams.toString());
     if (p <= 1) params.delete("page");
     else params.set("page", String(p));
-    return `${basePath}${params.size > 0 ? `?${params.toString()}` : ""}`;
+    const query = params.size > 0 ? `?${params.toString()}` : "";
+    return `${basePath}${query}${hash ? `#${hash}` : ""}`;
   }
 
   const prev = Math.max(1, page - 1);
