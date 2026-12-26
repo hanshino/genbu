@@ -1,5 +1,6 @@
 // 隨機寶箱（MYSTERY）：items.use_case = 10 的道具，use_case2 = mystery_boxes.id。
 // 與 item_box_rewards（對話開啟、同組擇一）是不同機制：這裡是依權重隨機抽。
+// 客戶端沒有的表改用官方公告的機率（lib/official-box-odds.ts）。
 // prob = weight / total_weight，為「單次抽取」機率；mystery_boxes.prob_rand 意義未知，不使用。
 
 import type { EntityImage } from "@/lib/queries/images";
@@ -9,8 +10,10 @@ export interface MysteryBoxInfo {
   boxItemId: number;
   boxName: string | null;
   mysteryId: number | null;
-  /** false = 客戶端沒有這張表，內容只在伺服器端。 */
+  /** false = 客戶端沒有這張表，官方也沒公告過機率。 */
   hasData: boolean;
+  /** 客戶端沒有這張表、內容取自官方公告時的公告日期（YYYY-MM-DD）；否則為 null。 */
+  announcedOn: string | null;
   minDrop: number | null;
   maxDrop: number | null;
   entries: number | null;
@@ -35,7 +38,7 @@ export interface MysteryEntry {
 
 export interface MysteryBoxContents {
   info: MysteryBoxInfo;
-  /** 依 prob 由高到低（同機率依 seq）。has_data = 0 時為空。 */
+  /** 依 prob 由高到低（同機率依 seq）。hasData = false 時為空。 */
   entries: MysteryEntry[];
 }
 

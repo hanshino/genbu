@@ -38,4 +38,11 @@ it("隨機寶箱區塊：分頁、搜尋、巢狀展開、未公開、數量分�
   const r5 = render(<MysteryContentsSection contents={getMysteryContents(24066)} />);
   expect(document.body.textContent).toContain("每次開出 2–4 樣");
   r5.unmount();
+
+  // 內容取自官方公告的禮盒：有內容，說明寫出處
+  const r6 = render(<MysteryContentsSection contents={getMysteryContents(34401)} />);
+  expect(screen.getByText("27 項")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "開啟可能獲得（隨機）說明" }));
+  expect(document.body.textContent).toContain("官方網站 2026-12-23 的公告");
+  r6.unmount();
 });
