@@ -57,7 +57,9 @@ import {
   BoxSourcesSection,
   MissionRewardSourcesSection,
 } from "@/components/items/box-sections";
-import { MysteryContentsSection, MysterySourcesSection } from "@/components/items/mystery-sections";
+import { BoxJackpots, MysteryContentsSection, MysterySourcesSection } from "@/components/items/mystery-sections";
+import { SaleBadge } from "@/components/items/sale-badge";
+import { getSalePrice } from "@/lib/shop-sale";
 import { ItemSectionGroup, summarizeSourceRoutes } from "@/components/items/item-section-group";
 import { MarketPriceSection } from "@/components/items/market-price-section";
 import { ItemMarketListings } from "@/components/market/item-market-listings";
@@ -125,6 +127,7 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
   const boxContents = getItemBoxContents(item.id);
   const mysteryContents = getMysteryContents(item.id);
   const mysterySources = getMysterySources(item.id);
+  const salePrice = getSalePrice(item.id);
   // 已列在「任務獎勵」的任務，不再出現在用途區的 mission_refs 清單
   const rewardMissionIds = missionRewards.map((m) => m.missionId);
   const awakeningPath = getAwakeningPath(item);
@@ -177,6 +180,8 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
         maxValues={phase2 ? maxValues : undefined}
         cover={cover}
         fallbackIcon={fallbackIcon}
+        titleBadge={salePrice != null && <SaleBadge gp={salePrice} />}
+        titleNote={mysteryContents && <BoxJackpots contents={mysteryContents} />}
       />
 
       <ItemTags item={item} rands={rands} />

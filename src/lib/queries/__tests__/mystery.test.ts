@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { getMysteryBoxInfo, getMysteryContents, getMysterySources } from "../mystery";
-import { formatDrop, formatProb } from "@/components/items/mystery-sections";
+import { getMysteryBoxInfo, getMysteryContents, getMysterySources, getSaleSourceMap } from "../mystery";
+import { formatDrop } from "@/components/items/mystery-sections";
+import { formatProb } from "@/lib/format-prob";
+import { getJackpots, jackpotNames } from "@/lib/mystery-jackpot";
+import { getSalePrice, onSaleBoxIds } from "@/lib/shop-sale";
 import type { MysteryBoxContents } from "@/lib/types/mystery";
 import { getDb } from "@/lib/db";
 import { announcedBoxIds, getAnnouncedBox } from "@/lib/official-box-odds";
@@ -145,5 +148,54 @@ describe("官方公告的禮盒機率", () => {
         );
       }
     }
+  });
+});
+
+describe("商城販售中", () => {
+  it("清單上的每一盒都是隨機禮盒，而且有內容", () => {
+    expect(onSaleBoxIds.length).toBeGreaterThan(0);
+    for (const id of onSaleBoxIds) {
+      expect(getSalePrice(id), `${id}`).toBeGreaterThan(0);
+      expect(getMysteryBoxInfo(id)?.hasData, `${id}（沒有內容的話更新 emulator 的公告機率再跑 npm run sync:boxes）`).toBe(true);
+    }
+  });
+
+  it("沒在賣的禮盒沒有價格", () => {
+    expect(getSalePrice(28912)).toBeNull(); // 聖誕絢爛禮盒（2011）
+  });
+
+  it("getSaleSourceMap 跟逐盒內容、反查一致", () => {
+    const map = getSaleSourceMap();
+    expect(map.size).toBeGreaterThan(50);
+    for (const [itemId, s] of map) {
+      const onSale = getMysterySources(itemId).filter((r) => r.saleGp != null && r.prob > 0);
+      const byBox = new Map<number, number>();
+      for (const r of onSale) byBox.set(r.boxItemId, (byBox.get(r.boxItemId) ?? 0) + r.prob);
+      expect(s.boxCount, `${itemId}`).toBe(byBox.size);
+      expect(s.prob, `${itemId}`).toBeCloseTo(Math.max(...byBox.values()), 10);
+      expect(byBox.get(s.boxItemId), `${itemId}`).toBeCloseTo(s.prob, 10);
+    }
+  });
+});
+
+describe("禮盒大獎", () => {
+  const names = (id: number) => jackpotNames(getJackpots(getMysteryContents(id, 1)!.entries));
+
+  it("機率最低的，同機率並列", () => {
+    expect(names(34401)).toBe("朱闕鈴禧、悠豚載歲");
+    expect(names(24983)).toBe("極品青冥劍鞘");
+  });
+
+  it("並列太多時只寫第一個和種數", () => {
+    expect(names(31315)).toMatch(/^五級.+等 7 種$/); // 副門技能寶袋
+  });
+
+  it("每一項機率都一樣、或沒有內容時，沒有大獎；0% 的不算", () => {
+    const [a, b] = getMysteryContents(34401)!.entries;
+    expect(getJackpots([{ ...a, prob: 0.5 }, { ...b, prob: 0.5 }])).toEqual([]);
+    expect(getJackpots([])).toEqual([]);
+    const zero = { ...a, prob: 0 };
+    const low = { ...a, prob: 0.1 };
+    expect(getJackpots([zero, low, { ...b, prob: 0.9 }])).toEqual([low]);
   });
 });

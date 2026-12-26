@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { MysteryContentsSection, MysterySourcesSection } from "../mystery-sections";
+import { BoxJackpots, MysteryContentsSection, MysterySourcesSection } from "../mystery-sections";
 import { getMysteryContents, getMysterySources } from "@/lib/queries/mystery";
 
 it("隨機寶箱區塊：分頁、搜尋、巢狀展開、未公開、數量分布", () => {
@@ -45,4 +45,29 @@ it("隨機寶箱區塊：分頁、搜尋、巢狀展開、未公開、數量分�
   fireEvent.click(screen.getByRole("button", { name: "開啟可能獲得（隨機）說明" }));
   expect(document.body.textContent).toContain("官方網站 2026-12-23 的公告");
   r6.unmount();
+});
+
+it("禮盒頁列出大獎，內容表把大獎排最上面", () => {
+  const contents = getMysteryContents(34401)!;
+  render(<BoxJackpots contents={contents} />);
+  expect(screen.getByRole("link", { name: "朱闕鈴禧" }).getAttribute("href")).toBe("/items/52056");
+  render(<MysteryContentsSection contents={contents} />);
+  const rows = [...document.querySelectorAll("tbody tr")].slice(0, 3).map((r) => r.textContent);
+  expect(rows[0]).toContain("朱闕鈴禧大獎");
+  expect(rows[1]).toContain("悠豚載歲大獎");
+  expect(rows[2]).not.toContain("大獎");
+});
+
+it("道具來源：販售中的先列，其他收在後面；都沒在賣就照舊", () => {
+  const sources = getMysterySources(21706); // 漂浮聖誕襪
+  const { unmount } = render(<MysterySourcesSection sources={sources} />);
+  const items = [...document.querySelectorAll("li")].map((li) => li.textContent);
+  expect(items[0]).toContain("新年鈴禧禮盒");
+  expect(items[0]).toContain("販售中");
+  expect(items).toHaveLength(new Set(sources.map((s) => s.boxItemId)).size);
+  expect(document.body.textContent).toContain(`商城沒在賣的 ${items.length - 1} 種`);
+  unmount();
+  render(<MysterySourcesSection sources={sources.map((s) => ({ ...s, saleGp: null }))} />);
+  expect(document.body.textContent).toContain(`${items.length} 種`);
+  expect(document.body.textContent).not.toContain("商城沒在賣的");
 });

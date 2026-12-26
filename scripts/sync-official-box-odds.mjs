@@ -4,6 +4,9 @@
 // 使用： npm run sync:boxes            （預設讀 ../tthol-emulator）
 //        npm run sync:boxes -- <shop-boxes.json 路徑>
 //
+// 同時產出 src/data/shop-sale.json：商城現在賣的隨機禮盒與價格，取自客戶端的商城清單
+// （shopcity.ini，每次改版會換；讀 ../tthol-core/go/gamedata/shopcity.json）。
+//
 // 不帶進來的：`added`（emulator 自訂的獎項，官方沒有）和 guessed-boxes.json（猜測表）。
 
 import fs from "node:fs";
@@ -17,6 +20,8 @@ const SOURCE = path.resolve(
     path.join(ROOT, "..", "tthol-emulator", "go", "internal", "official", "shop-boxes.json"),
 );
 const OUT = path.join(ROOT, "src", "data", "official-box-odds.json");
+const SHOP = path.resolve(ROOT, "..", "tthol-core", "go", "gamedata", "shopcity.json");
+const SHOP_OUT = path.join(ROOT, "src", "data", "shop-sale.json");
 const TOTAL = 10000;
 
 const db = new Database(path.join(ROOT, "tthol.sqlite"), { readonly: true });
@@ -58,6 +63,24 @@ for (const [id, box] of Object.entries(boxes).sort((a, b) => a[0] - b[0])) {
   lines.push(`    "${id}": ${JSON.stringify({ name: box.name, newsId: box.news_id, date: box.date, rows })}`);
 }
 
+const shop = JSON.parse(fs.readFileSync(SHOP, "utf8"));
+const col = (name) => {
+  const i = shop.columns.indexOf(name);
+  if (i < 0) throw new Error(`shopcity.json 沒有 ${name} 欄`);
+  return i;
+};
+const [ITEM, NUM, GP] = ["ITEM_ID", "ITEM_NUM", "BUY_GP"].map(col);
+// 同一盒有單買和多入特價時，顯示單買（數量最少）的價格。
+const sale = new Map();
+for (const row of shop.rows) {
+  // 遊戲會略過這三欄不是正數的列
+  if (!(row[ITEM] > 0 && row[NUM] > 0 && row[GP] > 0) || !boxInfo.get(row[ITEM])) continue;
+  const cur = sale.get(row[ITEM]);
+  if (!cur || row[NUM] < cur.num) sale.set(row[ITEM], { num: row[NUM], gp: row[GP] });
+}
+if (sale.size === 0) errors.push("商城清單裡沒有任何隨機禮盒");
+for (const [id, { num }] of sale) if (num !== 1) errors.push(`商城的 #${id} 只有 ${num} 入，沒有單買價`);
+
 if (errors.length > 0) {
   console.error(`沒有寫入，先處理這些：\n${errors.map((e) => `  - ${e}`).join("\n")}`);
   process.exit(1);
@@ -69,3 +92,12 @@ fs.writeFileSync(
   `{\n  "_source": ${JSON.stringify(source)},\n  "boxes": {\n${lines.join(",\n")}\n  }\n}\n`,
 );
 console.log(`${path.relative(ROOT, OUT)}：${lines.length} 種禮盒`);
+
+const saleLines = [...sale].sort((a, b) => a[0] - b[0]).map(([id, { gp }]) => `    "${id}": ${gp}`);
+const saleSource =
+  "商城現在賣的隨機禮盒，由 scripts/sync-official-box-odds.mjs 從客戶端的 shopcity.ini 產生，不要手改。code = 清單版本；boxes = 道具 id → 單買價（購物金）。";
+fs.writeFileSync(
+  SHOP_OUT,
+  `{\n  "_source": ${JSON.stringify(saleSource)},\n  "code": ${JSON.stringify(shop.control.code)},\n  "boxes": {\n${saleLines.join(",\n")}\n  }\n}\n`,
+);
+console.log(`${path.relative(ROOT, SHOP_OUT)}：販售中 ${sale.size} 種（清單 ${shop.control.code}）`);

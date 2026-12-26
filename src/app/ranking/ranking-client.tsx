@@ -29,6 +29,8 @@ import { ThresholdFilters } from "@/components/ranking/threshold-filters";
 import { THRESHOLD_KEYS as thresholdKeys, type Thresholds } from "@/lib/constants/ranking";
 import { RankingTable, type RankingRow } from "@/components/ranking/ranking-table";
 import { BaseBar, replaceBaseParam } from "@/components/ranking/base-pin";
+import { SaleFilter, useSaleOnly } from "@/components/ranking/sale-source";
+import type { SaleSource } from "@/lib/types/mystery";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { track } from "@/lib/analytics/track";
@@ -49,6 +51,8 @@ interface Props {
   items: PackedRankingItem[];
   rands: ItemRand[];
   iconMap: Map<number, EntityImage>;
+  /** 商城販售中的禮盒開得到的裝備。 */
+  saleMap: Map<number, SaleSource>;
   /** 切回戰鬥公式模式時要帶回去的流派、角色等級。 */
   carry?: { build?: string; lv?: string };
   /** 網址帶的基準（不在這個裝備池就當沒帶）。 */
@@ -96,7 +100,7 @@ function resolveInitialSelection(
   return { kind: "ad-hoc" };
 }
 
-export function RankingClient({ pool, items: packedItems, rands, iconMap, carry, initialBaseId = null }: Props) {
+export function RankingClient({ pool, items: packedItems, rands, iconMap, saleMap, carry, initialBaseId = null }: Props) {
   const { type } = pool;
   const items = useMemo(() => unpackRankingItems(packedItems), [packedItems]);
   const router = useRouter();
@@ -369,6 +373,10 @@ export function RankingClient({ pool, items: packedItems, rands, iconMap, carry,
   const activePresetId = selection.kind === "builtin" ? selection.id : null;
   const baseRow = baseId === null ? undefined : rows.find((r) => r.scored.item.id === baseId);
 
+  const [saleOnly, setSaleOnly] = useSaleOnly();
+  const saleCount = rows.filter((r) => saleMap.has(r.scored.item.id)).length;
+  const filtering = saleOnly && saleMap.size > 0;
+
   const onConfirmSave = () => {
     const name = presetName.trim();
     if (!name) return;
@@ -442,7 +450,7 @@ export function RankingClient({ pool, items: packedItems, rands, iconMap, carry,
       <aside className="flex flex-col gap-5 md:sticky md:top-20 md:self-start">
         <div className="flex flex-col gap-3">
           <h1 className="font-heading text-3xl font-bold tracking-tight">裝備排行</h1>
-          <RankingModeSwitch mode="weights" pool={pool} carry={{ ...carry, base: baseId !== null ? String(baseId) : undefined }} />
+          <RankingModeSwitch mode="weights" pool={pool} carry={{ ...carry, base: baseId !== null ? String(baseId) : undefined, sale: saleOnly }} />
           <p className="text-sm leading-relaxed text-muted-foreground">
             自己決定每種屬性值幾分，分數 = 屬性 × 權重加總。不套流派公式，也不管角色等級。
           </p>
@@ -505,6 +513,7 @@ export function RankingClient({ pool, items: packedItems, rands, iconMap, carry,
             }}
           />
         </div>
+        {saleMap.size > 0 && <SaleFilter pressed={saleOnly} count={saleCount} onChange={setSaleOnly} />}
         {baseRow && (
           <BaseBar
             name={baseRow.scored.item.name}
@@ -513,13 +522,13 @@ export function RankingClient({ pool, items: packedItems, rands, iconMap, carry,
             onReset={() => changeBase(null)}
           />
         )}
-        {rows.length === 0 ? (
+        {(filtering ? saleCount : rows.length) === 0 ? (
           <>
             <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
               0 件
             </p>
             <div className="rounded-lg border border-dashed border-border/60 px-4 py-10 text-center text-sm text-muted-foreground">
-              沒有符合的裝備：放寬等級範圍或門檻，或確認權重不是全為 0。
+              沒有符合的裝備：{filtering && "取消「只看販售中」、"}放寬等級範圍或門檻，或確認權重不是全為 0。
             </div>
           </>
         ) : (
@@ -527,12 +536,14 @@ export function RankingClient({ pool, items: packedItems, rands, iconMap, carry,
             rows={rows}
             activePresetId={activePresetId}
             weights={weights}
-            status={`${rows.length} 件`}
+            status={filtering ? `${saleCount} 件，商城現在賣的禮盒開得到` : `${rows.length} 件`}
             highlightId={highlightId}
             baseId={baseId}
             onBaseChange={changeBase}
             showingAll={showAll}
             iconMap={iconMap}
+            saleMap={saleMap}
+            saleOnly={filtering}
             onShowAll={() => {
               setShowAll(true);
               pushUrl({ showAll: "1" });

@@ -1,7 +1,8 @@
 import { getDb } from "@/lib/db";
 import { announcedBoxesContaining, getAnnouncedBox } from "@/lib/official-box-odds";
+import { getSalePrice, onSaleBoxIds } from "@/lib/shop-sale";
 import { getItemIconMap } from "@/lib/queries/images";
-import type { MysteryBoxContents, MysteryBoxInfo, MysteryEntry, MysterySource } from "@/lib/types/mystery";
+import type { MysteryBoxContents, MysteryBoxInfo, MysteryEntry, MysterySource, SaleSource } from "@/lib/types/mystery";
 
 const placeholders = (n: number) => Array.from({ length: n }, () => "?").join(",");
 
@@ -155,7 +156,7 @@ export function getMysterySources(itemId: number): MysterySource[] {
        WHERE m.reward_type = 'item' AND m.ref_id = ?
        ORDER BY m.prob DESC, v.box_item_id, m.seq`,
     )
-    .all(itemId) as Omit<MysterySource, "boxIcon">[];
+    .all(itemId) as Omit<MysterySource, "boxIcon" | "saleGp">[];
   const announced = announcedBoxesContaining(itemId);
   const infos = getMysteryBoxInfoMap(announced.map((a) => a.boxItemId));
   for (const { boxItemId, seq, qty, prob } of announced) {
@@ -165,5 +166,26 @@ export function getMysterySources(itemId: number): MysterySource[] {
   }
   rows.sort((a, b) => b.prob - a.prob || a.boxItemId - b.boxItemId || a.seq - b.seq);
   const icons = getItemIconMap(rows.map((r) => r.boxItemId));
-  return rows.map((r) => ({ ...r, boxIcon: icons.get(r.boxItemId) ?? null }));
+  return rows.map((r) => ({ ...r, boxIcon: icons.get(r.boxItemId) ?? null, saleGp: getSalePrice(r.boxItemId) }));
+}
+
+/** 商城現在賣的隨機禮盒開得到哪些道具（道具 id → 機率最高的那一盒）。 */
+export function getSaleSourceMap(): Map<number, SaleSource> {
+  const map = new Map<number, SaleSource>();
+  const infos = getMysteryBoxInfoMap(onSaleBoxIds);
+  for (const boxItemId of onSaleBoxIds) {
+    const info = infos.get(boxItemId);
+    if (!info?.hasData) continue;
+    const probs = new Map<number, number>();
+    for (const e of getEntryRows(info)) {
+      if (e.rewardType === "item" && e.prob > 0) probs.set(e.refId, (probs.get(e.refId) ?? 0) + e.prob);
+    }
+    for (const [itemId, prob] of probs) {
+      const cur = map.get(itemId);
+      const boxCount = (cur?.boxCount ?? 0) + 1;
+      if (cur && cur.prob >= prob) cur.boxCount = boxCount;
+      else map.set(itemId, { boxItemId, boxName: info.boxName ?? `道具 #${boxItemId}`, prob, boxCount });
+    }
+  }
+  return map;
 }

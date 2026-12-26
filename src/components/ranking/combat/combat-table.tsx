@@ -6,15 +6,17 @@ import { ChevronDownIcon } from "lucide-react";
 import type { BuildDef } from "@/lib/combat-score/builds";
 import type { CombatEntry, CombatRanking } from "@/lib/combat-score/ranking-shared";
 import type { EntityImage } from "@/lib/queries/images";
+import type { SaleSource } from "@/lib/types/mystery";
 import { ItemIcon } from "@/components/common/item-icon";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import { COLLAPSE_MD, COLLAPSE_SM } from "../collapse-columns";
+import { COLLAPSE_MD, COLLAPSE_SM, COLLAPSE_XL } from "../collapse-columns";
+import { SaleCell, SaleLine } from "../sale-source";
 import { BasePinButton, MobileBaseAction } from "../base-pin";
 import { fmt, gainText, panelChanges, statPreferenceFor, statSummary } from "./format";
 
-/** #、名稱、等級、比基準、基準圖釘、展開：展開列的 colSpan。 */
+/** #、名稱、等級、比基準、基準圖釘、展開（有販售中的裝備時再加一欄）：展開列的 colSpan。 */
 const COLUMN_COUNT = 6;
 
 const SLOT_LABELS = { horse: "座騎", wing: "背飾", ornament1: "左飾", ornament2: "中飾", ornament3: "右飾" } as const;
@@ -32,7 +34,13 @@ interface Props {
   onBaseChange?: (id: number | null) => void;
   iconMap: Map<number, EntityImage>;
   limit?: number;
+  /** 商城販售中的禮盒開得到的裝備；這個部位一件都沒有時不出現那一欄。 */
+  saleMap?: Map<number, SaleSource>;
+  /** 只列販售中的（名次照全部裝備排）。 */
+  saleOnly?: boolean;
 }
+
+const NO_SALE: Map<number, SaleSource> = new Map();
 
 /**
  * 每列跟基準那件比，每下期望傷害差幾 %（佔基準那件的每下傷害）。
@@ -47,9 +55,10 @@ export function deltaToBase(row: CombatEntry, base: CombatEntry | null): number 
  * 比它好的往右、比它差的往左，長度就是差距。基準預設是建議配置那件，按圖釘可以換成任一件。
  * 換流派或等級時，列從舊名次滑到新名次（FLIP），看得出誰升誰降；換基準時名次不變，長條滑到新位置。
  */
-export function CombatTable({ ranking, rows, build, highlightId, baseId = null, onBaseChange, iconMap, limit = 30 }: Props) {
+export function CombatTable({ ranking, rows, build, highlightId, baseId = null, onBaseChange, iconMap, limit = 30, saleMap = NO_SALE, saleOnly = false }: Props) {
   const [showAll, setShowAll] = useState(false);
   const [openId, setOpenId] = useState<number | null>(null);
+  const hasSale = saleMap.size > 0;
   const refId = ranking.referenceItemId;
   const picked = baseId !== null ? ranking.entries.find((e) => e.id === baseId) : undefined;
   const base = picked ?? ranking.entries.find((e) => e.id === refId) ?? null;
@@ -65,13 +74,14 @@ export function CombatTable({ ranking, rows, build, highlightId, baseId = null, 
       const prev = ranked[i - 1];
       ranked.push({ row, rank: prev && Math.abs(prev.row.gain - row.gain) < 1e-9 ? prev.rank : i + 1 });
     });
+    if (saleOnly) return ranked.filter((r) => saleMap.has(r.row.id));
     if (showAll) return ranked;
     const top = ranked.slice(0, limit);
     const extra = ranked
       .slice(limit)
       .filter((r) => r.row.id === refId || r.row.id === highlightId || r.row.id === baseKey);
     return [...top, ...extra];
-  }, [rows, showAll, limit, refId, highlightId, baseKey]);
+  }, [rows, showAll, limit, refId, highlightId, baseKey, saleOnly, saleMap]);
 
   // 長條的軸：列出來的這些件（加上基準線 0）從最低到最高的差距，兩端留一點邊。
   const deltas = [0, ...shown.map((s) => deltaToBase(s.row, base))];
@@ -106,7 +116,12 @@ export function CombatTable({ ranking, rows, build, highlightId, baseId = null, 
             <TableHead className={cn("py-2 text-right", COLLAPSE_SM)}>
               <span className="hidden sm:inline">等級</span>
             </TableHead>
-            <TableHead className="w-36 truncate py-2 sm:w-[44%]">
+            {hasSale && (
+              <TableHead className={cn("py-2", COLLAPSE_XL)}>
+                <span className="hidden xl:inline">販售中</span>
+              </TableHead>
+            )}
+            <TableHead className={cn("w-36 truncate py-2 sm:w-[44%]", hasSale && "xl:w-[32%]")}>
               {custom ? (
                 <>
                   比 <span className="font-semibold text-foreground">{base!.name}</span>
@@ -181,12 +196,18 @@ export function CombatTable({ ranking, rows, build, highlightId, baseId = null, 
                             {stats}
                           </span>
                         )}
+                        <SaleLine source={saleMap.get(row.id)} className="xl:hidden" />
                       </span>
                     </Link>
                   </TableCell>
                   <TableCell className={cn("py-1.5 text-right font-mono tabular-nums", COLLAPSE_SM)}>
                     <span className="hidden sm:inline">{row.level}</span>
                   </TableCell>
+                  {hasSale && (
+                    <TableCell className={cn("py-1.5", COLLAPSE_XL)}>
+                      <SaleCell source={saleMap.get(row.id)} />
+                    </TableCell>
+                  )}
                   <TableCell className="py-1.5">
                     <div className="flex items-center gap-2">
                       <div
@@ -248,7 +269,7 @@ export function CombatTable({ ranking, rows, build, highlightId, baseId = null, 
                 </TableRow>
                 {open && (
                   <TableRow id={panelId} className={cn("hover:bg-transparent", isBase && "bg-gilt hover:bg-gilt")}>
-                    <TableCell colSpan={COLUMN_COUNT} className="whitespace-normal pt-0 pb-4">
+                    <TableCell colSpan={COLUMN_COUNT + (hasSale ? 1 : 0)} className="whitespace-normal pt-0 pb-4">
                       <MobileBaseAction
                         isBase={isBase}
                         canReset={custom}
@@ -265,7 +286,7 @@ export function CombatTable({ ranking, rows, build, highlightId, baseId = null, 
           })}
         </TableBody>
       </Table>
-      {!showAll && rows.length > limit && (
+      {!saleOnly && !showAll && rows.length > limit && (
         <div className="border-t border-border/60 p-2 text-center">
           <Button variant="ghost" size="sm" onClick={() => setShowAll(true)}>
             顯示全部（{rows.length} 件）

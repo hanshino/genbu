@@ -1,22 +1,21 @@
 import Link from "next/link";
-import { LockIcon } from "lucide-react";
+import { ChevronDownIcon, LockIcon } from "lucide-react";
 import { ItemIcon } from "@/components/common/item-icon";
 import { EntityPortrait } from "@/components/common/entity-portrait";
 import { LinkListRow } from "@/components/common/link-list";
 import { linkClass } from "@/components/common/reward-view";
 import { ItemSubSection } from "@/components/items/item-section-group";
 import { MysteryTable, type MysteryTableRow } from "@/components/items/mystery-table";
+import { SaleBadge } from "@/components/items/sale-badge";
 import { ShowMoreList } from "@/components/common/capped-list";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { formatProb } from "@/lib/format-prob";
+import { getJackpots, JACKPOT_NAMED, jackpotNames } from "@/lib/mystery-jackpot";
 import type { MysteryBoxContents, MysteryBoxInfo, MysteryEntry, MysterySource } from "@/lib/types/mystery";
 
 // 隨機寶箱（mystery_boxes）：依權重隨機抽，和對話開啟的 item_box_rewards 分開呈現。
 
 const RARE_BELOW = 0.01;
-
-/** 單次抽取機率 → 百分比，保留 3 位有效數字（21%、46.9%、0.001%）。 */
-export function formatProb(p: number): string {
-  return `${(p * 100).toLocaleString("zh-TW", { maximumSignificantDigits: 3 })}%`;
-}
 
 /** 「每次開出 N 樣」；min ≠ max 時「每次開出 2–4 樣」。 */
 export function formatDrop(info: Pick<MysteryBoxInfo, "minDrop" | "maxDrop">): string | null {
@@ -66,6 +65,36 @@ function entryName(e: MysteryEntry): { node: React.ReactNode; text: string; icon
   };
 }
 
+/** 禮盒頁名稱下面那一行：大獎是什麼、機率多少。 */
+export function BoxJackpots({ contents }: { contents: MysteryBoxContents }) {
+  const jackpots = getJackpots(contents.entries);
+  if (jackpots.length === 0) return null;
+  const prob = <span className="font-mono text-muted-foreground tabular-nums">{formatProb(jackpots[0].prob)}</span>;
+  return (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-1 text-sm">
+      <span className="text-muted-foreground">大獎</span>
+      {jackpots.length > JACKPOT_NAMED ? (
+        <span className="inline-flex items-center gap-2 font-medium">
+          {jackpotNames(jackpots)}
+          {prob}
+        </span>
+      ) : (
+        jackpots.map((e) => {
+          const n = entryName(e);
+          return (
+            <span key={e.seq} className="inline-flex items-center gap-2 font-medium">
+              {n.icon}
+              {n.node}
+              {e.qty > 1 && <span className="font-mono text-xs text-muted-foreground">×{e.qty}</span>}
+              {prob}
+            </span>
+          );
+        })
+      )}
+    </div>
+  );
+}
+
 function HiddenNote() {
   return (
     <p className="flex items-center gap-2 rounded-lg border border-dashed border-border/60 bg-muted/20 px-3 py-2.5 text-sm text-muted-foreground">
@@ -77,7 +106,11 @@ function HiddenNote() {
 
 function MysteryBody({ contents }: { contents: MysteryBoxContents }) {
   if (!contents.info.hasData) return <HiddenNote />;
-  const rows: MysteryTableRow[] = contents.entries.map((e) => {
+  const jackpots = new Set(getJackpots(contents.entries));
+  // 只有兩三樣大獎時排到最上面；一大串並列（例：七種五級秘笈）就留在原本的位置，只加標記。
+  const pinned = jackpots.size <= JACKPOT_NAMED ? jackpots : new Set<MysteryEntry>();
+  const ordered = [...pinned, ...contents.entries.filter((e) => !pinned.has(e))];
+  const rows: MysteryTableRow[] = ordered.map((e) => {
     const n = entryName(e);
     return {
       key: String(e.seq),
@@ -87,6 +120,7 @@ function MysteryBody({ contents }: { contents: MysteryBoxContents }) {
       qty: `×${e.qty.toLocaleString("zh-TW")}`,
       prob: formatProb(e.prob),
       rare: e.prob < RARE_BELOW,
+      jackpot: jackpots.has(e),
       nested: e.contents ? <NestedBox contents={e.contents} /> : null,
     };
   });
@@ -110,11 +144,18 @@ function NestedBox({ contents }: { contents: MysteryBoxContents }) {
 export function MysteryContentsSection({ contents }: { contents: MysteryBoxContents | null }) {
   if (!contents) return null;
   const { info } = contents;
+  const jackpots = getJackpots(contents.entries);
+  const drop = info.hasData ? formatDrop(info) : null;
+  const highlight = [
+    // 一次一樣是常態，有大獎可寫時就省略
+    drop && !(jackpots.length > 0 && info.minDrop === 1 && info.maxDrop === 1) ? drop : null,
+    jackpots.length > 0 ? `大獎 ${jackpotNames(jackpots)}` : null,
+  ].filter((x) => x != null);
   return (
     <ItemSubSection
       title="開啟可能獲得（隨機）"
       count={info.hasData ? `${contents.entries.length} 項` : "未公開"}
-      highlight={info.hasData ? formatDrop(info) : null}
+      highlight={highlight.join(" · ") || null}
       note={contentsNote(info)}
     >
       <MysteryBody contents={contents} />
@@ -153,39 +194,68 @@ function qtyRange(seqs: MysterySource[]): string {
   return min === max ? `×${min}` : `×${min}–${max}`;
 }
 
+function SourceRow({ group: { first, seqs, total } }: { group: SourceGroup }) {
+  const name = first.boxName ?? `道具 #${first.boxItemId}`;
+  const multi = seqs.length > 1;
+  return (
+    <LinkListRow href={`/items/${first.boxItemId}`}>
+      <ItemIcon image={first.boxIcon} alt={name} className="size-6 self-center" />
+      <span className="font-medium">{name}</span>
+      {first.saleGp != null && <SaleBadge gp={first.saleGp} />}
+      <span className="font-mono text-xs text-muted-foreground">#{first.boxItemId}</span>
+      <span className="font-mono text-xs text-muted-foreground">{qtyRange(seqs)}</span>
+      <span className="ml-auto font-mono text-sm tabular-nums">
+        {multi && <span className="mr-1 text-xs text-muted-foreground">合計</span>}
+        {formatProb(total)}
+      </span>
+      {multi && (
+        <span className="basis-full pl-9 font-mono text-xs leading-relaxed text-muted-foreground">
+          {seqs.map((s) => `×${s.qty} ${formatProb(s.prob)}`).join(" · ")}
+        </span>
+      )}
+    </LinkListRow>
+  );
+}
+
+function SourceList({ groups }: { groups: SourceGroup[] }) {
+  return (
+    <ShowMoreList unit="種">
+      {groups.map((g) => (
+        <SourceRow key={g.first.boxItemId} group={g} />
+      ))}
+    </ShowMoreList>
+  );
+}
+
+/** 商城現在賣的先列，其他收起來；都沒在賣時照機率列。 */
 export function MysterySourcesSection({ sources }: { sources: MysterySource[] }) {
   if (sources.length === 0) return null;
   const groups = groupSources(sources);
+  const onSale = groups.filter((g) => g.first.saleGp != null);
+  const rest = groups.filter((g) => g.first.saleGp == null);
+  const top = (onSale[0] ?? groups[0]).first;
+  const topName = top.boxName ?? `道具 #${top.boxItemId}`;
   return (
     <ItemSubSection
       title="可從這些寶箱開出（隨機）"
-      count={`${groups.length} 種`}
-      highlight={groups[0].first.boxName ?? `道具 #${groups[0].first.boxItemId}`}
-      note="機率為開啟一次時抽中此道具的機率；同一寶箱可開出不同數量時，另列各數量的機率並加總。"
+      count={onSale.length > 0 ? `販售中 ${onSale.length} 種` : `${groups.length} 種`}
+      highlight={onSale.length > 0 ? `${topName} ${formatProb(onSale[0].total)}` : topName}
+      note="機率為開啟一次時抽中此道具的機率；同一寶箱可開出不同數量時，另列各數量的機率並加總。「販售中」依客戶端的商城清單，每次改版更新；沒標的寶箱仍可能從活動、任務或市集取得。"
     >
-      <ShowMoreList unit="種">
-        {groups.map(({ first, seqs, total }) => {
-          const name = first.boxName ?? `道具 #${first.boxItemId}`;
-          const multi = seqs.length > 1;
-          return (
-            <LinkListRow key={first.boxItemId} href={`/items/${first.boxItemId}`}>
-              <ItemIcon image={first.boxIcon} alt={name} className="size-6 self-center" />
-              <span className="font-medium">{name}</span>
-              <span className="font-mono text-xs text-muted-foreground">#{first.boxItemId}</span>
-              <span className="font-mono text-xs text-muted-foreground">{qtyRange(seqs)}</span>
-              <span className="ml-auto font-mono text-sm tabular-nums">
-                {multi && <span className="mr-1 text-xs text-muted-foreground">合計</span>}
-                {formatProb(total)}
-              </span>
-              {multi && (
-                <span className="basis-full pl-9 font-mono text-xs leading-relaxed text-muted-foreground">
-                  {seqs.map((s) => `×${s.qty} ${formatProb(s.prob)}`).join(" · ")}
-                </span>
-              )}
-            </LinkListRow>
-          );
-        })}
-      </ShowMoreList>
+      <SourceList groups={onSale.length > 0 ? onSale : rest} />
+      {onSale.length > 0 && rest.length > 0 && (
+        <Collapsible>
+          <CollapsibleTrigger className="group inline-flex w-auto items-center gap-1 rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
+            商城沒在賣的 {rest.length} 種
+            <ChevronDownIcon className="size-4 transition-transform group-data-[panel-open]:rotate-180" aria-hidden />
+          </CollapsibleTrigger>
+          <CollapsiblePanel hiddenUntilFound>
+            <div className="pt-2">
+              <SourceList groups={rest} />
+            </div>
+          </CollapsiblePanel>
+        </Collapsible>
+      )}
     </ItemSubSection>
   );
 }

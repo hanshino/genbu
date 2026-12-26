@@ -15,6 +15,8 @@ export interface MysteryTableRow {
   qty: string;
   prob: string;
   rare: boolean;
+  /** 這一盒的大獎（機率最低的）。 */
+  jackpot: boolean;
   /** 搜尋比對用的純文字（道具名等）。 */
   search: string;
   /** 開出的道具本身也是寶箱時的內容（server 端預先渲染）。 */
@@ -80,12 +82,13 @@ export function MysteryTable({ rows, limit = 10 }: { rows: MysteryTableRow[]; li
               const visible = shown(r, i);
               return (
                 <Fragment key={r.key}>
-                  <TableRow hidden={!visible} className={cn(isOpen && "border-b-0 bg-muted/30")}>
+                  <TableRow hidden={!visible} className={cn(r.jackpot && "bg-muted/40", isOpen && "border-b-0 bg-muted/30")}>
                     <TableCell className="pl-3">{r.icon}</TableCell>
                     <TableCell className="whitespace-normal">
                       <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
                         {r.name}
-                        {r.rare && (
+                        {r.jackpot && <Badge variant="outline">大獎</Badge>}
+                        {r.rare && !r.jackpot && (
                           <Badge variant="outline" className="font-normal text-muted-foreground">
                             稀有
                           </Badge>

@@ -48,6 +48,23 @@ const ranking: CombatRanking = {
 const build = BUILDS.find((b) => b.id === "bad-blade")!;
 
 describe("CombatTable", () => {
+  it("販售中：有才多一欄；只看販售中時名次照全部裝備排", () => {
+    const saleMap = new Map([[3, { boxItemId: 34401, boxName: "測試禮盒", prob: 0.005, boxCount: 2 }]]);
+    const props = { ranking, rows: ranking.entries, build, highlightId: null, iconMap: new Map() };
+    const { rerender } = render(<CombatTable {...props} />);
+    expect(document.querySelectorAll("thead th")).toHaveLength(6);
+    rerender(<CombatTable {...props} saleMap={saleMap} />);
+    const heads = document.querySelectorAll("thead th");
+    expect(heads).toHaveLength(7);
+    fireEvent.click(screen.getByRole("button", { name: "好馬：為什麼是這個分數" }));
+    expect(document.querySelector<HTMLTableCellElement>("#why-1 td")!.colSpan).toBe(7);
+    expect(screen.getByRole("link", { name: /^測試禮盒/ }).textContent).toBe("測試禮盒0.5% · 共 2 種禮盒");
+    rerender(<CombatTable {...props} saleMap={saleMap} saleOnly />);
+    const rows = [...document.querySelectorAll("tbody tr[data-flip-id]")];
+    expect(rows).toHaveLength(1);
+    expect(rows[0].textContent).toMatch(/^3差馬/);
+  });
+
   it("只有「比建議配置」一欄分數，建議配置那件標基準", () => {
     render(<CombatTable ranking={ranking} rows={ranking.entries} build={build} highlightId={null} iconMap={new Map()} />);
     const heads = [...document.querySelectorAll("thead th")].map((th) => th.textContent);

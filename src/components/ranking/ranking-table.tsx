@@ -8,6 +8,7 @@ import type { ScoredItem } from "@/lib/scoring";
 import { itemAttributeNames } from "@/lib/constants/i18n";
 import { ItemIcon } from "@/components/common/item-icon";
 import type { EntityImage } from "@/lib/queries/images";
+import type { SaleSource } from "@/lib/types/mystery";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -16,6 +17,7 @@ import { PresetChips } from "@/components/ranking/preset-chips";
 import { cn } from "@/lib/utils";
 import { COLLAPSE_MD, COLLAPSE_SM } from "./collapse-columns";
 import { BasePinButton, MobileBaseAction } from "./base-pin";
+import { SaleLine } from "./sale-source";
 
 export interface RankingRow {
   scored: ScoredItem;
@@ -42,6 +44,10 @@ interface Props {
   onShowAll?: () => void;
   showingAll?: boolean;
   iconMap: Map<number, EntityImage>;
+  /** 商城販售中的禮盒開得到的裝備。 */
+  saleMap?: Map<number, SaleSource>;
+  /** 只列販售中的（名次照全部裝備排）。 */
+  saleOnly?: boolean;
 }
 
 function useInitialCompactMode() {
@@ -95,6 +101,8 @@ export function RankingTable({
   onShowAll,
   showingAll,
   iconMap,
+  saleMap,
+  saleOnly = false,
 }: Props) {
   const [sortKey, setSortKey] = useState<SortKey>("current");
   const [compact, setCompact] = useInitialCompactMode();
@@ -113,13 +121,14 @@ export function RankingTable({
   // 從詳情頁跳過來時，被標記的那件與基準那件不在前 limit 名也要看得到：接在後面、名次照實際排名。
   const shown = useMemo(() => {
     const ranked = sorted.map((row, i) => ({ row, rank: i + 1 }));
+    if (saleOnly) return ranked.filter((r) => saleMap?.has(r.row.scored.item.id));
     if (showingAll) return ranked;
     const top = ranked.slice(0, limit);
     const extra = ranked
       .slice(limit)
       .filter((r) => r.row.scored.item.id === highlightId || r.row.scored.item.id === baseId);
     return [...top, ...extra];
-  }, [sorted, showingAll, limit, highlightId, baseId]);
+  }, [sorted, showingAll, limit, highlightId, baseId, saleOnly, saleMap]);
   const maxScore = Math.max(1e-9, ...shown.map((s) => scoreOf(s.row)));
   // 有基準時：長條畫在「比基準差幾分」的軸上，基準那件的位置畫一條直線（跟戰鬥公式那張一樣）。
   const baseScore = baseRow ? scoreOf(baseRow) : 0;
@@ -268,6 +277,7 @@ export function RankingTable({
                               {summary}
                             </span>
                           )}
+                          <SaleLine source={saleMap?.get(item.id)} />
                         </span>
                       </Link>
                     </TableCell>
@@ -388,7 +398,7 @@ export function RankingTable({
             })}
           </TableBody>
         </Table>
-        {!showingAll && sorted.length > limit && onShowAll && (
+        {!saleOnly && !showingAll && sorted.length > limit && onShowAll && (
           <div className="border-t border-border/60 p-2 text-center">
             <Button variant="ghost" size="sm" onClick={onShowAll}>
               顯示全部（{sorted.length} 件）

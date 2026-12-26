@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getItemsByType, getItemRandsByIds, type RankingItem } from "@/lib/queries/items";
 import { packRankingItems } from "@/lib/ranking-payload";
+import { getSaleSourceMap } from "@/lib/queries/mystery";
+import type { SaleSource } from "@/lib/types/mystery";
 import { getItemIconMap } from "@/lib/queries/images";
 import { resolveRankingPool, type RankingPool } from "@/lib/constants/item-types";
 import { computeCombatRanking, resolveBuild, resolveLevel, type CombatSlotKey } from "@/lib/combat-score/ranking";
@@ -24,6 +26,11 @@ function slotKeyOf(pool: RankingPool): CombatSlotKey {
   return pool.slot === "ORNAMENT_1" ? "ornament1" : pool.slot === "ORNAMENT_2" ? "ornament2" : "ornament3";
 }
 
+/** 只留表上那些裝備的販售來源，不把整份禮盒內容送到瀏覽器。 */
+function pickSale(sale: Map<number, SaleSource>, ids: number[]): Map<number, SaleSource> {
+  return new Map(ids.flatMap((id) => (sale.has(id) ? [[id, sale.get(id)!] as const] : [])));
+}
+
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 export default async function RankingPage({ searchParams }: Props) {
@@ -31,6 +38,8 @@ export default async function RankingPage({ searchParams }: Props) {
   const pool = resolveRankingPool(params.type, params.slot);
   // 舊網址（配方、權重）與明確切到自訂權重時，走原本的權重排行。
   const weightsMode = first(params.mode) === "weights" || params.preset !== undefined || params.weights !== undefined;
+
+  const sale = getSaleSourceMap();
 
   if (weightsMode) {
     const items: RankingItem[] = getItemsByType(pool.type, pool.slot);
@@ -44,6 +53,7 @@ export default async function RankingPage({ searchParams }: Props) {
           items={packRankingItems(items)}
           rands={rands}
           iconMap={iconMap}
+          saleMap={pickSale(sale, items.map((i) => i.id))}
           carry={{ build: first(params.build), lv: first(params.lv) }}
           initialBaseId={Number(first(params.base)) || null}
         />
@@ -72,6 +82,8 @@ export default async function RankingPage({ searchParams }: Props) {
         seen.set(key, e.id);
         return true;
       }
+      // 留下來的那件沒在賣、同款的這件有：販售資訊算在留下來的那件上。
+      if (sale.has(e.id) && !sale.has(other)) sale.set(other, sale.get(e.id)!);
       return keep.has(e.id) && !keep.has(other);
     });
   const iconMap = getItemIconMap([...entries.map((e) => e.id), ...ranking.reference.gear.map((g) => g.id)]);
@@ -85,6 +97,7 @@ export default async function RankingPage({ searchParams }: Props) {
         highlightId={highlightId}
         baseId={baseId}
         iconMap={iconMap}
+        saleMap={pickSale(sale, entries.map((e) => e.id))}
       />
     </div>
   );
