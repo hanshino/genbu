@@ -16,6 +16,15 @@ function presetKeys(): { id: number; level: number }[] {
     .all() as { id: number; level: number }[];
 }
 
+// 每組都要跑腳本，四個測試共用同一份結果。
+let presetBundles: Map<string, SkillEffectBundle | null> | undefined;
+function presetBundle(id: number, level: number): SkillEffectBundle | null {
+  presetBundles ??= new Map(
+    presetKeys().map((k) => [`${k.id}:${k.level}`, getSkillEffectBundle(k.id, k.level)]),
+  );
+  return presetBundles.get(`${id}:${level}`)!;
+}
+
 function casterOf(b: SkillEffectBundle, gender: "m" | "f" = "m") {
   const c = b.casters[gender]!;
   return { caster: c, timeline: b.timelines[c.timelineKey] };
@@ -83,7 +92,7 @@ describe("skill-effect query", () => {
   it("availability 與 bundle 一致：每種 preset 組合的代表 (id, 等級) 都組得出 bundle", () => {
     for (const { id, level } of presetKeys()) {
       expect(getSkillEffectAvailability(id, level), `magic ${id} Lv${level}`).not.toBeNull();
-      expect(getSkillEffectBundle(id, level), `magic ${id} Lv${level}`).not.toBeNull();
+      expect(presetBundle(id, level), `magic ${id} Lv${level}`).not.toBeNull();
     }
   });
 
@@ -111,7 +120,7 @@ describe("skill-effect query", () => {
   it("bundle：只帶時間軸用得到的特效素材，缺圖的組合極少", () => {
     const missing = new Set<string>();
     for (const { id, level } of presetKeys()) {
-      const b = getSkillEffectBundle(id, level);
+      const b = presetBundle(id, level);
       if (!b) continue;
       const used = new Set<string>();
       for (const t of Object.values(b.timelines)) {
@@ -138,7 +147,7 @@ describe("skill-effect query", () => {
 
   it("target_mode 決定要不要帶怪物素材", () => {
     for (const { id, level } of presetKeys()) {
-      const b = getSkillEffectBundle(id, level)!;
+      const b = presetBundle(id, level)!;
       const needs = Object.values(b.casters).some((c) => showsTarget(c.targetMode));
       expect(b.target !== null, `magic ${id} Lv${level}`).toBe(needs);
     }
@@ -206,7 +215,7 @@ describe("hit_count 與額外一擊", () => {
 
   it("額外一擊那條時間軸的 hit_count 永遠是 hit_count + 1", () => {
     for (const { id, level } of presetKeys()) {
-      const b = getSkillEffectBundle(id, level)!;
+      const b = presetBundle(id, level)!;
       for (const c of Object.values(b.casters)) {
         expect(b.timelines[c.timelineKey].hitCount).toBe(c.hitCount);
         if (c.extraTimelineKey) {
