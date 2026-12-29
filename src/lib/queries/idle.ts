@@ -2,6 +2,7 @@
 import { gunzipSync } from "node:zlib";
 import { SECT_SKILL_CLANS } from "@/configs/stat-sim-damage";
 import {
+  IDLE_DODGE_PCT,
   IDLE_EXCLUDED_SKILL_TYPES,
   IDLE_GEAR_LINES,
   IDLE_SHOP_POTION_IDS,
@@ -174,7 +175,7 @@ function loadMonsters(ids: number[]): Record<number, IdleMonster> {
         level: row.level ?? 1,
         extraDef: row.extraDef ?? 0,
         magicDef: row.magicDef ?? 0,
-        baseDodge: row.baseDodge ?? 0,
+        baseDodge: Math.floor(((row.baseDodge ?? 0) * IDLE_DODGE_PCT) / 100),
         dropExp: row.dropExp ?? 0,
         dropMoneyMin: row.dropMoneyMin ?? 0,
         dropMoneyMax: row.dropMoneyMax ?? 0,

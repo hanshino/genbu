@@ -27,6 +27,12 @@ export const SYNC_INTERVAL_MS = 30_000;
  */
 export const EXP_LEVEL_GAP = 15;
 
+/**
+ * 練功點怪物的閃躲打幾折（%）。命中公式與全站同一份，命中不到閃躲的八、九成幾乎打不到；
+ * 剛入門、沒點技巧的角色會整場揮空或卡住。88 讓各流派 Lv1–20 的擊殺速度不低於原本，低等時點技巧仍有差。
+ */
+export const IDLE_DODGE_PCT = 88;
+
 /** MVP 固定地圖：雷島南˙淺灘。 */
 export const IDLE_STAGE_ID = 147;
 

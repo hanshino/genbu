@@ -47,7 +47,7 @@ describe("loadIdleData（stage 147）", () => {
 
   it("載入怪物、出現權重、經驗表、預設武器，並快取", () => {
     expect(data.spawns).toContainEqual({ monsterId: 5407, weight: 23 });
-    expect(data.monsters[5407]).toMatchObject({ level: 3, hp: 50, dropExp: 85, extraDef: 1, magicDef: 1, baseDodge: 65, dropMoneyMin: 2, dropMoneyMax: 4 });
+    expect(data.monsters[5407]).toMatchObject({ level: 3, hp: 50, dropExp: 85, extraDef: 1, magicDef: 1, baseDodge: 57, dropMoneyMin: 2, dropMoneyMax: 4 });
     expect(data.levelExp.slice(1, 3)).toEqual([29, 108]);
     expect(data.weapon).toMatchObject({ id: 20101, typeName: "SWORD", damage: [18, 20] });
     expect(data).toMatchObject({ sectId: 4, gender: "m" });

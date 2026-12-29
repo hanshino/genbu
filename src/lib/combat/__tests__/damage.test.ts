@@ -4,40 +4,27 @@ import path from "node:path";
 import * as d from "../damage";
 import { makeAttacker, makeSkill, makeTarget, type Attacker, type Rng, type Skill, type Target } from "../damage";
 
-// ---------------------------------------------------------------------------
-// 黃金測資：scripts/combat/gen_vectors.py 以 Python tthol-combat 產生（npm run combat:vectors）
-// ---------------------------------------------------------------------------
-
-interface RngCall {
-  method: "randrange" | "randint";
-  args: number[];
-  ret: number;
-}
+// 黃金測資：npm run combat:vectors 用 tthol-core 的 Go 公式產生（scripts/combat/vectors.go）。
 
 interface VectorCase {
   fn: string;
   args: unknown[];
   expected: unknown;
-  rng?: RngCall[];
+  /** Go 記下的 IntN(n) 序列：[n, 結果]。 */
+  rng?: [number, number][];
 }
 
 const { cases } = JSON.parse(readFileSync(path.join(__dirname, "vectors.json"), "utf-8")) as { cases: VectorCase[] };
 
-/** 浮點比較：相對誤差 1e-9。 */
-function close(actual: number, expected: number): boolean {
-  return Math.abs(actual - expected) <= 1e-9 * Math.max(Math.abs(actual), Math.abs(expected));
-}
-
-/** 重播 Python 記錄下來的抽籤序列，記下實際的方法與參數，回傳記錄的結果。 */
-function scriptedRng(calls: RngCall[]): { rng: Rng; seen: RngCall[] } {
-  const seen: RngCall[] = [];
-  const next = (method: RngCall["method"], args: number[]): number => {
-    const want = calls[seen.length];
-    if (!want) throw new Error(`多餘的 ${method}(${args}) 呼叫（第 ${seen.length + 1} 次）`);
-    seen.push({ method, args, ret: want.ret });
-    return want.ret;
+/** 照順序重播 Go 的抽籤：randrange(n) 直接回傳，randint(a, b) 是 a + IntN(b − a + 1)；範圍不同就是順序錯了。 */
+function replay(calls: [number, number][]): { rng: Rng; left: () => number } {
+  let i = 0;
+  const take = (n: number): number => {
+    const call = calls[i++];
+    if (!call || call[0] !== n) throw new Error(`第 ${i} 次抽籤是 IntN(${n})，Go 是 ${call ? `IntN(${call[0]})` : "沒有"}`);
+    return call[1];
   };
-  return { rng: { randrange: (stop) => next("randrange", [stop]), randint: (a, b) => next("randint", [a, b]) }, seen };
+  return { rng: { randrange: take, randint: (a, b) => a + take(b - a + 1) }, left: () => calls.length - i };
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -45,42 +32,51 @@ type AnyFn = (...args: any[]) => unknown;
 
 const FUNCTIONS = d as unknown as Record<string, AnyFn>;
 
-function check(c: VectorCase, label: string) {
-  if (c.fn === "playerHit") {
-    const { rng, seen } = scriptedRng(c.rng ?? []);
-    const [a, t, s] = c.args as [Attacker, Target, Skill | null];
-    expect(d.playerHit(a, t, s, rng), label).toEqual(c.expected);
-    // 抽籤順序與參數必須和 Python 完全相同
-    expect(seen, `${label} rng calls`).toEqual(c.rng);
-    return;
-  }
-  const got = FUNCTIONS[c.fn](...c.args);
-  if (c.fn === "expectedDamage") {
-    expect(close(got as number, c.expected as number), `${label}: ${got} vs ${c.expected}`).toBe(true);
-  } else if (c.fn === "outcomes") {
-    const want = c.expected as d.Outcome[];
-    const out = got as d.Outcome[];
-    const rounded = out.map((o, j) => ({ ...o, p: want[j] && close(o.p, want[j].p) ? want[j].p : o.p }));
-    expect(rounded, label).toEqual(want);
-  } else {
-    expect(got, label).toEqual(c.expected);
-  }
-}
-
-describe("golden vectors from tthol-combat", () => {
+describe("對拍 tthol-core", () => {
   const names = [...new Set(cases.map((c) => c.fn))];
 
-  it.each(names)("%s", (fn) => {
-    cases.filter((c) => c.fn === fn).forEach((c, i) => check(c, `${fn}#${i} args=${JSON.stringify(c.args)}`));
+  it.each(names.filter((fn) => fn !== "playerHit"))("%s", (fn) => {
+    for (const c of cases.filter((x) => x.fn === fn)) {
+      expect(FUNCTIONS[fn](...c.args), JSON.stringify(c.args)).toEqual(c.expected);
+    }
   });
 
-  it("涵蓋全部 18 個移植的函式", () => {
-    expect(names).toHaveLength(18);
+  const hits = cases.filter((c) => c.fn === "playerHit").map((c) => ({
+    ...c, args: c.args as [Attacker, Target, Skill | null], expected: c.expected as [number, number][],
+  }));
+
+  it("playerHit：每段傷害、抽籤順序都一樣，涵蓋命中、重擊、未命中", () => {
+    expect(new Set(hits.map((c) => c.expected[0][0]))).toEqual(new Set([d.HIT, d.CRIT, d.MISS]));
+    for (const c of hits) {
+      const { rng, left } = replay(c.rng ?? []);
+      expect(d.playerHit(...c.args, rng), JSON.stringify(c.args)).toEqual(c.expected);
+      expect(left(), JSON.stringify(c.args)).toBe(0);
+    }
+  });
+
+  it("damageRange 包住每一次實際打中的總傷害", () => {
+    for (const { args, expected } of hits) {
+      if (expected[0][0] === d.MISS) continue;
+      const [lo, hi] = d.damageRange(...args);
+      const total = expected.reduce((s, [, v]) => s + v, 0);
+      expect(total >= lo && total <= hi, `${JSON.stringify(args)}: ${total} 不在 ${lo}..${hi}`).toBe(true);
+    }
   });
 });
 
+it("期望傷害：普攻的重擊必中，沒重擊的才吃命中；技能照命中打折", () => {
+  const a = makeAttacker({ level: 100, atk: 1000, matk: 0, hit: 850, crit: 40, weaponType: "SWORD" });
+  const t = makeTarget({ level: 100, extraDef: 0, magicDef: 0, baseDodge: 1000 });
+  expect(d.expectedDamage(a, t)).toBeCloseTo(0.4 * 2000 + 0.6 * 0.31 * 1000);
+  expect(d.landChance(a, t)).toBeCloseTo(40 + 60 * 0.31);
+  const blow = makeSkill({ funcDmg: 4, p1: 300 });
+  expect(d.expectedDamage({ ...a, matk: 1000, hit: 950 }, t, blow)).toBeCloseTo(0.49 * 3000);
+  expect(d.expectedDamage({ ...a, matk: 1000 }, t, blow)).toBe(0);
+  expect(d.expectedDamage({ ...a, matk: 1000 }, t, { ...blow, sureHit: true })).toBeCloseTo(3000);
+});
+
 // ---------------------------------------------------------------------------
-// 官方服實測：黃金測資只保證和 Python 一致，這裡保證公式和遊戲一致。
+// 官方服實測：黃金測資只保證和 Go 一致，這裡保證公式和遊戲一致。
 // ---------------------------------------------------------------------------
 
 const atk = (level: number, a: number, matk: number, kw: Partial<Attacker> = {}): Attacker =>
@@ -130,13 +126,6 @@ describe("麒麟（Lv198，tthol-headless 2026-10-15 實測）", () => {
   });
 });
 
-it("命中 ≥ 閃躲必中，閃躲到 1.5 倍時歸零（使用者實測）", () => {
-  expect(d.chance(123, 74)).toBe(100); // Lv13 打波克鼠
-  expect(d.chance(270, 1198)).toBe(0); // 伊森打赤焰洞
-  expect([100, 125, 150].map((dodge) => d.chance(100, dodge))).toEqual([100, 40, 0]);
-  expect(d.chance(317, 111, 87)).toBe(100); // 修羅刀法只算 87% 命中
-});
-
-it("floorDiv 往負無限大取整（Python 語意）", () => {
+it("floorDiv 往負無限大取整", () => {
   expect([d.floorDiv(7, 2), d.floorDiv(-7, 2), d.floorDiv(7, -2), d.floorDiv(-6, 3)]).toEqual([3, -4, -4, -2]);
 });

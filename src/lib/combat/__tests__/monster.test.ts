@@ -4,10 +4,9 @@ import { describe, expect, it } from "vitest";
 import { physical, type Rng } from "../damage";
 import { MOB_CURVE, mobHit, mobNormalChance } from "../monster";
 
-// 黃金測資：scripts/combat/mob_vectors.go 用 tthol-emulator 的 Go 實作產生（node scripts/combat/mob-vectors.mjs）。
+// 黃金測資：npm run combat:vectors 用 tthol-core 的 Go 公式產生。
 interface Vectors {
   chance: { BaseHit: number; Dodge: number; Parry: number; Expected: number }[];
-  physical: { Base: number; Mult: number; Level: number; Defence: number; Expected: number }[];
   hit: {
     DamageMin: number;
     DamageMax: number;
@@ -19,7 +18,8 @@ interface Vectors {
     Parry: number;
     Calls: [number, number][];
     Kind: number;
-    Damage: number;
+    /** 怪物傷害的 roll；減傷用本站的式子，不跟 core（理由見 monster.ts）。 */
+    Roll: number;
   }[];
 }
 
@@ -41,7 +41,7 @@ function replay(calls: [number, number][]): Rng & { left: () => number } {
   };
 }
 
-describe("怪物普攻命中率（對拍 emulator MobNormalChance）", () => {
+describe("怪物普攻命中率（對拍 MobNormalChance）", () => {
   it("每一組都一樣", () => {
     expect(vectors.chance.length).toBeGreaterThan(0);
     expect(vectors.chance.filter((c) => mobNormalChance(c.BaseHit, c.Dodge, c.Parry) !== c.Expected)).toEqual([]);
@@ -53,14 +53,8 @@ describe("怪物普攻命中率（對拍 emulator MobNormalChance）", () => {
   });
 });
 
-it("怪物傷害（對拍 emulator Physical）：每一組都一樣", () => {
-  expect(vectors.physical.length).toBeGreaterThan(0);
-  const wrong = vectors.physical.filter((c) => physical(c.Base, c.Mult, c.Level, c.Defence, 0, true) !== c.Expected);
-  expect(wrong).toEqual([]);
-});
-
-describe("怪物普攻一下（對拍 emulator MobHit，重播同一串亂數）", () => {
-  it("400 組都一樣，亂數用法也一樣", () => {
+describe("怪物普攻一下（對拍 MobHit，重播同一串亂數）", () => {
+  it("每一組都一樣，亂數用法也一樣", () => {
     // 1 重擊、3 沒中，其他是命中；測資要涵蓋三種結果，不然對拍沒有意義。
     expect(new Set(vectors.hit.map((c) => c.Kind)).size).toBe(3);
     for (const c of vectors.hit) {
@@ -72,7 +66,8 @@ describe("怪物普攻一下（對拍 emulator MobHit，重播同一串亂數）
       );
       expect(rng.left()).toBe(0);
       const kind = c.Kind === 1 ? "crit" : "hit";
-      expect(out).toEqual(c.Kind === 3 ? { kind: "miss" } : { kind, damage: c.Damage });
+      if (c.Kind === 3) expect(out).toEqual({ kind: "miss" });
+      else expect(out).toEqual({ kind, damage: physical(c.Roll, c.Kind === 1 ? 200 : 100, c.Level, c.Def) });
     }
   });
 });

@@ -3,7 +3,7 @@ import { OFFLINE_CAP_MS, SEARCH_TICKS } from "@/configs/idle";
 import { advance } from "../engine";
 import { buildCombatant } from "../character";
 import type { IdleEvent, IdleSummary } from "../types";
-import { makeData, makeState } from "./fixtures";
+import { LATE_HIT_SKILL, makeData, makeState } from "./fixtures";
 import {
   CORPSE_TICKS,
   applyEvents,
@@ -43,13 +43,14 @@ describe("擊倒速度", () => {
     expect(killRateFromSummary({ ticks: 60 * 3600, kills: 0 })).toBeNull();
   });
 
-  it("killEstimate：打得到時給秒數，打不到時 seconds 為 null", () => {
+  it("killEstimate：打得到時給秒數，招式打不到時 seconds 為 null", () => {
     const { attacker, normalAttack } = buildCombatant(makeState(), data);
     const easy = killEstimate(attacker, data.monsters[5407], null, normalAttack.castTicks);
-    expect(easy.hitPct).toBe(100);
+    // 普攻曲線最高 90%，重擊必中再加一點。
+    expect(easy.hitPct).toBeGreaterThan(90);
     expect(easy.seconds).toBeGreaterThan(3);
     const dodgy = { ...data.monsters[5407], baseDodge: 200 };
-    expect(killEstimate({ ...attacker, hit: 0 }, dodgy, null, normalAttack.castTicks)).toMatchObject({ hitPct: 0, seconds: null });
+    expect(killEstimate({ ...attacker, hit: 0 }, dodgy, LATE_HIT_SKILL.levels[0], normalAttack.castTicks)).toMatchObject({ hitPct: 0, seconds: null });
   });
 });
 
