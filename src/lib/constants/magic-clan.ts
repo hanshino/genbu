@@ -41,6 +41,31 @@ export const MAGIC_CLAN_ORDER: readonly string[] = [
   "CLASS_NONE",
 ];
 
+// 副門派技能在 MAGIC.INI 沒填 clan，門派寫在習得它的秘笈說明裡
+// （379、381、764、765 找不到秘笈說明，依同批連號推定）。[起始 id, 結束 id, clan]
+const UNFILLED_CLAN_RANGES: readonly (readonly [number, number, string])[] = [
+  [370, 373, "CLASS_ISLE"],
+  [374, 377, "CLASS_MAGIC"],
+  [378, 381, "CLASS_SHAULIN"],
+  [763, 766, "CLASS_GOD"],
+  [802, 803, "CLASS_MAGIC"],
+  [804, 805, "CLASS_SHAULIN"],
+  [806, 807, "CLASS_GOD"],
+];
+
+/** 顯示與篩選用的門派：clan 有值照用，沒填的副門派技能依 id 補上。 */
+export function magicClanOf(id: number, clan: string | null): string | null {
+  return clan ?? UNFILLED_CLAN_RANGES.find(([lo, hi]) => id >= lo && id <= hi)?.[2] ?? null;
+}
+
+/** magicClanOf 的 SQL 版。`prefix` 是 magic 表的別名（含點），例：`m.`。 */
+export function magicClanSql(prefix = ""): string {
+  const whens = UNFILLED_CLAN_RANGES.map(
+    ([lo, hi, clan]) => `WHEN ${prefix}id BETWEEN ${lo} AND ${hi} THEN '${clan}'`,
+  ).join(" ");
+  return `COALESCE(${prefix}clan, CASE ${whens} END)`;
+}
+
 export function magicClanLabel(clan: string | null | undefined): string {
   if (!clan) return "生活/商業";
   return MAGIC_CLAN_LABELS[clan] ?? clan;
@@ -49,7 +74,7 @@ export function magicClanLabel(clan: string | null | undefined): string {
 // 列表顯示用：clan 為 null 時會進一步看 skill_type 區分兩種語意。
 // - clan != null                                → 門派中文名
 // - clan == null && skill_type == null          → "生活/商業"（修練類、被動、生活商業技）
-// - clan == null && skill_type != null          → "未分類"（原檔漏填門派的戰技，例如禪宗棍法）
+// - clan == null && skill_type != null          → "未分類"（怪物、寵物等沒有門派的戰技）
 export function magicClanListLabel(
   clan: string | null | undefined,
   skillType: number | null | undefined,

@@ -4,6 +4,7 @@ import { magicTargetLabel } from "@/lib/constants/magic-target";
 import { magicAttribLabel, MAGIC_ATTRIB_COLOR } from "@/lib/constants/magic-attrib";
 import { magicSkillTypeLabel } from "@/lib/constants/magic-skill-type";
 import { statusGroupLabel } from "@/lib/constants/status-group";
+import { skillStats } from "@/lib/format/skill-stats";
 import { LevelSwitcher } from "@/components/skills/level-switcher";
 import type { Magic } from "@/lib/types/magic";
 import type { Status } from "@/lib/types/status";
@@ -19,22 +20,6 @@ interface SkillDetailProps {
   icon: EntityImage | null;
 }
 
-// 主要數值（有顯示價值的欄位）
-const KEY_NUMERIC_FIELDS: readonly { key: keyof Magic; label: string; unit?: string }[] = [
-  { key: "spend_mp", label: "真氣消耗" },
-  { key: "spend_hp", label: "體力消耗" },
-  { key: "func_dmg", label: "傷害參數" },
-  { key: "func_hit_p1", label: "命中率", unit: "%" },
-  { key: "break_prob", label: "破招機率" },
-  { key: "stun", label: "間隔時間", unit: "ms" },
-  { key: "time", label: "持續時間", unit: "ms" },
-  { key: "status_param", label: "效果參數" },
-  { key: "status_prob", label: "狀態機率" },
-  { key: "range", label: "施放距離" },
-  { key: "hit_range", label: "命中範圍" },
-  { key: "recharge_time", label: "施放時間", unit: "ms" },
-];
-
 // 遊戲技能提示框把間隔時間印成秒、只留一位小數、餘數捨去（450ms → 0.4 秒）。
 // 對不上時在數值下補一行，避免玩家以為網站資料錯（issue #78）。
 export function gameIntervalNote(ms: number): string | null {
@@ -46,11 +31,8 @@ export function SkillDetail({ skill, current, allLevels, status, icon }: SkillDe
   const attribColor = skill.attrib != null ? MAGIC_ATTRIB_COLOR[skill.attrib] : null;
   const maxLevel = Math.max(...allLevels);
 
-  const numericRows = KEY_NUMERIC_FIELDS.map(({ key, label, unit }) => {
-    const raw = current[key];
-    if (raw == null || raw === 0) return null;
-    return { key, label, value: Number(raw), unit };
-  }).filter((row): row is NonNullable<typeof row> => row !== null);
+  const stats = skillStats(current);
+  const intervalNote = current.stun ? gameIntervalNote(current.stun) : null;
 
   return (
     <section className="space-y-6">
@@ -103,26 +85,24 @@ export function SkillDetail({ skill, current, allLevels, status, icon }: SkillDe
             {current.help}
           </p>
         )}
-        {numericRows.length > 0 ? (
+        {stats.length > 0 ? (
           <dl className="grid grid-cols-2 gap-2 p-4 sm:grid-cols-3 md:grid-cols-4">
-            {numericRows.map((row) => (
+            {stats.map((row) => (
               <div
                 key={row.key}
                 className="rounded-md border border-border/60 bg-muted/30 px-3 py-2"
               >
                 <dt className="text-xs text-muted-foreground">{row.label}</dt>
                 <dd className="mt-0.5 font-mono text-base font-semibold tabular-nums">
-                  {row.value.toLocaleString()}
+                  {row.text}
                   {row.unit && (
                     <span className="ml-0.5 text-xs font-normal text-muted-foreground">
                       {row.unit}
                     </span>
                   )}
                 </dd>
-                {row.key === "stun" && gameIntervalNote(row.value) && (
-                  <dd className="mt-0.5 text-xs text-muted-foreground">
-                    {gameIntervalNote(row.value)}
-                  </dd>
+                {row.key === "stun" && intervalNote && (
+                  <dd className="mt-0.5 text-xs text-muted-foreground">{intervalNote}</dd>
                 )}
               </div>
             ))}

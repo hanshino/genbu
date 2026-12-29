@@ -24,9 +24,9 @@ import { MAGIC_CLAN_LABELS, MAGIC_CLAN_ORDER } from "@/lib/constants/magic-clan"
 import type { EntityImage } from "@/lib/queries/images";
 import type { ZhenjieBook } from "@/lib/queries/zhenjie";
 
-/** magic.clan 為 null 的真解：翔龍、疾殺這類各門派都能學的武學。 */
+/** 查不到門派的真解（目前沒有，資料換版後才可能出現）。 */
 const NO_CLAN = "none";
-const NO_CLAN_LABEL = "不限門派";
+const NO_CLAN_LABEL = "門派不明";
 
 function clanLabel(clan: string | null): string {
   return clan ? (MAGIC_CLAN_LABELS[clan] ?? clan) : NO_CLAN_LABEL;

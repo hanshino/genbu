@@ -9,13 +9,13 @@ export interface Magic {
   clan: string | null;
   clan2: string | null;
   target: string | null;
-  help: number | null;
+  help: string | null;
   cast_effect: number | null;
   range: number | null;
   spend_mp: number | null;
   break_prob: number | null;
   stun: number | null;
-  status_param: number | null;
+  status_param: string | null;
   extra_status: number | null;
   time: number | null;
   group: number | null;
@@ -40,7 +40,7 @@ export interface Magic {
   attrib: number | null;
   status_prob: number | null;
   recharge_time: number | null;
-  hit_range: number | null;
+  hit_range: string | null;
   recharge_effect: number | null;
   spend_flag: number | null;
   spend_hp: number | null;
@@ -66,6 +66,7 @@ export interface MagicSummary {
   target: string | null;
   // 以下數值皆取自該技能最高等級（maxLevel）那一列。
   spend_mp: number | null;
+  spend_flag: number | null;
   recharge_time: number | null;
   stun: number | null;
   time: number | null;

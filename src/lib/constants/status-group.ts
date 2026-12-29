@@ -11,7 +11,7 @@ export const STATUS_GROUP_LABELS: Record<number, string> = {
   7: "抗火",
   8: "抗水",
   9: "抗雷",
-  10: "抗土",
+  10: "抗木",
   11: "抗魔",
   12: "咒甲",
   13: "劍舞",

@@ -1,3 +1,4 @@
+import { magicClanSql } from "@/lib/constants/magic-clan";
 import { getDb } from "@/lib/db";
 import { parseZhenjieStars } from "@/lib/zhenjie";
 
@@ -8,7 +9,7 @@ export interface ZhenjieBook {
   stars: number;
   skillId: number;
   skillName: string | null;
-  /** magic.clan；null 代表不分門派的武學（翔龍、疾殺等）。 */
+  /** 門派代碼，含補上的副門派；null 代表查不到門派。 */
   clan: string | null;
   modCountMin: number;
   modCountMax: number;
@@ -43,7 +44,7 @@ export function getZhenjieBooks(): ZhenjieBook[] {
     .prepare(
       `SELECT i.id, i.name, i.summary,
               i.use_case2 AS skillId,
-              m.name AS skillName, m.clan,
+              m.name AS skillName, ${magicClanSql("m.")} AS clan,
               c.mod_count_min AS modCountMin, c.mod_count_max AS modCountMax,
               c.comp_count_min AS strengthMin, c.comp_count_max AS strengthMax
          FROM items i

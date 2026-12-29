@@ -6,6 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { skillStats } from "@/lib/format/skill-stats";
 import type { Magic } from "@/lib/types/magic";
 import { ItemIcon } from "@/components/common/item-icon";
 import { pickMagicIcon, type EntityImage } from "@/lib/queries/images";
@@ -15,22 +16,6 @@ interface SkillLevelTableProps {
   levelIcons?: Map<number, EntityImage>;
 }
 
-// 欄位：只顯示「至少有一個 level 非 0/null」的欄位，避免滿屏空值。
-const CANDIDATE_FIELDS: readonly { key: keyof Magic; label: string }[] = [
-  { key: "spend_mp", label: "真氣消耗" },
-  { key: "spend_hp", label: "體力消耗" },
-  { key: "func_dmg", label: "傷害參數" },
-  { key: "func_hit_p1", label: "命中率 (%)" },
-  { key: "break_prob", label: "破招機率" },
-  { key: "stun", label: "間隔(ms)" },
-  { key: "time", label: "持續(ms)" },
-  { key: "status_param", label: "效果參數" },
-  { key: "status_prob", label: "狀態機率" },
-  { key: "range", label: "距離" },
-  { key: "hit_range", label: "命中範圍" },
-  { key: "recharge_time", label: "施放(ms)" },
-];
-
 export function SkillLevelTable({ rows, levelIcons }: SkillLevelTableProps) {
   if (rows.length === 0) return null;
 
@@ -38,11 +23,16 @@ export function SkillLevelTable({ rows, levelIcons }: SkillLevelTableProps) {
   const iconOf = (level: number) => pickMagicIcon(levelIcons, level);
   const showIcons = new Set(rows.map((r) => iconOf(r.level)?.url)).size > 1;
 
-  const visibleFields = CANDIDATE_FIELDS.filter(({ key }) =>
-    rows.some((r) => {
-      const v = r[key];
-      return v != null && v !== 0;
-    }),
+  // 只留至少一個等級有值的欄位；欄位順序以項目最齊的等級為準。
+  const levels = rows.map((r) => ({
+    level: r.level,
+    stats: new Map(skillStats(r).map((s) => [s.key, s])),
+  }));
+  const fields = new Map(
+    [...levels]
+      .sort((a, b) => b.stats.size - a.stats.size)
+      .flatMap((l) => [...l.stats.values()])
+      .map((s) => [s.key, s.unit ? `${s.label} (${s.unit})` : s.label]),
   );
 
   return (
@@ -55,15 +45,15 @@ export function SkillLevelTable({ rows, levelIcons }: SkillLevelTableProps) {
           <TableHeader>
             <TableRow>
               <TableHead className={showIcons ? "w-[88px]" : "w-[60px]"}>Lv</TableHead>
-              {visibleFields.map((f) => (
-                <TableHead key={String(f.key)} className="text-right font-mono text-xs">
-                  {f.label}
+              {[...fields].map(([key, label]) => (
+                <TableHead key={key} className="text-right font-mono text-xs">
+                  {label}
                 </TableHead>
               ))}
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rows.map((r) => (
+            {levels.map((r) => (
               <TableRow key={r.level}>
                 <TableCell className="font-mono">
                   {showIcons ? (
@@ -75,18 +65,11 @@ export function SkillLevelTable({ rows, levelIcons }: SkillLevelTableProps) {
                     r.level
                   )}
                 </TableCell>
-                {visibleFields.map((f) => {
-                  const v = r[f.key] as number | null;
-                  return (
-                    <TableCell key={String(f.key)} className="text-right font-mono tabular-nums">
-                      {v == null || v === 0 ? (
-                        <span className="text-muted-foreground">—</span>
-                      ) : (
-                        v.toLocaleString()
-                      )}
-                    </TableCell>
-                  );
-                })}
+                {[...fields.keys()].map((key) => (
+                  <TableCell key={key} className="text-right font-mono tabular-nums">
+                    {r.stats.get(key)?.text ?? <span className="text-muted-foreground">—</span>}
+                  </TableCell>
+                ))}
               </TableRow>
             ))}
           </TableBody>

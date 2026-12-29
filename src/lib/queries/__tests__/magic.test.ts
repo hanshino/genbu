@@ -45,6 +45,21 @@ describe("getSkills", () => {
     }
   });
 
+  it("資料沒填門派的副門派技能歸到各自門派，篩選與詳情一致", () => {
+    for (const [id, clan] of [
+      [370, "CLASS_ISLE"],
+      [377, "CLASS_MAGIC"],
+      [380, "CLASS_SHAULIN"],
+      [806, "CLASS_GOD"],
+    ] as const) {
+      expect(getSkills({ clan, search: String(id) }).skills.map((s) => s.id)).toContain(id);
+      expect(getSkillRow(id, 1)?.clan).toBe(clan);
+      expect(getSkillById(id)[0].clan).toBe(clan);
+    }
+    // 真正沒有門派的不補
+    expect(getSkillById(11)[0].clan).toBeNull(); // 惡意殺價
+  });
+
   it("filters by target", () => {
     const result = getSkills({ target: "TARGET_PASSIVE", pageSize: 20 });
     expect(result.total).toBeGreaterThan(0);

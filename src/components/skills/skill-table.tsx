@@ -14,6 +14,7 @@ import { magicClanListLabel } from "@/lib/constants/magic-clan";
 import { magicTargetLabel } from "@/lib/constants/magic-target";
 import { magicAttribLabel, MAGIC_ATTRIB_COLOR } from "@/lib/constants/magic-attrib";
 import { magicSkillTypeLabel } from "@/lib/constants/magic-skill-type";
+import { spendText } from "@/lib/format/skill-stats";
 import type { MagicSummary } from "@/lib/types/magic";
 import { ItemIcon } from "@/components/common/item-icon";
 import { pickMagicIcon, type EntityImage } from "@/lib/queries/images";
@@ -149,9 +150,15 @@ export function SkillTable({
                 {show.has("maxLevel") && (
                   <TableCell className="text-right font-mono tabular-nums">{s.maxLevel}</TableCell>
                 )}
-                {numericCols.map((c) => (
-                  <NumericCell key={c.key} value={s[c.key]} />
-                ))}
+                {numericCols.map((c) =>
+                  c.key === "spend_mp" && s.spend_mp && s.spend_flag === 1 ? (
+                    <TableCell key={c.key} className="text-right font-mono tabular-nums">
+                      {spendText(s.spend_mp, s.spend_flag)}
+                    </TableCell>
+                  ) : (
+                    <NumericCell key={c.key} value={s[c.key]} />
+                  ),
+                )}
               </TableRow>
             );
           })}

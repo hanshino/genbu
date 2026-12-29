@@ -1,5 +1,5 @@
 import { ITEM_TYPE_LABELS } from "@/lib/constants/item-types";
-import { MAGIC_CLAN_LABELS } from "@/lib/constants/magic-clan";
+import { MAGIC_CLAN_LABELS, magicClanSql } from "@/lib/constants/magic-clan";
 import { getDb } from "@/lib/db";
 import { getGuide, getGuides } from "@/lib/guides";
 import { NPC_MAPS_SQL } from "@/lib/queries/npcs";
@@ -99,7 +99,7 @@ const DB_SPECS: DbSpec[] = [
     // magic 沒有 PK，id 會跨技能共用，所以以 (id, name) 為一筆，連到該技能的最低等級；
     // 各等級說明不同，串起來比對，任一等級提到就算命中
     type: "skill",
-    base: `SELECT id, name, name AS kname, clan AS meta, MIN(level) AS extra,
+    base: `SELECT id, name, name AS kname, ${magicClanSql()} AS meta, MIN(level) AS extra,
                   group_concat(help, ' ') AS ktext
            FROM magic GROUP BY id, name`,
     numericId: true,

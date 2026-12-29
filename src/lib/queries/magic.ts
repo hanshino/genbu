@@ -2,6 +2,7 @@ import { getDb } from "@/lib/db";
 import { buildOrderBy, nullsLastSorts, type SortDir } from "@/lib/sort";
 import { getStatusById } from "@/lib/queries/status";
 import type { Magic, MagicSummary } from "@/lib/types/magic";
+import { magicClanOf, magicClanSql } from "@/lib/constants/magic-clan";
 import { SKILL_COLUMNS } from "@/lib/constants/skill-columns";
 import type { StepSkill, StepSkillKind } from "@/lib/guide-steps";
 
@@ -43,8 +44,8 @@ const SKILL_SORT_ALLOWLIST: Record<string, string> = {
  * whereSql 作用在展開前的 level 列上，語意與原本 GROUP BY 前的 WHERE 相同。
  */
 function skillSummarySql(whereSql: string): string {
-  return `SELECT id, name, clan, clan2, skill_type, attrib, target, firstLevel, maxLevel,
-                 spend_mp, recharge_time, stun, time, func_hit_p1, status_prob, range
+  return `SELECT id, name, ${magicClanSql()} AS clan, clan2, skill_type, attrib, target,
+                 firstLevel, maxLevel, spend_mp, spend_flag, recharge_time, stun, time, func_hit_p1, status_prob, range
           FROM (
             SELECT *,
                    MIN(level) OVER g AS firstLevel,
@@ -84,7 +85,7 @@ export function getSkills(params: GetSkillsParams = {}): GetSkillsResult {
   const searchArgs = [...args];
 
   if (params.clan) {
-    conditions.push("clan = ?");
+    conditions.push(`${magicClanSql()} = ?`);
     args.push(params.clan);
   }
 
@@ -149,8 +150,12 @@ export function getSkills(params: GetSkillsParams = {}): GetSkillsResult {
 // 舊介面：回某個 id 底下的全部 row，不管有沒有跨多個 name。詳情頁只用它當 fallback。
 export function getSkillById(id: number): Magic[] {
   const db = getDb();
-  return db.prepare(`SELECT * FROM magic WHERE id = ? ORDER BY level ASC`).all(id) as Magic[];
+  return (
+    db.prepare(`SELECT * FROM magic WHERE id = ? ORDER BY level ASC`).all(id) as Magic[]
+  ).map(withClan);
 }
+
+const withClan = (row: Magic): Magic => ({ ...row, clan: magicClanOf(row.id, row.clan) });
 
 /**
  * 全部 distinct 的 magic.id（sitemap 用）。/skills/[id] 只認 id（level 為可選消歧義參數），
@@ -167,15 +172,17 @@ export function getSkillRow(id: number, level: number): Magic | null {
   const row = db.prepare(`SELECT * FROM magic WHERE id = ? AND level = ?`).get(id, level) as
     | Magic
     | undefined;
-  return row ?? null;
+  return row ? withClan(row) : null;
 }
 
 // 一個技能 = (id, name) 對應的所有 level。順序 level ASC。
 export function getSkillGroup(id: number, name: string): Magic[] {
   const db = getDb();
-  return db
-    .prepare(`SELECT * FROM magic WHERE id = ? AND name = ? ORDER BY level ASC`)
-    .all(id, name) as Magic[];
+  return (
+    db
+      .prepare(`SELECT * FROM magic WHERE id = ? AND name = ? ORDER BY level ASC`)
+      .all(id, name) as Magic[]
+  ).map(withClan);
 }
 
 export interface SkillExclude {
@@ -198,7 +205,7 @@ export function getSkillsByClan(
   }
   return db
     .prepare(
-      `${skillSummarySql(`WHERE clan = ? ${excludeSql}`)}
+      `${skillSummarySql(`WHERE ${magicClanSql()} = ? ${excludeSql}`)}
        ORDER BY maxLevel DESC, id ASC
        LIMIT ?`,
     )
