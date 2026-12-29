@@ -1,6 +1,7 @@
 // 練功地圖頁的資料整形：分流合併、掉落彙整、需撐命中、排序。純函式，不碰 DB。
 
 import { computeHitRequirement } from "@/lib/calc/hit-requirement";
+import { expPercent } from "@/lib/calc/level-exp";
 import type { EntityImage } from "@/lib/queries/images";
 import type { SkillHitInfo } from "@/lib/queries/magic";
 import type { TrainingStageCategory } from "@/lib/queries/training-classify";
@@ -209,6 +210,25 @@ export function spotHit(spot: TrainingSpot, skills: readonly SkillHitInfo[]): Sp
   };
 }
 
+// ── 等級差的經驗懲罰 ────────────────────────────────────────────────
+
+/** 這張圖的適配怪物裡，因為角色等級太高而拿不到全部經驗的等級，由低到高。 */
+export function reducedExpLevels(spot: TrainingSpot, playerLevel: number): { level: number; percent: number }[] {
+  const levels = [...new Set(spot.suitableMonsters.map((m) => m.level))].sort((a, b) => a - b);
+  return levels.map((level) => ({ level, percent: expPercent(playerLevel, level) })).filter((r) => r.percent < 100);
+}
+
+/** 適配怪物隻數照經驗比例打折：9 折的怪 10 隻算 9 隻。比例依各怪的刷怪點數平均。 */
+export function expWeightedMobCount(spot: TrainingSpot, playerLevel: number): number {
+  let points = 0;
+  let weighted = 0;
+  for (const m of spot.suitableMonsters) {
+    points += m.spawnPoints;
+    weighted += (m.spawnPoints * expPercent(playerLevel, m.level)) / 100;
+  }
+  return points === 0 ? spot.suitableMobCount : (spot.suitableMobCount * weighted) / points;
+}
+
 // ── 排序 ────────────────────────────────────────────────────────────
 
 export type TrainingSort = "spawns" | "hit" | "equip";
@@ -220,13 +240,14 @@ export function parseTrainingSort(raw: string | undefined): TrainingSort {
 }
 
 /**
- * 只有菁英符合的地圖永遠排在最後；其餘依選擇的排序，平手時以適配怪物隻數、地圖 id 決定。
+ * 只有菁英符合的地圖永遠排在最後；其餘依選擇的排序，平手時以適配怪物隻數（照等級差的經驗比例打折）、地圖 id 決定。
  */
 export function sortTrainingSpots<T extends TrainingSpotView>(
   spots: readonly T[],
   sort: TrainingSort,
-  extra: { hitMin: (s: T) => number | null; equipCount: (s: T) => number },
+  extra: { level: number; hitMin: (s: T) => number | null; equipCount: (s: T) => number },
 ): T[] {
+  const mobs = new Map(spots.map((s) => [s, expWeightedMobCount(s, extra.level)]));
   return [...spots].sort((a, b) => {
     const elite = Number(a.onlyElite) - Number(b.onlyElite);
     if (elite !== 0) return elite;
@@ -238,6 +259,6 @@ export function sortTrainingSpots<T extends TrainingSpotView>(
       const diff = extra.equipCount(b) - extra.equipCount(a);
       if (diff !== 0) return diff;
     }
-    return b.suitableMobCount - a.suitableMobCount || a.stageId - b.stageId;
+    return mobs.get(b)! - mobs.get(a)! || a.stageId - b.stageId;
   });
 }
