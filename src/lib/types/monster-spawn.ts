@@ -15,6 +15,8 @@ export interface StageMonsterSpawn {
   level: number;
   hp: number | null;
   spawnPoints: number;
+  /** 平常不在地圖上，要任務或機關觸發才會出現。 */
+  scripted?: boolean;
 }
 
 /**
@@ -47,6 +49,8 @@ export interface TrainingSpot {
   /** monster_spawns row 數（重複 rows 每筆都算一個刷怪點）。 */
   spawnPoints: number;
   suitableSpawnPoints: number;
+  /** 適配怪物同時在場的隻數（一個刷怪點可以刷好幾隻）。 */
+  suitableMobCount: number;
   /** 通過練功對象判準但 npc.level 不在 1–200 的 row 數；不計入 spawnPoints。 */
   unknownLevelSpawnPoints: number;
 

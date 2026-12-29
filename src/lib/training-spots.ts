@@ -220,7 +220,7 @@ export function parseTrainingSort(raw: string | undefined): TrainingSort {
 }
 
 /**
- * 只有菁英符合的地圖永遠排在最後；其餘依選擇的排序，平手時以適配刷怪點、地圖 id 決定。
+ * 只有菁英符合的地圖永遠排在最後；其餘依選擇的排序，平手時以適配怪物隻數、地圖 id 決定。
  */
 export function sortTrainingSpots<T extends TrainingSpotView>(
   spots: readonly T[],
@@ -238,6 +238,6 @@ export function sortTrainingSpots<T extends TrainingSpotView>(
       const diff = extra.equipCount(b) - extra.equipCount(a);
       if (diff !== 0) return diff;
     }
-    return b.suitableSpawnPoints - a.suitableSpawnPoints || a.stageId - b.stageId;
+    return b.suitableMobCount - a.suitableMobCount || a.stageId - b.stageId;
   });
 }

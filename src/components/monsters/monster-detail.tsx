@@ -7,14 +7,17 @@ import type { EntityImage } from "@/lib/queries/images";
 interface MonsterDetailProps {
   monster: MonsterDetail;
   portrait?: EntityImage | null;
+  /** 普通攻擊會附帶的狀態名稱；沒有就是 null。 */
+  onHitStatus: string | null;
 }
 
 interface AttrSection {
   title: string;
+  note?: string;
   rows: { label: string; value: number | null | undefined; unit?: string }[];
 }
 
-export function MonsterDetailView({ monster, portrait }: MonsterDetailProps) {
+export function MonsterDetailView({ monster, portrait, onHitStatus }: MonsterDetailProps) {
   const sections: AttrSection[] = [
     {
       title: "基本屬性",
@@ -51,9 +54,14 @@ export function MonsterDetailView({ monster, portrait }: MonsterDetailProps) {
       ],
     },
     {
-      title: "狀態抗性",
+      title: "狀態",
+      note: "抗性 100 就是免疫；其他情況，招式的狀態機率要再乘上（100 − 抗性）%。",
       rows: [
-        { label: "上狀態機率", value: monster.status_prob },
+        {
+          label: `攻擊附帶${onHitStatus ?? "狀態"}`,
+          value: onHitStatus === null ? null : monster.status_prob,
+          unit: "%",
+        },
         { label: "虛弱抗性", value: monster.weaken_res },
         { label: "僵直抗性", value: monster.stun_res },
         { label: "形狀抗性", value: monster.shape_res },
@@ -98,7 +106,7 @@ export function MonsterDetailView({ monster, portrait }: MonsterDetailProps) {
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <span className="font-mono">#{monster.id}</span>
             <span>等級 {monster.level}</span>
-            {monster.elemental_attack != null && monster.elemental_attack !== 0 && (
+            {monster.elemental !== "無" && !!monster.elemental_attack && (
               <span>屬性攻擊 {monster.elemental_attack}</span>
             )}
           </div>
@@ -135,6 +143,11 @@ function AttrCard({ section }: { section: AttrSection }) {
           </div>
         ))}
       </dl>
+      {section.note && (
+        <p className="border-t border-border/60 px-4 py-2 text-xs text-muted-foreground">
+          {section.note}
+        </p>
+      )}
     </div>
   );
 }

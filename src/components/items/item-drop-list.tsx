@@ -11,6 +11,7 @@ import { EntityPortrait } from "@/components/common/entity-portrait";
 import { TrackedLink } from "@/components/common/tracked-link";
 import { ItemSubSection } from "@/components/items/item-section-group";
 import { CappedList } from "@/components/common/capped-list";
+import { formatPercent } from "@/lib/utils";
 import type { MonsterDropSource } from "@/lib/types/monster";
 import type { MonsterStageSpawn } from "@/lib/types/monster-spawn";
 import type { EntityImage } from "@/lib/queries/images";
@@ -25,14 +26,15 @@ export function ItemDropList({
   portraitMap: Map<number, EntityImage>;
 }) {
   if (sources.length === 0) return null;
-  const top = sources.reduce((a, b) => (b.rate > a.rate ? b : a));
+  // 查詢已依機率由高到低排序
+  const top = sources[0];
 
   return (
     <ItemSubSection
       title="怪物掉落"
       count={`${sources.length} 隻`}
-      highlight={`最高掉落率 ${top.rate.toLocaleString()}（${top.name}）`}
-      note="掉落率為資料庫原始數值，不是官方公布的機率；同一欄位比較時數值越高代表越容易掉到。點怪物名稱可看牠的完整掉落表，點地圖名稱可看出沒位置。"
+      highlight={`最高 ${formatPercent(top.rate, top.totalWeight)}（${top.name}）`}
+      note="機率由遊戲資料的掉落權重換算，為每次擊殺掉到這件的機會。點怪物名稱可看牠的完整掉落表，點地圖名稱可看出沒位置。"
     >
       <CappedList
         total={sources.length}
@@ -47,7 +49,7 @@ export function ItemDropList({
               <TableHead className="w-[90px]">編號</TableHead>
               <TableHead>怪物</TableHead>
               <TableHead className="w-[80px] text-right">等級</TableHead>
-              <TableHead className="w-[120px] text-right">掉落率</TableHead>
+              <TableHead className="w-[120px] text-right">掉落機率</TableHead>
               <TableHead>出沒地圖</TableHead>
             </TableRow>
           </TableHeader>
@@ -73,7 +75,9 @@ export function ItemDropList({
                   </div>
                 </TableCell>
                 <TableCell className="text-right">{m.level}</TableCell>
-                <TableCell className="text-right font-mono">{m.rate.toLocaleString()}</TableCell>
+                <TableCell className="text-right font-mono">
+                  {formatPercent(m.rate, m.totalWeight)}
+                </TableCell>
                 <TableCell className="text-sm text-muted-foreground">
                   <SpawnMapsCell spawns={spawnsByMonster.get(m.id)} />
                 </TableCell>

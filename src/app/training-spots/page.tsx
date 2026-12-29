@@ -21,6 +21,7 @@ import {
   getTrainingSpots,
   parseTrainingLevel,
 } from "@/lib/queries/monster-spawns";
+import { getStageEntryLevels } from "@/lib/queries/stage-entry-level";
 import { classifyTrainingStage, type TrainingStageCategory } from "@/lib/queries/training-classify";
 import { getTrainingDropData } from "@/lib/queries/training-drops";
 import { getSkillHitInfoBatch } from "@/lib/queries/magic";
@@ -89,6 +90,7 @@ function SourceBlock() {
       "需撐命中",
       "取一般怪中最高的閃躲，套用怪物頁同一條公式：閃躲 × 100 ÷ 招式命中參數，範圍為該門派最好中與最難中的招式。",
     ],
+    ["進場等級", "傳送點本身的等級限制，取從城鎮走過去整條路上最高的那一個。"],
     ["限制", "不含劇情觸發或腳本生成的怪物；不代表官方推薦、進入保證或實際經驗效率。"],
   ];
 
@@ -130,7 +132,7 @@ function InitialState() {
         {[
           `填入等級（${MIN_MONSTER_LEVEL}–${MAX_MONSTER_LEVEL}）`,
           `取出怪物等級在 ±${TRAINING_LEVEL_RADIUS} 區間內的刷怪點`,
-          "排除副本、任務地圖，依刷怪點數列出野外地圖",
+          "排除副本、任務地圖和等級還進不去的地圖，依怪物隻數列出",
         ].map((step, i) => (
           <li key={step} className="flex items-start gap-2.5">
             <span
@@ -215,7 +217,13 @@ export default async function TrainingSpotsPage({ searchParams }: PageProps) {
       category: classifyTrainingStage(s),
     })),
   );
-  const field = all.filter((s) => s.category === "field");
+  const entryLevels = getStageEntryLevels();
+  const entryLevelOf = (s: TrainingSpotView) => entryLevels.get(s.stageId) ?? 1;
+  const walkable = all.filter((s) => s.category === "field");
+  const field = walkable.filter((s) => level === null || entryLevelOf(s) <= level);
+  const locked = walkable
+    .filter((s) => level !== null && entryLevelOf(s) > level)
+    .sort((a, b) => entryLevelOf(a) - entryLevelOf(b));
   const others = all.filter((s) => s.category !== "field");
   const eliteOnly = field.filter((s) => s.onlyElite);
   const visible = hideEliteOnly ? field.filter((s) => !s.onlyElite) : field;
@@ -363,6 +371,21 @@ export default async function TrainingSpotsPage({ searchParams }: PageProps) {
               >
                 全部顯示
               </Link>
+            </p>
+          )}
+
+          {locked.length > 0 && (
+            <p className="rounded-lg border border-dashed border-border px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+              等級還進不去的地圖 {locked.length} 張：
+              {locked.map((s, i) => (
+                <span key={s.stageId}>
+                  {i > 0 && "、"}
+                  <Link href={`/maps/${s.stageId}`} className="text-foreground hover:underline">
+                    {s.stageName}
+                  </Link>
+                  （Lv {entryLevelOf(s)}）
+                </span>
+              ))}
             </p>
           )}
 

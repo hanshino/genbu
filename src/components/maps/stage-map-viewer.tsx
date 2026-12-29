@@ -744,6 +744,7 @@ export function StageMapViewer({
                       ) : (
                         `${m.spawnPoints} 點`
                       )}
+                      {m.scripted && <span className="block text-xs">觸發才出現</span>}
                     </TableCell>
                     {eyeCell(e)}
                     <TableCell className="pr-3" data-row-skip>
@@ -1185,6 +1186,9 @@ function PointMarker({
                   <span className="text-xs text-muted-foreground">HP {m.hp.toLocaleString()}</span>
                 )}
               </div>
+              {m.scripted && (
+                <div className="text-xs text-muted-foreground">任務或機關觸發才會出現</div>
+              )}
               {total > 1 && (
                 <div className="text-xs text-muted-foreground tabular-nums">
                   刷怪點 {point.index + 1} / {total}

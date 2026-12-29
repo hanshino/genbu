@@ -60,17 +60,19 @@ export function getMonstersByDropItem(itemId: number): MonsterDropSource[] {
   const result: MonsterDropSource[] = [];
   for (const row of rows) {
     const pairs = parseDropItem(row.drop_item);
-    const match = pairs.find((p) => p.itemId === itemId);
+    // 權重 0 = 寫在表上但不會掉
+    const match = pairs.find((p) => p.itemId === itemId && p.rate > 0);
     if (match) {
       result.push({
         id: row.id,
         name: row.name,
         level: row.level,
         rate: match.rate,
+        totalWeight: pairs.reduce((s, p) => s + p.rate, 0),
       });
     }
   }
-  result.sort((a, b) => b.rate - a.rate || a.level - b.level);
+  result.sort((a, b) => b.rate / b.totalWeight - a.rate / a.totalWeight || a.level - b.level);
   return result;
 }
 
@@ -278,8 +280,8 @@ export function getDropsForMonster(monsterId: number): MonsterDropTable {
   const allPairs = parseDropItem(row.drop_item);
   const totalWeight = allPairs.reduce((s, p) => s + p.rate, 0);
 
-  // itemId=0 代表「空槽（沒掉落）」，不列為道具但仍計入 totalWeight。
-  const pairs = allPairs.filter((p) => p.itemId !== 0);
+  // itemId=0 代表「空槽（沒掉落）」，不列為道具但仍計入 totalWeight；權重 0 的不會掉，不列。
+  const pairs = allPairs.filter((p) => p.itemId !== 0 && p.rate > 0);
   if (pairs.length === 0) return { drops: [], totalWeight };
 
   const ids = pairs.map((p) => p.itemId);

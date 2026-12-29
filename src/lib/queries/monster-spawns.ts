@@ -10,6 +10,14 @@ import type {
   TrainingSpotMonster,
 } from "@/lib/types/monster-spawn";
 
+/**
+ * 刷怪點的重生間隔與隻數在 map_placements。
+ * respawn_interval = 0 是腳本叫出來的怪（任務、機關），平常不在地圖上。
+ */
+const SPAWN_PLACEMENT_JOIN = `JOIN map_placements p
+    ON p.category = 'spawn' AND p.stage_kind = ms.stage_kind
+   AND p.stage_id = ms.stage_id AND p.record_idx = ms.record_idx`;
+
 export function getStagesForMonster(npcId: number): MonsterStageSpawn[] {
   const db = getDb();
   const rows = db
@@ -84,15 +92,17 @@ export function getMonstersAtStage(stageKind: StageKind, stageId: number): Stage
               n.name   AS name,
               n.level  AS level,
               n.hp     AS hp,
-              COUNT(*) AS spawnPoints
+              COUNT(*) AS spawnPoints,
+              COALESCE(MAX(p.respawn_interval) = 0, 0) AS scripted
        FROM monster_spawns ms
        JOIN npc n ON n.id = ms.npc_id
+       LEFT ${SPAWN_PLACEMENT_JOIN}
        WHERE ms.stage_kind = ? AND ms.stage_id = ?
        GROUP BY n.id
        ORDER BY n.level ASC, n.id ASC`,
     )
-    .all(stageKind, stageId) as StageMonsterSpawn[];
-  return rows;
+    .all(stageKind, stageId) as Array<Omit<StageMonsterSpawn, "scripted"> & { scripted: number }>;
+  return rows.map((r) => ({ ...r, scripted: r.scripted === 1 }));
 }
 
 /** 適配窗口半徑：玩家等級 ±5，inclusive。這是本功能唯一的窗口來源。 */
@@ -126,19 +136,21 @@ interface TrainingSpotRow {
   suitableMonsterCount: number;
   spawnPoints: number;
   suitableSpawnPoints: number;
+  suitableMobCount: number;
   unknownLevelSpawnPoints: number;
   fitPercent: number;
   averageLevelDistance: number;
 }
 
-// 練功對象判準：JOIN monsters（entity 邊界）+ drop_exp > 1（打了有經驗）。
+// 練功對象判準：JOIN monsters（entity 邊界）+ drop_exp > 1（打了有經驗）+ 會自己重生。
 // 不可改用 hp 或 type 閾值 —— 城鎮 NPC（例：sestage:1958 檀泉別苑）血量 134k–181k，
 // 比真練功怪的約 10k 高一個數量級，任何 hp 閾值都會同時誤殺與漏放。
 const TRAINING_TARGET_JOIN = `
   JOIN stages s ON s.kind = ms.stage_kind AND s.id = ms.stage_id
   JOIN npc n ON n.id = ms.npc_id
   JOIN monsters m ON m.id = n.id
-  WHERE s.name IS NOT NULL AND m.drop_exp > 1`;
+  ${SPAWN_PLACEMENT_JOIN}
+  WHERE s.name IS NOT NULL AND m.drop_exp > 1 AND p.respawn_interval > 0`;
 
 /**
  * 玩家等級 → 候選練功地圖。
@@ -191,6 +203,8 @@ export function getTrainingSpots(playerLevel: number): TrainingSpot[] {
                 AS spawnPoints,
               SUM(CASE WHEN n.level BETWEEN @levelMin AND @levelMax THEN 1 ELSE 0 END)
                 AS suitableSpawnPoints,
+              SUM(CASE WHEN n.level BETWEEN @levelMin AND @levelMax THEN p.spawn_count ELSE 0 END)
+                AS suitableMobCount,
               SUM(CASE WHEN n.level IS NULL OR n.level < @validMin OR n.level > @validMax
                        THEN 1 ELSE 0 END)
                 AS unknownLevelSpawnPoints,

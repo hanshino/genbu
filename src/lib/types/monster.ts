@@ -65,6 +65,8 @@ export interface MonsterDropSource {
   name: string;
   level: number;
   rate: number;
+  /** 這隻怪整張掉落表的權重總和（含空槽）；rate / totalWeight 才是機率。 */
+  totalWeight: number;
 }
 
 // 怪物列表投影：列表頁顯示所需欄位

@@ -112,9 +112,9 @@ export function MonsterDropTable({ drops, totalWeight, iconMap }: MonsterDropTab
       <p className="text-xs text-muted-foreground">
         {mode === "percent"
           ? emptyWeight > 0
-            ? `每次擊殺的獨立機率；另有 ${emptyPercent} 機率不掉落任何物品`
-            : "每次擊殺的獨立機率"
-          : "掉落率為遊戲原始數值，數值越高機率越大"}
+            ? `每次擊殺從這張表抽一項；另有 ${emptyPercent} 機率什麼都沒有`
+            : "每次擊殺從這張表抽一項"
+          : "遊戲裡的抽取權重；除以整張表的總和就是掉落機率"}
       </p>
     </div>
   );

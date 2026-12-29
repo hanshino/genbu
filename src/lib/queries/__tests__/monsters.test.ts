@@ -159,6 +159,11 @@ describe("getMonstersByDropItem (existing — regression guard)", () => {
       const first = drops[0];
       const sources = getMonstersByDropItem(first.itemId);
       expect(sources.find((s) => s.id === m.id)).toBeDefined();
+      for (let i = 0; i < sources.length; i++) {
+        expect(sources[i].rate).toBeGreaterThan(0);
+        const p = (s: (typeof sources)[number]) => s.rate / s.totalWeight;
+        if (i > 0) expect(p(sources[i - 1])).toBeGreaterThanOrEqual(p(sources[i]));
+      }
       return; // one successful round-trip is enough
     }
     throw new Error("No monster with parseable drops found for round-trip");

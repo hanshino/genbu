@@ -63,7 +63,6 @@ export const displayableAttributeKeys: readonly NumericItemKey[] = [
   "critical",
   "hit",
   "speed",
-  "attack_speed",
   "fire",
   "water",
   "thunder",

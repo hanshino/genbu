@@ -182,7 +182,7 @@ export function TrainingSpotCard({ spot, drops, hit, school }: TrainingSpotCardP
           </div>
           <p className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-xs text-muted-foreground">
             <span>
-              {spot.suitableMonsterCount} 種怪 · {spot.suitableSpawnPoints} 個刷怪點
+              {spot.suitableMonsterCount} 種怪 · {spot.suitableMobCount} 隻
             </span>
             <span>整張圖 {levelRange(spot.monsterLevelMin, spot.monsterLevelMax)}</span>
             {spot.variants.length > 0 && (

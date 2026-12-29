@@ -48,7 +48,7 @@ export function HitRequirementPanel({ dodge, school }: HitRequirementPanelProps)
           <TableHeader>
             <TableRow>
               <TableHead>技能</TableHead>
-              <TableHead className="w-[110px] text-right">命中率</TableHead>
+              <TableHead className="w-[110px] text-right">招式命中</TableHead>
               <TableHead className="w-[120px] text-right">需撐命中</TableHead>
             </TableRow>
           </TableHeader>
@@ -85,7 +85,7 @@ export function HitRequirementPanel({ dodge, school }: HitRequirementPanelProps)
         </Table>
       </div>
       <p className="text-xs text-muted-foreground">
-        此怪閃躲 {dodge.toLocaleString()}，需撐命中 = 怪閃 × 100 ÷ 技能命中率（無條件進位）；技能跨級若有成長則顯示範圍。
+        此怪閃躲 {dodge.toLocaleString()}，需撐命中 = 怪閃 × 100 ÷ 招式命中（無條件進位）；技能跨級若有成長則顯示範圍。
       </p>
     </div>
   );

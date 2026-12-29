@@ -211,7 +211,11 @@ export default async function MapDetailPage({ params, searchParams }: PageProps)
   ).map((m) => ({ ...m, image: monsterImages.get(m.npcId) ?? null }));
 
   const npcCount = new Set(npcPlacements.map((p) => p.npcId)).size;
-  const levels = monsters.map((m) => m.level).filter((l) => l > 0);
+  // 等級範圍看平常就在圖上的怪；整張圖都是觸發出現（多半是副本）才全部算進來。
+  const residents = monsters.filter((m) => !m.scripted);
+  const levels = (residents.length > 0 ? residents : monsters)
+    .map((m) => m.level)
+    .filter((l) => l > 0);
   const stats = [
     monsters.length > 0 && { label: "怪物", value: `${monsters.length} 種` },
     levels.length > 0 && {

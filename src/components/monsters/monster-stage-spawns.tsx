@@ -13,7 +13,7 @@ export function MonsterStageSpawns({ spawns }: Props) {
     <LinkListSection
       title="出沒地圖"
       summary={`${spawns.length} 張地圖`}
-      footer="×N 為該地圖上此怪的刷怪點數量（GENERATOR.OBD 解析）。"
+      footer="×N 為該地圖上此怪的刷怪點數量，一個點可能刷好幾隻。"
     >
       {spawns.map((s) => (
         <LinkListRow key={`${s.stageKind}:${s.stageId}`} href={`/maps/${s.stageId}`}>

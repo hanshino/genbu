@@ -21,6 +21,12 @@ const HEDONFISH_NPC = 8219; // ●河豚小兵 Lv80
 const TRIAL_GROUND = { kind: "stage" as StageKind, id: 108 }; // 天師試煉場：寶箱 + 搗蛋猴 + Lv0 謎樣的鬼
 const UNKNOWN_LEVEL_NPC = 6291; // 謎樣的鬼 level = 0
 
+// 練功對象只算會自己重生的怪；獨立 SQL 也要用同一個條件。
+const RESPAWNS = `EXISTS (
+  SELECT 1 FROM map_placements p
+  WHERE p.category = 'spawn' AND p.stage_kind = ms.stage_kind AND p.stage_id = ms.stage_id
+    AND p.record_idx = ms.record_idx AND p.respawn_interval > 0)`;
+
 const key = (s: { stageKind: StageKind; stageId: number }) => `${s.stageKind}:${s.stageId}`;
 
 afterEach(() => {
@@ -94,7 +100,7 @@ describe("適配窗口", () => {
          JOIN stages s ON s.kind = ms.stage_kind AND s.id = ms.stage_id
          JOIN npc n ON n.id = ms.npc_id
          JOIN monsters m ON m.id = n.id
-         WHERE s.name IS NOT NULL AND m.drop_exp > 1 AND n.level IN (?, ?)`,
+         WHERE s.name IS NOT NULL AND m.drop_exp > 1 AND n.level IN (?, ?) AND ${RESPAWNS}`,
       )
       .all(lo, hi) as Array<{ level: number }>;
     const seen = new Set(spots.flatMap((s) => s.suitableMonsters.map((m) => m.level)));
@@ -205,7 +211,7 @@ describe("練功對象判準 drop_exp > 1", () => {
            JOIN npc n ON n.id = ms.npc_id
            JOIN monsters m ON m.id = n.id
            WHERE ms.stage_kind = ? AND ms.stage_id = ? AND m.drop_exp > 1
-             AND n.level BETWEEN 75 AND 85`,
+             AND n.level BETWEEN 75 AND 85 AND ${RESPAWNS}`,
         )
         .get(s.stageKind, s.stageId) as { c: number };
       expect(row.c).toBe(s.suitableSpawnPoints);
@@ -338,7 +344,7 @@ describe("level 0 / 未知等級", () => {
        FROM monster_spawns ms
        JOIN npc n ON n.id = ms.npc_id
        JOIN monsters m ON m.id = n.id
-       WHERE ms.stage_kind = ? AND ms.stage_id = ? AND m.drop_exp > 1`,
+       WHERE ms.stage_kind = ? AND ms.stage_id = ? AND m.drop_exp > 1 AND ${RESPAWNS}`,
     );
     for (const s of getTrainingSpots(80)) {
       const o = oracle.get(s.stageKind, s.stageId) as {
@@ -376,7 +382,8 @@ describe("level 0 / 未知等級", () => {
       CREATE TABLE stages (kind TEXT, id INTEGER, name TEXT, [group] INTEGER, min_level_require INTEGER);
       CREATE TABLE npc (id INTEGER, name TEXT, level INTEGER, hp INTEGER, base_dodge INTEGER);
       CREATE TABLE monsters (id INTEGER, drop_exp INTEGER);
-      CREATE TABLE monster_spawns (id INTEGER, stage_kind TEXT, stage_id INTEGER, npc_id INTEGER);
+      CREATE TABLE monster_spawns (id INTEGER, stage_kind TEXT, stage_id INTEGER, npc_id INTEGER, record_idx INTEGER);
+      CREATE TABLE map_placements (stage_kind TEXT, stage_id INTEGER, record_idx INTEGER, category TEXT, spawn_count INTEGER, respawn_interval INTEGER);
       CREATE TABLE npc_images (npc_id INTEGER, url TEXT, width INTEGER, height INTEGER);
 
       -- A: 一隻 Lv80 有效怪（2 筆 row）+ 一隻 Lv0 未知怪（3 筆 row）
@@ -388,9 +395,13 @@ describe("level 0 / 未知等級", () => {
       INSERT INTO npc VALUES (200, '未知等級怪', 0, 9000, 200);
       INSERT INTO monsters VALUES (100, 5000), (200, 5000);
 
-      INSERT INTO monster_spawns VALUES (1,'stage',1,100),(2,'stage',1,100),
-                                        (3,'stage',1,200),(4,'stage',1,200),(5,'stage',1,200),
-                                        (6,'stage',2,200);
+      -- 第 7 筆是腳本怪（重生間隔 0），不得計入
+      INSERT INTO monster_spawns VALUES (1,'stage',1,100,1),(2,'stage',1,100,2),
+                                        (3,'stage',1,200,3),(4,'stage',1,200,4),(5,'stage',1,200,5),
+                                        (6,'stage',2,200,6),(7,'stage',1,100,7);
+      INSERT INTO map_placements
+        SELECT stage_kind, stage_id, record_idx, 'spawn', 3, CASE id WHEN 7 THEN 0 ELSE 600 END
+        FROM monster_spawns;
     `);
     vi.spyOn(dbModule, "getDb").mockReturnValue(mem);
 
@@ -406,6 +417,7 @@ describe("level 0 / 未知等級", () => {
     expect(s.suitableMonsterCount).toBe(1);
     expect(s.spawnPoints).toBe(2); // 分母只有有效等級的 2 筆
     expect(s.suitableSpawnPoints).toBe(2);
+    expect(s.suitableMobCount).toBe(6); // 2 個點，每點 3 隻
     expect(s.unknownLevelSpawnPoints).toBe(3); // Lv0 的 3 筆計入 unknown
     expect(s.fitPercent).toBe(100); // 不是 2/5 = 40%
     expect(s.averageLevelDistance).toBe(0); // Lv0 未被當成 |0-80|=80
@@ -427,7 +439,7 @@ describe("排序", () => {
          JOIN stages s ON s.kind = ms.stage_kind AND s.id = ms.stage_id
          JOIN npc n ON n.id = ms.npc_id
          JOIN monsters m ON m.id = n.id
-         WHERE s.name IS NOT NULL AND m.drop_exp > 1`,
+         WHERE s.name IS NOT NULL AND m.drop_exp > 1 AND ${RESPAWNS}`,
       )
       .all() as Array<{ stageKind: StageKind; stageId: number; level: number }>;
 
@@ -474,12 +486,13 @@ describe("排序", () => {
   });
 
   it("每一層排序在真實資料上都有被實際使用到（不是空跑）", () => {
-    // Lv 10 的候選數最多，四層 tie-break 都會被觸發。
-    const spots = getTrainingSpots(10);
+    // 單一等級不一定四層都觸發，多看幾個等級合起來算。
+    const pairs = [10, 30, 60, 80, 100, 150].flatMap((level) => {
+      const spots = getTrainingSpots(level);
+      return spots.slice(1).map((b, i) => [spots[i], b] as const);
+    });
     const used = [0, 0, 0, 0];
-    for (let i = 1; i < spots.length; i++) {
-      const a = spots[i - 1];
-      const b = spots[i];
+    for (const [a, b] of pairs) {
       if (a.fitPercent !== b.fitPercent) {
         expect(a.fitPercent).toBeGreaterThan(b.fitPercent);
         used[0]++;
@@ -577,6 +590,14 @@ describe("既有 query regression", () => {
     for (const id of ids) {
       expect(batch.get(id)).toEqual(getStagesForMonster(id));
     }
+  });
+
+  it("getMonstersAtStage 標出觸發才出現的怪（塞外沙漠南的黑衣人）", () => {
+    const list = getMonstersAtStage("stage", 71);
+    const scripted = list.filter((m) => m.scripted);
+    expect(scripted.some((m) => m.name.includes("黑衣人"))).toBe(true);
+    const levels = list.filter((m) => !m.scripted).map((m) => m.level);
+    expect([Math.min(...levels), Math.max(...levels)]).toEqual([36, 39]);
   });
 
   it("getMonstersAtStage 仍回 distinct monster 與 spawn point count", () => {

@@ -23,7 +23,7 @@ interface ItemDetailProps {
 const formatSigned = (value: number) => (value > 0 ? `+${value}` : String(value));
 
 /** 體力／真氣可能是上限的百分比：2 = 回復，3 = 提高上限。 */
-function attributeRow(item: Item, key: (typeof displayableAttributeKeys)[number]) {
+function attributeRow(item: Item, key: (typeof displayableAttributeKeys)[number] | "attack_speed") {
   const value = item[key];
   const label = itemAttributeNames[key] ?? key;
   const flag = key === "hp" ? item.hp_flag : key === "mp" ? item.mp_flag : null;
@@ -33,7 +33,8 @@ function attributeRow(item: Item, key: (typeof displayableAttributeKeys)[number]
 }
 
 export function ItemDetail({ item, maxValues, cover, fallbackIcon, titleBadge, titleNote, releaseYear }: ItemDetailProps) {
-  const attributes = displayableAttributeKeys
+  // 攻速只有這頁要看，不進 displayableAttributeKeys（那份也是排行榜的權重清單）
+  const attributes = [...displayableAttributeKeys, "attack_speed" as const]
     .map((key) => attributeRow(item, key))
     .filter((row) => row.value != null && row.value !== 0);
 

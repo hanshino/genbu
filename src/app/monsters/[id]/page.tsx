@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getMonsterById, getDropsForMonster, isPlaceholderMonster } from "@/lib/queries/monsters";
 import { getStagesForMonster } from "@/lib/queries/monster-spawns";
 import { getNpcImage, getItemIconMap } from "@/lib/queries/images";
+import { getStatusById } from "@/lib/queries/status";
 import { MonsterDetailView } from "@/components/monsters/monster-detail";
 import { MonsterDropTable } from "@/components/monsters/monster-drop-table";
 import { MonsterStageSpawns } from "@/components/monsters/monster-stage-spawns";
@@ -49,13 +50,17 @@ export default async function MonsterDetailPage({ params, searchParams }: PagePr
   const stageSpawns = getStagesForMonster(monsterId);
   const school = resolveSchool(rawSchool);
   const portrait = getNpcImage(monster.id);
+  const onHitStatus =
+    monster.extra_status && monster.status_prob
+      ? (getStatusById(monster.extra_status)?.name ?? null)
+      : null;
   const dropIconMap = getItemIconMap(drops.map((d) => d.itemId));
 
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 py-8">
       <DetailBreadcrumb parent={{ href: "/monsters", label: "怪物" }} current={monster.name} />
 
-      <MonsterDetailView monster={monster} portrait={portrait} />
+      <MonsterDetailView monster={monster} portrait={portrait} onHitStatus={onHitStatus} />
 
       <HitRequirementPanel dodge={monster.base_dodge} school={school} />
 

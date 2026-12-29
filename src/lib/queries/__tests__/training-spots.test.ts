@@ -63,7 +63,8 @@ describe("菁英判斷", () => {
     const spot = getTrainingSpots(80).find((s) => s.stageId === 306)!;
     expect(spot.onlyElite).toBe(false);
     expect(spot.suitableMonsters.find((m) => m.npcId === 8096)?.elite).toBe(false);
-    expect(spot.otherElites.map((m) => m.npcId)).toEqual(expect.arrayContaining([8112, 8113]));
+    // 鍊錘兇后 8113 要觸發才出現，不算練功地圖上的怪。
+    expect(spot.otherElites.map((m) => m.npcId)).toEqual([8112]);
   });
 
   it("Lv80 極之淵：窗口內的影修羅是菁英，但地圖不是 onlyElite", () => {
@@ -83,9 +84,9 @@ describe("分流合併", () => {
   });
 
   it("同名但怪物不同的地圖不合併", () => {
-    const merged = mergeTrainingVariants(spotsWithCategory(80));
-    // 木人巷 307（Lv68–80）與 308（Lv80–85）
-    expect(merged.filter((s) => s.stageName === "木人巷").length).toBe(2);
+    const merged = mergeTrainingVariants(spotsWithCategory(30));
+    // 極惡崖 5 有兩種怪、185 只有一種
+    expect(merged.filter((s) => s.stageName === "極惡崖").length).toBe(2);
   });
 });
 
