@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { getShops, getShopDetail, getShopsSellingItem } from "../shops";
+import { getItemSellPrice, getShops, getShopDetail, getShopsSellingItem } from "../shops";
+import { getItemById } from "../items";
 import { getDb } from "../../db";
 import { shopLabel } from "../../constants/shop";
 
@@ -39,6 +40,26 @@ describe("getShops", () => {
     });
     expect(ambiguous.length).toBeGreaterThan(0);
     for (const s of ambiguous) expect(s.location, `${s.id}`).toBeNull();
+  });
+});
+
+describe("賣給商店", () => {
+  const sellPrice = (id: number) => getItemSellPrice(getItemById(id)!);
+
+  it("每家店都有收購比例，百萬官幣是唯一另外開價的道具", () => {
+    const details = getShops().map((s) => getShopDetail(s.id)!);
+    expect(details.every((d) => d.buyback !== null)).toBe(true);
+    expect(getShopDetail(9)!.buyback).toEqual({ rate: 20, exceptions: [] });
+    expect(details.flatMap((d) => d.buyback!.exceptions)).toEqual([
+      { itemId: 24086, itemName: "百萬官幣", rate: 100 },
+    ]);
+  });
+
+  it("金創藥定價 250 賣 50，百萬官幣賣原價，尾數捨去，不能賣的回 null", () => {
+    expect(sellPrice(24007)).toBe(50);
+    expect(sellPrice(24086)).toBe(1_000_000);
+    expect(sellPrice(20001)).toBe(43); // 216 × 20% = 43.2
+    expect(sellPrice(22070)).toBeNull(); // 弱靈魂守護者
   });
 });
 

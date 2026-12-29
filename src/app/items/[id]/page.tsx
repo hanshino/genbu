@@ -12,7 +12,7 @@ import {
 } from "@/lib/queries/items";
 import { getMonstersByDropItem } from "@/lib/queries/monsters";
 import { getStagesForMonsters } from "@/lib/queries/monster-spawns";
-import { getShopsSellingItem } from "@/lib/queries/shops";
+import { getItemSellPrice, getShopsSellingItem } from "@/lib/queries/shops";
 import {
   getCompoundSourcesForItem,
   getCompoundUsesForItem,
@@ -195,6 +195,7 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
         fallbackIcon={fallbackIcon}
         titleBadge={salePrice != null && <SaleBadge gp={salePrice} />}
         releaseYear={getBoxYear(item.id)}
+        sellPrice={getItemSellPrice(item)}
         titleNote={mysteryContents && <BoxJackpots contents={mysteryContents} />}
       />
 

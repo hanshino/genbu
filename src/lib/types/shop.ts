@@ -59,6 +59,14 @@ export interface ShopDetail extends ShopNpcInfo {
   /** 販售清單中最大宗的 items.type_name(英文列舉),無販售則 null */
   mainType: string | null;
   sells: ShopSellEntry[];
+  buyback: ShopBuyback | null;
+}
+
+/** 商店收購玩家道具的價格，百分比是對道具定價（items.value）算的。 */
+export interface ShopBuyback {
+  rate: number;
+  /** 收購比例和其他道具不同的道具。 */
+  exceptions: { itemId: number; itemName: string; rate: number }[];
 }
 
 /** 道具頁「商店販售」列 */

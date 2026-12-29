@@ -18,6 +18,8 @@ interface ItemDetailProps {
   titleNote?: React.ReactNode;
   /** 禮盒推出的年份。 */
   releaseYear?: number | null;
+  /** 賣給商店拿到的銀兩；null = 不能賣或不值錢。 */
+  sellPrice?: number | null;
 }
 
 const formatSigned = (value: number) => (value > 0 ? `+${value}` : String(value));
@@ -32,7 +34,7 @@ function attributeRow(item: Item, key: (typeof displayableAttributeKeys)[number]
   return { key, value, label, text: formatSigned(value) };
 }
 
-export function ItemDetail({ item, maxValues, cover, fallbackIcon, titleBadge, titleNote, releaseYear }: ItemDetailProps) {
+export function ItemDetail({ item, maxValues, cover, fallbackIcon, titleBadge, titleNote, releaseYear, sellPrice }: ItemDetailProps) {
   // 攻速只有這頁要看，不進 displayableAttributeKeys（那份也是排行榜的權重清單）
   const attributes = [...displayableAttributeKeys, "attack_speed" as const]
     .map((key) => attributeRow(item, key))
@@ -69,6 +71,7 @@ export function ItemDetail({ item, maxValues, cover, fallbackIcon, titleBadge, t
             <span>等級 {item.level}</span>
             <span>重量 {item.weight}</span>
             {item.value > 0 && <span>販售價 {item.value}</span>}
+            {sellPrice != null && <span>賣給商店 {sellPrice.toLocaleString("zh-TW")}</span>}
             {item.durability > 0 && <span>耐久 {item.durability}</span>}
           </div>
           {item.note && (

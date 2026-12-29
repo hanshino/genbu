@@ -49,6 +49,8 @@ export interface ItemFlags {
   no_trade: number;
   no_store: number;
   no_drop: number;
+  /** 不能賣給商店。 */
+  no_shop: number;
   /** 角色死亡時不會掉。 */
   dead_no_drop: number;
 }
