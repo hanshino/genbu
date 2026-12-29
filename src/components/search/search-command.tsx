@@ -71,12 +71,12 @@ export function SearchTrigger({ onOpen, compact }: { onOpen: () => void; compact
       onClick={onOpen}
       className={cn(
         buttonVariants({ variant: "outline", size: "sm" }),
-        "text-muted-foreground hover:text-foreground lg:w-44 lg:justify-start",
+        "text-muted-foreground hover:text-foreground xl:w-44 xl:justify-start",
       )}
     >
       <SearchIcon aria-hidden />
-      <span className="hidden flex-1 text-left font-normal lg:inline">搜尋…</span>
-      <Kbd className="hidden lg:inline-flex">/</Kbd>
+      <span className="hidden flex-1 text-left font-normal xl:inline">搜尋…</span>
+      <Kbd className="hidden xl:inline-flex">/</Kbd>
     </button>
   );
 }

@@ -36,11 +36,10 @@ export function buildCompareRows(
             ? "英雄／陣法、符類藥水、經脈或伺服器端角色加成（可填在「其他」手動加值）"
             : "英雄／陣法、符類藥水或經脈");
         }
+        if (key === "attack_speed") reasons.push("身上有加攻速的增益時會不同");
         if (key === "weight_cap") reasons.push("已知誤差，生效中的藥水也會增加");
         if (key === "atk" && (weaponTypes.some((type) => ["BOW", "HIDDEN_WEAPON"].includes(type)) ||
           stat.estimateReasons.some((reason) => reason.includes("遠程物攻")))) reasons.push("遠程物攻公式未定");
-        if (key === "attack_speed" && (weaponTypes.some((type) => type !== "SHIELD") ||
-          stat.estimateReasons.some((reason) => reason.includes("武器攻速")))) reasons.push("攻速換算未解");
       }
       rows.push({ key, label: STAT_LABELS[key], group, game, sim,
         ...(reasons.length ? { reason: reasons.join("；") } : {}),

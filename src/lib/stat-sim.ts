@@ -1,9 +1,8 @@
 import {
-  ATTACK_SPEED_TABLE,
-  ESTIMATED_POINT_FROM,
   floorStat,
   innerAttack,
   LEVEL_POINT_SEGMENTS,
+  MAX_POINT_COST,
   meleeAttack,
   pointCost,
   RANGED_UNSUPPORTED_REASON,
@@ -11,6 +10,7 @@ import {
   REBIRTH_REWARDS,
   SECTS,
 } from "@/configs/stat-sim";
+import { attackSpeedBase, attackSpeedLevel, MAX_ATTACK_SPEED_LEVEL } from "@/lib/attack-speed";
 import {
   ATTRIBUTE_KEYS,
   EQUIP_SLOTS,
@@ -83,15 +83,23 @@ export function collectionLevels(value: number, thresholds: readonly CollectionT
   return levels;
 }
 
-export function costBandForNextCost(cost: number): { min: number; max: number } {
+/** 下一點成本對應的不含裝屬性範圍；成本到上限之後不再變，max 為 null（沒有上界）。 */
+export function costBandForNextCost(cost: number): { min: number; max: number | null } {
   requireInteger(cost, 1, "下一點成本");
-  return cost === 1 ? { min: 1, max: 9 } : { min: 10 + 15 * (cost - 2), max: 24 + 15 * (cost - 2) };
+  if (cost > MAX_POINT_COST) throw new RangeError(`下一點成本不可超過 ${MAX_POINT_COST}`);
+  if (cost === 1) return { min: 1, max: 9 };
+  const min = 10 + 15 * (cost - 2);
+  return { min, max: cost === MAX_POINT_COST ? null : min + 14 };
 }
 
-/** 9 個成本 1，其後每 15 個值一階；等差級數避免高屬性逐點迴圈。 */
+/** 成本剛升到上限時的屬性值：再往上每點都是 MAX_POINT_COST。 */
+const COST_CAP_FROM = 10 + 15 * (MAX_POINT_COST - 2);
+
+/** 9 個成本 1，其後每 15 個值一階，到上限為止；等差級數避免高屬性逐點迴圈。 */
 function attributeCost(v: number): number {
   requireInteger(v, 1, "不含裝屬性");
   if (v <= 10) return v - 1;
+  if (v > COST_CAP_FROM) return attributeCost(COST_CAP_FROM) + MAX_POINT_COST * (v - COST_CAP_FROM);
   const full = Math.floor((v - 10) / 15);
   const rest = (v - 10) % 15;
   return 9 + (15 * full * (full + 3)) / 2 + rest * (full + 2);
@@ -113,18 +121,16 @@ export function inferRebirthPoints(input: {
 }): RebirthInference {
   const { level, attributes, remaining } = input;
   const values = ATTRIBUTE_KEYS.map((key) => attributes?.[key]);
-  const estimated = values.some((v) => v != null && Number.isFinite(v) && v >= ESTIMATED_POINT_FROM);
-  const reasons = estimated ? ["不含裝屬性達 146 以上，加點成本為估計"] : [];
   if (level == null || remaining == null || values.some((v) => v == null)) {
-    return { total: null, status: "incomplete", reasons: ["請填齊等級、不含裝六圍與遊戲剩餘點數", ...reasons], estimated };
+    return { total: null, status: "incomplete", reasons: ["請填齊等級、不含裝六圍與遊戲剩餘點數"] };
   }
   if (!Number.isSafeInteger(level) || level < 1 || !Number.isSafeInteger(remaining) || remaining < 0 ||
       values.some((v) => !Number.isSafeInteger(v) || v! < 1)) {
-    return { total: null, status: "check", reasons: ["等級與六圍須為正整數，遊戲剩餘點數須為非負整數", ...reasons], estimated };
+    return { total: null, status: "check", reasons: ["等級與六圍須為正整數，遊戲剩餘點數須為非負整數"] };
   }
   const total = values.reduce<number>((sum, v) => sum + attributeCost(v!), 0) + remaining - levelPoints(level);
   const invalid = rebirthReason(level, total);
-  return { total, status: invalid ? "check" : "ok", reasons: invalid ? [invalid, ...reasons] : reasons, estimated };
+  return { total, status: invalid ? "check" : "ok", reasons: invalid ? [invalid] : [] };
 }
 
 
@@ -160,11 +166,6 @@ export function computePanel(character: CharacterV1, data: GameData): PanelResul
   const rebirthPoints = Number.isFinite(character.rebirthPoints) ? character.rebirthPoints : 0;
   const remaining = earned + rebirthPoints - totalCost;
   if (remaining < 0) issue("overspent-points", "配點已超過可用點數");
-  if (ATTRIBUTE_KEYS.some((key) => character.attributes[key] >= ESTIMATED_POINT_FROM)) {
-    issue("estimated-point-cost", "不含裝屬性達 146 以上，加點成本為估計");
-  } else if (ATTRIBUTE_KEYS.some((key) => character.attributes[key] + 1 >= ESTIMATED_POINT_FROM)) {
-    issue("estimated-next-cost", "下一點屬性達 146，下一點成本為估計");
-  }
   if (character.meridianPlan && !data.meridians) {
     issue("meridian-not-included", "經脈尚未計入");
     incompleteReasons.push("經脈尚未計入");
@@ -333,17 +334,17 @@ export function computePanel(character: CharacterV1, data: GameData): PanelResul
   add("weight", 250 * lv + 10000, "base", "等級負重上限");
   add("weight", 100 * s, "attribute", "外功負重上限");
   add("run_speed", 5, "base", "基礎移動速度");
-  add("attack_speed", 7, "base", "空手基礎攻速");
-  add("attack_speed", floorStat(a / 25), "attribute", "身法攻速");
 
   if (EQUIP_SLOTS.some((slot) => character.equipment[slot] != null)) {
     estimate(values.weight, "穿裝負重上限存在未解殘差，未額外補值");
   }
-  if (weapons.some((item) => {
-    const row = item.typeName ? ATTACK_SPEED_TABLE[item.typeName] : undefined;
-    return (row?.sects?.[character.sectId] ?? row?.default) !== 185;
-  })) {
-    estimate(values.attack_speed, "武器攻速表值非 185 或未知，暫用空手攻速加武器攻速");
+  // 攻速只看右手武器的類型。
+  const rightType = weapons.find((item) => item.id === character.equipment.right?.itemId)?.typeName ?? null;
+  const idleSpeed = attackSpeedLevel(rightType, character.sectId, 0);
+  add("attack_speed", idleSpeed, "base", rightType ? "武器基礎攻速" : "空手基礎攻速");
+  add("attack_speed", attackSpeedLevel(rightType, character.sectId, a) - idleSpeed, "attribute", "身法攻速");
+  if (attackSpeedBase(rightType, character.sectId) == null) {
+    estimate(values.attack_speed, "沒有這種武器的攻速資料，照空手計算");
   }
   if (character.sectId === 8192 && lv !== 198) {
     estimate(values.hp, "麒麟體力等級係數僅以 Lv198 單點推算");
@@ -352,6 +353,8 @@ export function computePanel(character: CharacterV1, data: GameData): PanelResul
   addBonus(character.manual.hero, "hero", "英雄手動加值");
   addBonus(character.manual.formation, "formation", "陣法手動加值");
   addBonus(character.manual.other ?? {}, "manualOther", "其他手動加值");
+  const overSpeed = values.attack_speed.value! - MAX_ATTACK_SPEED_LEVEL;
+  if (overSpeed > 0) add("attack_speed", -overSpeed, "base", `攻速上限 ${MAX_ATTACK_SPEED_LEVEL}`);
   if (weaponTypes.some((type) => RANGED_WEAPON_TYPES.includes(type))) {
     values.atk.value = null;
     estimate(values.atk, RANGED_UNSUPPORTED_REASON);

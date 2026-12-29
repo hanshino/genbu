@@ -3,9 +3,9 @@
  *
  * 傷害一律用「未扣怪物防禦」的值（目標防禦 0）：外功那塊和玄學那塊都在同一個 K/(K+D) 裡，
  * 兩者的比例跟打哪隻怪無關，所以不用選怪。武器傷害和裝備物攻是固定加項，邊際值裡會抵掉，這裡不放。
- * 公式來源：六圍 → 物攻見 src/configs/stat-sim.ts，技能傷害見 src/lib/combat/damage.ts（tthol-combat 移植）。
+ * 公式來源：六圍 → 物攻見 src/configs/stat-sim.ts，技能傷害見 src/lib/combat/damage.ts。
  */
-import { ESTIMATED_POINT_FROM, meleeAttack, pointCost, SECTS } from "@/configs/stat-sim";
+import { meleeAttack, pointCost, SECTS } from "@/configs/stat-sim";
 import { expectedDamage, makeAttacker, makeSkill, makeTarget } from "@/lib/combat/damage";
 import type { SectId } from "@/lib/types/stat-sim";
 
@@ -60,8 +60,6 @@ export interface StatGain {
    * 不用單點的 damage / cost：激攻取整、物攻分階取整都會讓單點的增量忽大忽小，判斷會跟著跳。
    */
   perPoint: number;
-  /** 下一點的成本已進入估計範圍（自己點的達 146 以上）。 */
-  estimated: boolean;
 }
 
 export interface CalcResult {
@@ -94,9 +92,9 @@ export function castDamage(
   const str = strBase + input.gearStr;
   const wis = wisBase + input.gearWis;
   const atk = meleeAttack(str) + (input.jigong ? jigongAttack(input.jigong, wis) : 0);
-  const attacker = makeAttacker({ level: input.level, atk, matk: 0, hit: 1e9, crit: 0, wis, str });
+  const attacker = makeAttacker({ level: input.level, atk, matk: 0, hit: 0, crit: 0, wis, str });
   const target = makeTarget({ level: input.level, extraDef: 0, magicDef: 0 });
-  return expectedDamage(attacker, target, makeSkill(input.skill));
+  return expectedDamage(attacker, target, makeSkill({ ...input.skill, sureHit: true }));
 }
 
 /** 判斷外功、玄學哪個划算時，看接下來幾點的平均。 */
@@ -114,7 +112,6 @@ function gain(input: CalcInput, stat: "str" | "wis"): StatGain {
     damage,
     cost,
     perPoint: averageGain(input, stat, base, GAIN_WINDOW),
-    estimated: base + 1 >= ESTIMATED_POINT_FROM,
   };
 }
 

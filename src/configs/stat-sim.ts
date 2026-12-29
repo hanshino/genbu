@@ -62,12 +62,13 @@ export const SECTS: Record<SectId, SectFormula> = {
   },
 };
 
-export const ESTIMATED_POINT_FROM = 146;
+/** 加點成本的上限；131 起都是這個值。 */
+export const MAX_POINT_COST = 10;
 
-/** 從 v−1 加到 v 的單點成本，不是從 1 加到 v 的累積成本。 */
+/** 從 v−1 加到 v 的單點成本，不是從 1 加到 v 的累積成本。公式與上限取自客戶端「+」鈕的判斷。 */
 export function pointCost(v: number): number {
   if (!Number.isSafeInteger(v) || v < 1) throw new RangeError("屬性目標值必須是正整數");
-  return v <= 10 ? 1 : 2 + Math.floor((v - 11) / 15);
+  return v <= 10 ? 1 : Math.min(MAX_POINT_COST, 2 + Math.floor((v - 11) / 15));
 }
 
 /** 累積點數 = slope × 等級 + offset；依起始等級由高到低排列。 */
@@ -80,6 +81,12 @@ export const LEVEL_POINT_SEGMENTS = [
   { from: 1, slope: 2, offset: 4 },
 ] as const;
 
+/**
+ * 不含裝備的單項屬性上限：140 級以下 99，141 級起 ⌊等級 × 0.8⌋。
+ * 0.8 倍由玩家數據驗證（158 級 126、160 級 128、175 級 140）；99 與 141 這個分界是玩家整理的。
+ */
+export const attributeCap = (level: number): number => (level <= 140 ? 99 : Math.floor((level * 4) / 5));
+
 /** 索引 = 轉生等級 − 100，依 §9 逐筆列出，不以近似公式取代。 */
 export const REBIRTH_REWARDS = [
   10, 11, 11, 12, 12, 13, 14, 14, 15, 15, 16,
@@ -87,25 +94,6 @@ export const REBIRTH_REWARDS = [
   23, 23, 24, 24, 25, 26, 26, 27, 27, 28,
   29, 29, 30, 30, 31, 32, 32, 33, 34, 35,
 ] as const;
-
-/**
- * 僅列 §4 已記載表值；缺項不是 185，須走估計 fallback。
- * 換算待解，實機資料點（面板含裝，模擬值為空手攻速＋武器攻速，兩筆都多 1）：
- * - 天外天 Lv190 身法 186，倭刀 GREAT_SWORD（武器攻速 +1）：遊戲 14、模擬 15
- * - 移花宮 Lv192 身法 8，劍 SWORD（+1）＋盾：遊戲 7、模擬 8
- */
-export const ATTACK_SPEED_TABLE: Record<
-  string,
-  { default?: number; sects?: Partial<Record<SectId, number>> }
-> = {
-  UNARMED: { default: 185 },
-  STING: { default: 180, sects: { 8: 185 } },
-  SWORD: { default: 175, sects: { 4: 180 } },
-  STAFF: { default: 165, sects: { 512: 175, 4096: 175, 2048: 175, 8192: 175 } },
-  BOXING: { default: 150 },
-  CLAW: { sects: { 2048: 180 } },
-  WHISK: { sects: { 2: 180 } },
-};
 
 export const RANGED_WEAPON_TYPES: readonly string[] = ["BOW", "HIDDEN_WEAPON"];
 export const RANGED_UNSUPPORTED_REASON = "v1 未支援遠程物攻";

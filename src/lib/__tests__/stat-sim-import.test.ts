@@ -136,7 +136,7 @@ it("面板對照只列匯入有的欄位，有差的附原因，算不出來的�
   expect([pow.reason, hit.reason]).toEqual([undefined, undefined]);
   expect(hp.reason).toContain("伺服器端角色加成");
   expect(atk).toMatchObject({ sim: null, reason: expect.stringContaining("遠程物攻公式未定") });
-  expect(speed.reason).toBe("攻速換算未解");
+  expect(speed.reason).toContain("增益");
   expect(weight.reason).toContain("已知誤差");
   expect(buildCompareRows({}, result)).toEqual([]);
 });

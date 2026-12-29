@@ -119,8 +119,8 @@ describe("階段與施放時間軸", () => {
   });
 
   it("多段只判定一次命中：每次施放不是 2 hit 就是 1 miss", () => {
-    const data = makeData({ skills: [MULTI_HIT_SKILL], ...only(5407, { hp: 100000, baseDodge: 70 }) });
-    const state = makeState({ skillId: 111, attributes: { str: 1, pow: 1, vit: 1, agi: 1, dex: 4, wis: 1 } });
+    const data = makeData({ skills: [MULTI_HIT_SKILL], ...only(5407, { hp: 100000, baseDodge: 56 }) });
+    const state = makeState({ skillId: 111 }); // 命中 54
     const { events } = advance(state, 200_000, data, { collectEvents: true });
     const outcomes = new Set<string>();
     events.slice(0, -2).forEach((e, i) => {
@@ -188,9 +188,10 @@ describe("升級與經驗", () => {
 });
 
 describe("命中不足", () => {
-  const hard = makeData({ skills: [], ...only(5407, { baseDodge: 1000 }) });
+  // 普攻再低也有 5%，會完全打不到的只有技能。
+  const hard = makeData({ skills: [MULTI_HIT_SKILL], ...only(5407, { baseDodge: 1000 }) });
 
-  it("命中率 0：發出 hit-too-low 並停住；再久也是 O(1)，狀態不變", () => {
+  it("招式命中率 0：發出 hit-too-low 並停住；再久也是 O(1)，狀態不變", () => {
     const { state, events, summary } = advance(makeState(), SEARCH_TICKS + 5000, hard, { collectEvents: true });
     expect(events.map((e) => e.type)).toEqual(["encounter", "hit-too-low"]);
     expect(events[1]).toEqual({ t: SEARCH_TICKS, type: "hit-too-low", required: 1000, current: 54 });

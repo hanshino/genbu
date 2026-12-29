@@ -64,6 +64,10 @@ export interface CombatRanking {
   target: { minLevel: number; maxLevel: number; extraDef: number; magicDef: number; baseDodge: number };
   reference: {
     skill: string | null;
+    /** 普攻流算進去的影分身（「幻影分身 Lv10」）；沒有為 null。 */
+    shadow: string | null;
+    /** 這個等級的配點。 */
+    alloc: Attributes;
     damage: number;
     panel: PanelSummary;
     /** 打代表怪需要的面板命中（技能是 命中 × func_hit_p1 % ≥ 閃躲）。 */

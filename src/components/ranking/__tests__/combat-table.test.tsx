@@ -36,6 +36,8 @@ const ranking: CombatRanking = {
   target: { minLevel: 191, maxLevel: 200, extraDef: 0, magicDef: 0, baseDodge: 0 },
   reference: {
     skill: "霸修羅刀",
+    shadow: null,
+    alloc: { str: 160, pow: 1, vit: 1, agi: 1, dex: 40, wis: 1 },
     damage: 10000,
     panel: panel(500),
     hitNeed: 400,

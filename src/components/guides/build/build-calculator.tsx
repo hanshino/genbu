@@ -212,7 +212,6 @@ function GainTile({
       <p className="text-muted-foreground text-xs tabular-nums">
         這點花 {gain.cost} 個屬性點；接下來 {GAIN_WINDOW} 點平均，每個屬性點{" "}
         <span className="whitespace-nowrap">+{fmt(Math.round(gain.perPoint * 10) / 10)}</span>
-        {gain.estimated && "（加點成本是估計值）"}
       </p>
       {children}
     </div>

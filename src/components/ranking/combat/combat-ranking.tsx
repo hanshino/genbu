@@ -310,7 +310,7 @@ export function CombatRankingView({ ranking, zeroCount, pool, highlightId, baseI
         </div>
         <p className="text-xs leading-relaxed text-muted-foreground">
           差幾 % = 其他部位照建議配置，{COMBAT_SLOTS.find((s) => s.key === ranking.slotKey)?.label}換成這件，每下期望傷害比
-          {baseEntry ? "基準那件" : "建議配置那件"}多或少多少；按每列的圖釘可以改用那件當基準。只算輸出：假設打得中（命中不加分），不算防禦、體力、被動、強化、鑲嵌；取得標籤依客戶端資料整理，沒標的只代表查不到管道；公式為個人整理，僅供參考。
+          {baseEntry ? "基準那件" : "建議配置那件"}多或少多少；按每列的圖釘可以改用那件當基準。只算輸出：假設命中剛好夠打這級怪，再高不加分（{build.skills ? "招式 98% 打中" : "普攻沒重擊時 84% 打中，重擊必中"}）；不算防禦、體力、被動、強化、鑲嵌；取得標籤依客戶端資料整理，沒標的只代表查不到管道；公式為個人整理，僅供參考。
         </p>
       </section>
     </div>

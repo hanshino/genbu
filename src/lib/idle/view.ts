@@ -1,6 +1,6 @@
 // 放置掛機畫面用的純函式（不碰 DOM、不碰 DB）：每小時擊倒數、事件 → 紀錄文字、場景的暫態動畫、離線摘要文字。
 import { DOWN_TICKS, GAME_SPEED, OFFLINE_CAP_MS, POST_CAST_TICKS, SEARCH_TICKS, TICK_MS } from "@/configs/idle";
-import { expectedDamage, hitChance, type Attacker } from "@/lib/combat/damage";
+import { expectedDamage, landChance, type Attacker } from "@/lib/combat/damage";
 import { stripFrameIndex } from "@/lib/skill-effect";
 import { advance } from "./engine";
 import { monsterTarget } from "./skills";
@@ -48,7 +48,7 @@ export function killRateFromSummary(summary: Pick<IdleSummary, "ticks" | "kills"
 // ---------------------------------------------------------------------------
 
 export interface KillEstimate {
-  /** 命中率 %（0..100）。 */
+  /** 打中的機率 %（0..100）；普攻含必中的重擊。 */
   hitPct: number;
   /** 找怪加施放的平均秒數；命中率 0（卡住）時為 null。 */
   seconds: number | null;
@@ -66,7 +66,7 @@ export function killEstimate(
   normalCastTicks: number,
 ): KillEstimate {
   const target = monsterTarget(monster);
-  const hitPct = hitChance(attacker, target, skill);
+  const hitPct = landChance(attacker, target, skill);
   const expected = expectedDamage(attacker, target, skill);
   if (hitPct <= 0 || expected <= 0) return { hitPct, seconds: null };
   const casts = Math.max(1, monster.hp / expected);

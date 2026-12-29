@@ -1,10 +1,10 @@
-import { IDLE_GEAR_SLOTS, NOVICE_PANEL_SECT_ID, NOVICE_PRESET_IDS, NOVICE_SECT_ID } from "@/configs/idle";
+import { IDLE_GEAR_SLOTS, IDLE_WEAPON_TYPES, NOVICE_PANEL_SECT_ID, NOVICE_PRESET_IDS, NOVICE_SECT_ID } from "@/configs/idle";
 import { SECTS } from "@/configs/stat-sim";
 import { attackSpeedLevel, swingHitTick, swingTicks } from "@/lib/attack-speed";
 import type { Attacker } from "@/lib/combat/damage";
 import type { Defender } from "@/lib/combat/monster";
 import { computePanel } from "@/lib/stat-sim";
-import { resolveWeapon, type WeaponProfile } from "@/lib/stat-sim-damage";
+import { attackerFor, resolveWeapon, type WeaponProfile } from "@/lib/stat-sim-damage";
 import {
   EQUIP_SLOTS,
   type Attributes,
@@ -173,17 +173,13 @@ export function presetProblem(data: IdleData): string | null {
   const character = buildCharacter(input, data);
   const gameData = gameDataFor(data);
   const weapon = resolveWeapon(character, gameData, computePanel(character, gameData));
-  if (weapon.support === "unsupported" || weapon.attack == null || !weapon.weaponDamage) {
+  if (!IDLE_WEAPON_TYPES.includes(weapon.typeName) || weapon.support === "unsupported") {
     return "這個角色的武器目前還不支援放置玩法。";
   }
   return null;
 }
 
-/**
- * 面板 → damage.ts 的 Attacker。武器沿用 stat-sim-damage 的 resolveWeapon：
- * 它依武器規則決定吃 damage 還是 pdamage（拳套 pdamage、其餘 damage）與面板攻擊值（atk / matk），
- * 這裡只把結果放回 Attacker 對應的欄位；空手兩個區間都是 0。
- */
+/** 存檔與預設角色 → 戰鬥用的攻守數值；武器與面板的換算沿用 stat-sim-damage。 */
 export function buildCombatant(input: IdleCharacterInput, data: IdleData): Combatant {
   const character = buildCharacter(input, data);
   const gameData = gameDataFor(data);
@@ -192,28 +188,8 @@ export function buildCombatant(input: IdleCharacterInput, data: IdleData): Comba
   if (weapon.support === "unsupported" || weapon.rule == null || weapon.attack == null || !weapon.weaponDamage) {
     throw new RangeError(`預設角色 ${data.presetId} 的武器不支援放置玩法`);
   }
-  const { rule, weaponDamage } = weapon;
-  const inner = rule.damageField === "pdamage";
   const stat = (key: keyof PanelResult["stats"]) => panel.stats[key].value ?? 0;
-  const attacker: Attacker = {
-    level: character.level,
-    // 面板的 atk / matk 都帶入；damage.ts 依技能或武器自己挑要用哪一個。
-    atk: stat("atk"),
-    matk: stat("matk"),
-    hit: stat("hit"),
-    crit: stat("critical"),
-    weaponMin: inner ? 0 : weaponDamage.min,
-    weaponMax: inner ? 0 : weaponDamage.max,
-    weaponType: weapon.typeName ?? "",
-    pweaponMin: inner ? weaponDamage.min : 0,
-    pweaponMax: inner ? weaponDamage.max : 0,
-    wis: panel.attributes.wis.value ?? 0,
-    str: panel.attributes.str.value ?? 0,
-    int: panel.attributes.pow.value ?? 0,
-    agi: panel.attributes.agi.value ?? 0,
-    // 放置玩法沒有暗器
-    ammo: 0,
-  };
+  const attacker = attackerFor(character, panel, weapon);
   return {
     character,
     gameData,

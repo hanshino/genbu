@@ -58,7 +58,7 @@ export function Navbar({ user }: { user: AccountUser | null }) {
           <span className="text-muted-foreground text-xs">Genbu</span>
         </Link>
 
-        <nav className="hidden flex-1 items-center gap-1 text-sm md:flex">
+        <nav className="hidden flex-1 items-center gap-1 text-sm lg:flex">
           <DesktopLink href={HOME_LINK.href} label={HOME_LINK.label} pathname={pathname} />
           {navGroups.map((group) => (
             <DesktopGroup key={group.label} group={group} pathname={pathname} />
@@ -71,7 +71,7 @@ export function Navbar({ user }: { user: AccountUser | null }) {
           />
         </nav>
 
-        <div className="ml-auto hidden items-center gap-2 md:flex">
+        <div className="ml-auto hidden items-center gap-2 lg:flex">
           {!pageHasSearch && <SearchTrigger onOpen={() => setSearchOpen(true)} />}
           <DesktopLink
             href={ABOUT_LINK.href}
@@ -83,7 +83,7 @@ export function Navbar({ user }: { user: AccountUser | null }) {
           <AccountMenu user={user} />
         </div>
 
-        <div className="ml-auto flex items-center gap-1 md:hidden">
+        <div className="ml-auto flex items-center gap-1 lg:hidden">
           {!pageHasSearch && <SearchTrigger compact onOpen={() => setSearchOpen(true)} />}
           <ThemeToggle />
           <AccountMenuCompact user={user} />

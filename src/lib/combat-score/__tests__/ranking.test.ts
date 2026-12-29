@@ -35,6 +35,15 @@ describe.skipIf(!hasDb)("computeCombatRanking（真實 tthol.sqlite）", () => {
     expect(lowImpact(computeCombatRanking(resolveBuild("fox-vit"), 100, "horse"))).toMatchObject({ weapon: true, horse: false });
   });
 
+  it("爆刀：配點照等級、影分身照學得到的；命中不給分，重擊給分", () => {
+    const crit = resolveBuild("sky-crit");
+    const at = (level: number) => computeCombatRanking(crit, level, "ornament2").reference;
+    expect([at(60).shadow, at(100).shadow, at(200).shadow]).toEqual(["影分身 Lv5", "幻影分身 Lv3", "幻影分身 Lv10"]);
+    expect(at(60).alloc.agi).toBeLessThan(at(140).alloc.agi);
+    expect(at(140).alloc.agi).toBeLessThanOrEqual(99);
+    expect(at(200).alloc).toEqual(crit.alloc);
+  });
+
   it("每個流派、五個部位都有正分的裝備；建議配置不用儲值活動飾品（但還是算得出分數）", () => {
     const topUp = getTopUpOrnamentIds();
     expect(computeCombatRanking(build, 200, "ornament2").entries.some((e) => topUp.has(e.id) && e.gain > 0)).toBe(true);

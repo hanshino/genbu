@@ -8,18 +8,28 @@
  *   排行某個部位時，把參考裝備的那個部位拿掉，比「穿上這件」比「空著」多幾 % 傷害。
  * - 被動預設不算（使用者 2026-12-05）：經脈練滿是 +100 重擊、+300 命中，會讓重擊封頂、命中遠超門檻，
  *   不是一般 Lv200 玩家的樣子。ScoreContext.passive 留著給之後的介面選項。
+ * - 配點依等級縮放（builds.ts allocAt）。普攻流的影分身當作一直開著。
  * 強化、鑲嵌、英雄、藥水都不算。
  */
 import { expectedRandom } from "@/lib/scoring/random-expected";
 import type { RankingItem } from "@/lib/ranking-payload";
 import type { ItemRand } from "@/lib/types/item";
 import type { Attacker, TargetLike } from "@/lib/combat/damage";
-import { candidateSkills, type BuildDef, type ScoreSkillDef } from "./builds";
+import {
+  allocAt,
+  candidateSkills,
+  shadowCloneAt,
+  type BuildDef,
+  type ScoreSkillDef,
+  type ShadowCloneDef,
+} from "./builds";
 import {
   attackerOf,
   expectedNormalDamage,
+  expectedShadowDamage,
   expectedSkillDamage,
   panelOf,
+  type Attributes,
   type GearStats,
   type Panel,
   type ScoreSkill,
@@ -143,10 +153,19 @@ const BARE: WeaponRoll = { type: "", min: 0, max: 0, pmin: 0, pmax: 0 };
 export interface ScoreContext {
   build: BuildDef;
   level: number;
+  /** 這個等級的配點。 */
+  alloc: Attributes;
   target: TargetLike;
+  /**
+   * 假設命中剛好夠打這隻怪，命中多寡都不影響分數：技能 98 %；普攻沒重擊時 84 %（命中 = 閃躲那一點），重擊必中。
+   * false 時照面板命中與 target 的閃躲算。
+   */
+  enoughHit: boolean;
   /** 被動加成（收藏、經脈、成就），跟裝備一樣加進面板。 */
   passive: GearStats;
   skills: readonly { name: string; skill: ScoreSkill }[];
+  /** 普攻流會開的影分身；其他流派或還學不到為 null。 */
+  shadow: ShadowCloneDef | null;
 }
 
 export function makeContext(
@@ -154,12 +173,17 @@ export function makeContext(
   level: number,
   target: TargetLike,
   skillDefs: readonly ScoreSkillDef[],
-  passive: GearStats = {},
+  { passive = {}, enoughHit = false, shadows = [] }: {
+    passive?: GearStats;
+    enoughHit?: boolean;
+    shadows?: readonly ShadowCloneDef[];
+  } = {},
 ): ScoreContext {
   const skills = build.skills
     ? candidateSkills(build.skills, skillDefs, level).map((c) => ({ name: c.def.name, skill: c.skill }))
     : [];
-  return { build, level, target, passive, skills };
+  const shadow = build.skills ? null : shadowCloneAt(shadows, level);
+  return { build, level, alloc: allocAt(build, level), target, enoughHit, passive, skills, shadow };
 }
 
 export interface Evaluation {
@@ -186,7 +210,7 @@ export function loadoutPanel(ctx: ScoreContext, loadout: Loadout): { panel: Pane
     if (item.ammo) ammo = item.ammo;
   }
   const { build } = ctx;
-  const panel = panelOf(build.sect, ctx.level, build.alloc, gear, build.weaponType);
+  const panel = panelOf(build.sect, ctx.level, ctx.alloc, gear, build.weaponType);
   return { panel, attacker: attackerOf(panel, { ...weapon, type: build.weaponType }, ammo) };
 }
 
@@ -196,16 +220,15 @@ export function evaluate(ctx: ScoreContext, loadout: Loadout): Evaluation {
   const { panel, attacker } = loadoutPanel(ctx, loadout);
   const sure = { ...ctx.target, baseDodge: 0 };
   if (!build.skills) {
-    return {
-      damage: expectedNormalDamage(attacker, ctx.target),
-      skill: null,
-      hit: panel.hit,
-      potential: expectedNormalDamage(attacker, sure),
-    };
+    const swing = (t: TargetLike) =>
+      expectedNormalDamage(attacker, t) + (ctx.shadow ? expectedShadowDamage(attacker, t, ctx.shadow.shadow) : 0);
+    const target = ctx.enoughHit ? { ...ctx.target, baseDodge: panel.hit } : ctx.target;
+    return { damage: swing(target), skill: null, hit: panel.hit, potential: swing(sure) };
   }
+  const target = ctx.enoughHit ? sure : ctx.target;
   const best: Evaluation = { damage: 0, skill: null, hit: panel.hit, potential: 0 };
   for (const { name, skill } of ctx.skills) {
-    const damage = expectedSkillDamage(attacker, ctx.target, skill, panel);
+    const damage = expectedSkillDamage(attacker, target, skill, panel);
     const potential = expectedSkillDamage(attacker, sure, skill, panel);
     if (damage > best.damage || (damage === best.damage && potential > best.potential)) {
       Object.assign(best, { damage, skill: name, potential });

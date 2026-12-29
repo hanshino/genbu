@@ -1,14 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { physical, type TargetLike } from "@/lib/combat/damage";
+import type { TargetLike } from "@/lib/combat/damage";
 import {
   attackerOf,
   expectedNormalDamage,
+  expectedShadowDamage,
   expectedSkillDamage,
-  hpSpent,
-  normalChance,
   panelOf,
-  skillChance,
-  wisSteps,
+  shadowBase,
+  shadowDamage,
   type Attributes,
   type ScoreSkill,
 } from "../model";
@@ -18,41 +17,12 @@ const skill = (s: Partial<ScoreSkill>): ScoreSkill => ({
   funcDmg: 3, p1: 100, p2: 0, p3: 0, p4: 0, funcHitP1: 0, sureHit: false, spendHp: 0, spendFlag: 0, ...s,
 });
 
-// 向量抄自 tthol-emulator go/internal/combat/combat_test.go、wis_test.go、hpspent_test.go（commit 353f2d92）。
-describe("對拍 emulator", () => {
-  it("普攻命中率：大劍與刀劍、刺各一條曲線；閃躲 0 必中", () => {
-    const greatSword = [[977, 5], [528, 29], [464, 79], [448, 84], [240, 89]];
-    for (const [dodge, want] of greatSword) expect(normalChance(448, dodge, "GREAT_SWORD"), `${dodge}`).toBe(want);
-    expect(normalChance(448, 80, "SWORD")).toBe(90);
-    expect([528, 448, 100].map((dodge) => normalChance(448, dodge, "STING"))).toEqual([90, 97, 100]);
-    expect(normalChance(1, 0, "STING")).toBe(100);
-  });
-
-  it.each([
-    [900, 1000, 0, 0],
-    [950, 1000, 0, 49],
-    [1000, 1000, 0, 98],
-    [1000, 1000, 80, 0],
-    [1250, 1000, 80, 98],
-    [1, 0, 0, 98],
-  ])("skillChance(%i, %i, %i) = %i", (hit, dodge, pct, want) => {
-    expect(skillChance(hit, dodge, pct)).toBe(want);
-  });
-
-  it("func_dmg 17 玄學階", () => {
-    expect([0, 15, 25, 95, 100, 105, 123, 133].map(wisSteps)).toEqual([0, 24, 34, 66, 67, 68, 72, 73]);
-  });
-
-  it("func_dmg 18 焰一閃：傷害 = 耗掉的體力照扣防禦，物攻和武器不算", () => {
-    const xu = skill({ funcDmg: 18, p1: 1050, spendFlag: 1, spendHp: 8 });
-    expect(hpSpent(xu, 73660)).toBe(5892); // spend_flag 1 = 上限的 %
-    expect(hpSpent(skill({ spendHp: 2000 }), 73660)).toBe(2000);
-    expect(physical(5892, 1050, 196, 1320)).toBe(32040);
-    const panel = { ...panelOf(512, 200, alloc({ vit: 160 }), {}, "STAFF"), hpMax: 73660 };
-    const a = attackerOf(panel, { type: "STAFF", min: 1327, max: 1480, pmin: 0, pmax: 0 });
-    const t: TargetLike = { level: 196, extraDef: 1320, magicDef: 99999, baseDodge: 0 };
-    expect(expectedSkillDamage({ ...a, atk: 8704 }, t, xu, panel)).toBeCloseTo(0.98 * 32040);
-  });
+it("焰一閃（func_dmg 18）：傷害 = 耗掉的體力照扣防禦，物攻和武器不算", () => {
+  const xu = skill({ funcDmg: 18, p1: 1050, spendFlag: 1, spendHp: 8 }); // spend_flag 1 = 體力上限的 %
+  const panel = { ...panelOf(512, 200, alloc({ vit: 160 }), {}, "STAFF"), hpMax: 73660 };
+  const a = attackerOf(panel, { type: "STAFF", min: 1327, max: 1480, pmin: 0, pmax: 0 });
+  const t: TargetLike = { level: 196, extraDef: 1320, magicDef: 99999, baseDodge: 0 };
+  expect(expectedSkillDamage({ ...a, atk: 8704 }, t, xu, panel)).toBeCloseTo(0.98 * 32040);
 });
 
 describe("期望傷害", () => {
@@ -84,4 +54,25 @@ it("面板：命中、重擊公式；手甲的物攻看技巧不看外功", () =
   const bow = (str: number) => panelOf(4096, 200, alloc({ str, dex: 100 }), {}, "BOW").atk;
   expect(bow(100)).toBe(bow(0));
   expect(bow(0)).toBeGreaterThan(0);
+});
+
+describe("影分身", () => {
+  const lv5 = { pct: 90, mult: 150, chance: 85 }; // 幻影分身 Lv5
+
+  it("官方服實測：身法基數與每一下的傷害（身法 186 擬合為 0.9017 × 第一段 + 7192.5，殘差 ≤ 0.5）", () => {
+    expect([148, 150, 154, 160, 161, 171, 186].map(shadowBase)).toEqual([45, 45, 46, 46, 46, 47, 48]);
+    expect(shadowDamage(3999, lv5, 186)).toBe(10799);
+    expect(shadowDamage(1842, lv5, 150)).toBe(8407);
+    for (const first of [3900, 4300, 4700]) {
+      expect(Math.abs(shadowDamage(first, lv5, 186) - (0.9017 * first + 7192.5))).toBeLessThan(1.5);
+    }
+  });
+
+  it("期望值：打中（含重擊）才觸發，身法和傷害都會放大", () => {
+    const t: TargetLike = { level: 200, extraDef: 0, magicDef: 0, baseDodge: 1000 };
+    const a = { ...attackerOf(panelOf(8, 200, alloc({ agi: 186 }), {}, "GREAT_SWORD"), { type: "GREAT_SWORD", min: 0, max: 0, pmin: 0, pmax: 0 }), atk: 4000, crit: 50 };
+    // 命中 = 閃躲：打中 50 + 50 × 84% = 92%；第一段期望 0.5 × 8000 + 0.42 × 4000 = 5680
+    expect(expectedShadowDamage({ ...a, hit: 1000 }, t, lv5)).toBeCloseTo(0.85 * (0.9 * 5680 + 0.92 * 7200));
+    expect(expectedShadowDamage({ ...a, hit: 1000, agi: 201 }, t, lv5)).toBeGreaterThan(expectedShadowDamage({ ...a, hit: 1000 }, t, lv5));
+  });
 });

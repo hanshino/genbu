@@ -38,7 +38,7 @@ import type {
  * 所以 advance(s, a + b) 等於 advance(advance(s, a), b)：是否處理邊界只取決於 (state, 剩餘 ticks)，
  * 切在哪裡不影響結果。events 與快轉共用同一個迴圈，collectEvents 只決定要不要把事件放進陣列。
  *
- * 多段命中：每次施放只呼叫一次 playerHit（一次命中判定，與 tthol-combat 相同）。它回傳的 segments 數
+ * 多段命中：每次施放只呼叫一次 playerHit（一次命中判定）。它回傳的 segments 數
  * 就是這招的段數（DB 查證：func_dmg 3/4/6/7/8/10/12-19/48/50/51 的時間軸命中事件數 = 段數 = hit_count），
  * 所以第 i 段落在時間軸第 i 個命中 tick，不會對每個命中事件再叫一次 playerHit（那樣段數會重複計）。
  * miss 時整次施放只有一個 miss，落在第一個命中 tick。時間軸命中數比段數少時，多的段數疊在最後一個命中 tick。
