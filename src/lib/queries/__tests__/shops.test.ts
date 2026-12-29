@@ -19,12 +19,16 @@ describe("getShops", () => {
 
   it("附上計價幣別與最大宗商品類型,可組出辨識標籤", () => {
     const byId = new Map(getShops().map((s) => [s.id, s]));
-    // 貨幣種類統計:金幣 48、貨幣道具 31、魅力值 1、其它 9
+    // 貨幣種類統計:金幣 48、貨幣道具 31、魅力值 1、英雄靈氣 3、成就幣 1、其它 5
     const all = [...byId.values()];
     expect(all.filter((s) => s.currency.kind === "gold")).toHaveLength(48);
     expect(all.filter((s) => s.currency.kind === "item")).toHaveLength(31);
     expect(all.filter((s) => s.currency.kind === "charm")).toHaveLength(1);
-    expect(all.filter((s) => s.currency.kind === "other")).toHaveLength(9);
+    const idsOf = (kind: string) =>
+      all.filter((s) => s.currency.kind === kind).map((s) => s.id).sort((a, b) => a - b);
+    expect(idsOf("hero-aura")).toEqual([53, 70, 73]);
+    expect(idsOf("achievement")).toEqual([69]);
+    expect(idsOf("other")).toEqual([30, 31, 32, 64, 255]);
     expect(byId.get(52)!.npcNames).toEqual(["謎霧兌換商人"]);
     expect(byId.get(54)!.npcNames).toEqual(["魅力兌換商人"]);
     expect(byId.get(54)!.location?.stageName).toBe("成都少城");
@@ -77,9 +81,9 @@ describe("getShopDetail", () => {
     expect(d.currency).toEqual({ kind: "item", itemId: 31765, itemName: "謎霧之心" });
   });
 
-  it("商店 69(style0=10 → other):幣別無法判定,售價直接為 real_price", () => {
+  it("商店 69(style0=10):以成就幣計價,售價為 real_price", () => {
     const d = getShopDetail(69)!;
-    expect(d.currency).toEqual({ kind: "other", itemId: null, itemName: null });
+    expect(d.currency).toEqual({ kind: "achievement", itemId: null, itemName: null });
     // 驗收:翅膀/坐騎的 real_price
     const priceOf = (id: number) => d.sells.find((e) => e.itemId === id)?.price;
     expect(priceOf(33954)).toBe(10); // 獎品兌換券

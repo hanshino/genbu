@@ -6,9 +6,9 @@ export type ShopKind = "weapon" | "item";
  * 商店計價幣別,由 shops.style0 判定(見 lib/constants/shop.ts):
  * - gold  :金幣(style0 = 2)
  * - item  :以貨幣道具計價(style0 > 100,style0 即貨幣道具 item id)
- * - other :幣別無法從資料判定(style0 ∈ {0,4,6,8,10}…),直接顯示數字
+ * - other :幣別無法從資料判定(style0 ∈ {0,8}),直接顯示數字
  */
-export type ShopCurrencyKind = "gold" | "charm" | "item" | "other";
+export type ShopCurrencyKind = "gold" | "charm" | "hero-aura" | "achievement" | "item" | "other";
 
 export interface ShopCurrency {
   kind: ShopCurrencyKind;

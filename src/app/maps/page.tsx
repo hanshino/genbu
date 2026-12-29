@@ -31,10 +31,6 @@ export default function MapsHubPage() {
       </header>
 
       <MapList stages={stages} groups={groups} />
-
-      <p className="text-xs text-muted-foreground">
-        旗標翻譯為推測，可能與遊戲不符。
-      </p>
     </div>
   );
 }
