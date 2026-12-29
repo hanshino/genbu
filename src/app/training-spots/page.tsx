@@ -400,7 +400,7 @@ export default async function TrainingSpotsPage({ searchParams }: PageProps) {
           )}
 
           {spots.length > 0 ? (
-            <div className="grid gap-3.5 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
               {spots.map((spot) => {
                 const d = detailOf(spot);
                 return (
