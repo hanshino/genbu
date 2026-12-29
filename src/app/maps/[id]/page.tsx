@@ -9,6 +9,7 @@ import { sortStageFlags } from "@/lib/constants/stage-flags";
 import { getStageDetail } from "@/lib/queries/stages";
 import { isPlaceholderStageName } from "@/lib/placeholder-data";
 import { getMonstersAtStage } from "@/lib/queries/monster-spawns";
+import { getNpcWarps, type NpcWarp } from "@/lib/queries/npc-warps";
 import { getNpcImageMap } from "@/lib/queries/images";
 import {
   buildMonsterMarkers,
@@ -186,6 +187,36 @@ function MissionsList({ missions }: { missions: StageMissionRef[] }) {
   );
 }
 
+function NpcWarpList({ warps }: { warps: NpcWarp[] }) {
+  return (
+    <AsideCard title="NPC 對話傳送" count={warps.length} flush>
+      <ul className="divide-y divide-border/60">
+        {warps.map((w) => (
+          <li key={`${w.npcs.map((n) => n.name).join("/")}:${w.dstId}`}>
+            <Link href={`/maps/${w.dstId}`} className={rowLink}>
+              <span className="min-w-0 flex-1 space-y-0.5">
+                <span className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-medium">{w.dstName}</span>
+                  {w.instance && <span className="text-xs text-muted-foreground">副本</span>}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  找{w.npcs.map((n) => n.name).join("、")}
+                  {w.conditions.length > 0 && `：${w.conditions.join("、")}`}
+                  {w.otherWays && "（另有其他條件的走法）"}
+                </span>
+              </span>
+              <ChevronRightIcon className="size-3.5 shrink-0 text-muted-foreground/70" aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className="border-t border-border/60 px-4 py-2 text-xs text-muted-foreground">
+        從對話資料整理，條件和路線可能不完整。
+      </p>
+    </AsideCard>
+  );
+}
+
 export default async function MapDetailPage({ params, searchParams }: PageProps) {
   const { id } = await params;
   const { npc } = await searchParams;
@@ -228,9 +259,11 @@ export default async function MapDetailPage({ params, searchParams }: PageProps)
     npcCount > 0 && { label: "NPC", value: `${npcCount} 位` },
   ].filter((s): s is { label: string; value: string } => Boolean(s));
 
+  const npcWarps = getNpcWarps(stage.id);
   const entrances = entranceRows(stage);
   // 只放有內容的卡片；全空時不留右欄，清單吃滿寬。
   const aside = [
+    npcWarps.length > 0 && <NpcWarpList key="npc-warps" warps={npcWarps} />,
     entrances.length > 0 && <Entrances key="entrances" rows={entrances} />,
     stage.groupSiblings.length > 0 && (
       <AsideCard key="siblings" title="同區域地圖">
