@@ -70,11 +70,13 @@ const groups = allGroups.filter((g) => g !== guideGroup);
 
 function getStats() {
   const db = getDb();
-  const counts = (["items", "magic", "monsters"] as const).map((t) => {
-    const row = db.prepare(`SELECT COUNT(*) AS c FROM ${t}`).get() as { c: number };
-    return row.c;
-  });
-  return { items: counts[0], magic: counts[1], monsters: counts[2] };
+  const count = (sql: string) => (db.prepare(sql).get() as { c: number }).c;
+  return {
+    items: count(`SELECT COUNT(*) AS c FROM items`),
+    // magic 一個等級一列，同一個技能只算一次
+    magic: count(`SELECT COUNT(*) AS c FROM (SELECT DISTINCT id, name FROM magic)`),
+    monsters: count(`SELECT COUNT(*) AS c FROM monsters`),
+  };
 }
 
 // 回報在玩家資料庫、名稱在唯讀遊戲資料庫，跨檔不能 JOIN，分兩段查再拼起來。

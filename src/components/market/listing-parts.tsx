@@ -282,13 +282,13 @@ export function ListingRow({
   /** 給了就是攤位檢視：第一行先顯示道具 */
   item?: MarketItemInfo;
 }) {
-  // binds_left 為 null 表示可堆疊的一般物品，綁定／精煉對它沒有意義，兩個都不顯示。
+  // binds_left 為 null 表示可堆疊的一般物品，綁定／煉化對它沒有意義，兩個都不顯示。
   const badges =
     listing.bindsLeft == null
       ? []
       : [
           `綁 ${listing.bindsLeft}`,
-          listing.refineLeft != null ? `精煉 ${listing.refineLeft}` : null,
+          listing.refineLeft != null ? `煉化 ${listing.refineLeft}` : null,
         ].filter((b): b is string => b != null);
   return (
     <li className="flex items-start gap-3 border-t border-border py-3.5 first:border-t-0">

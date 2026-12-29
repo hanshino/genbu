@@ -14,7 +14,8 @@ export type MagicTriangleResult =
   | { ok: true; solutions: TriangleSolution[] }
   | { ok: false; reason: "invalid_sum" | "invalid_leak" | "no_solution" };
 
-const VALID_SUMS = new Set([17, 18, 19, 20, 21, 22, 23]);
+// 遊戲只會出這五種總和（對話 66055～66059），沒有 18 和 22。
+const VALID_SUMS = new Set([17, 19, 20, 21, 23]);
 
 export function solveMagicTriangle(sum: number, leak: number): MagicTriangleResult {
   if (!VALID_SUMS.has(sum)) return { ok: false, reason: "invalid_sum" };

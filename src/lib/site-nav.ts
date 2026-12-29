@@ -42,7 +42,7 @@ export const NAV_SECTIONS: NavSection[] = [
       {
         href: "/skills",
         label: "技能",
-        description: "14 門派技能與成長",
+        description: "11 個門派的技能與成長",
         keywords: ["武功", "門派"],
         subgroup: "圖鑑",
       },

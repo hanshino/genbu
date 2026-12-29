@@ -515,7 +515,7 @@ export default async function MarketPage({ searchParams }: PageProps) {
           <p className="mt-0.5 text-xs text-muted-foreground">
             掛單價是賣家開的價，不代表成交價。
             {showcase
-              ? "標「議價」的是開 9,999 萬以上的展示價，價錢要找攤主談。"
+              ? "標「議價」的是開 9,999 萬以上的展示價，價錢要找攤主談；開到上限 99,999,999 的不收錄。"
               : "9,999 萬以上的展示價不列入。"}
           </p>
         </div>

@@ -195,14 +195,14 @@ export function baseAttributes(item: Item): { label: string; value: string }[] {
   return [...damage, ...out];
 }
 
-/** 卡片底部的一行狀態：可綁定／可精煉次數、真解。 */
+/** 卡片底部的一行狀態：可綁定／可煉化次數、真解。 */
 export function listingStateText(listing: MarketListing): string | null {
   const parts: string[] = [];
   if (listing.bindsLeft != null) {
     parts.push(listing.bindsLeft > 0 ? `可綁定 ${listing.bindsLeft} 次` : "不可再綁定");
   }
   if (listing.refineLeft != null) {
-    parts.push(listing.refineLeft > 0 ? `可精煉 ${listing.refineLeft} 次` : "不可再精煉");
+    parts.push(listing.refineLeft > 0 ? `可煉化 ${listing.refineLeft} 次` : "不可再煉化");
   }
   if (listing.zhenjie) parts.push("已真解");
   return parts.length > 0 ? parts.join("，") : null;
@@ -287,7 +287,7 @@ export function pickDefaultServer(
 
 /**
  * 一般道具同一攤常拆成好幾格同價擺（例如 4 格各 1 件），清單上合成一列、數量加總。
- * 只合併同一攤、同道具、同價、同綁定／精煉次數的；不同攤即使同價也各自一列。
+ * 只合併同一攤、同道具、同價、同綁定／煉化次數的；不同攤即使同價也各自一列。
  */
 export function mergeStacks(listings: readonly MarketListing[]): MarketListing[] {
   const merged = new Map<string, MarketListing>();

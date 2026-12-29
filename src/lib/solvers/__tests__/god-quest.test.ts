@@ -56,6 +56,10 @@ describe("solveMagicTriangle — error reasons", () => {
     if (!r.ok) expect(r.reason).toBe("invalid_sum");
   });
 
+  it.each([18, 22])("sum %i (never asked in game) → invalid_sum", (sum) => {
+    expect(solveMagicTriangle(sum, 1)).toEqual({ ok: false, reason: "invalid_sum" });
+  });
+
   it("sum 24 (above range) → invalid_sum", () => {
     const r = solveMagicTriangle(24, 1);
     expect(r.ok).toBe(false);

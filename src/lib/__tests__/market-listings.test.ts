@@ -92,13 +92,13 @@ describe("isIndividualListing", () => {
 });
 
 describe("listingStateText", () => {
-  it("綁定、精煉、真解依序串起來；都沒有回 null", () => {
+  it("綁定、煉化、真解依序串起來；都沒有回 null", () => {
     expect(listingStateText(listing())).toBeNull();
     expect(listingStateText(listing({ bindsLeft: 3, refineLeft: 1 }))).toBe(
-      "可綁定 3 次，可精煉 1 次",
+      "可綁定 3 次，可煉化 1 次",
     );
     expect(listingStateText(listing({ bindsLeft: 0, refineLeft: 0, zhenjie: true }))).toBe(
-      "不可再綁定，不可再精煉，已真解",
+      "不可再綁定，不可再煉化，已真解",
     );
   });
 });

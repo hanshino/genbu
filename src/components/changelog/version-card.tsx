@@ -6,32 +6,44 @@ import { SummaryBadges } from "./summary-badges";
 import { TableSection, type TableSectionData } from "./table-section";
 import { Highlights } from "./highlights";
 import { TableSummaryRow } from "./table-summary-row";
-import { getHighlights, getTableMode, getTableNote } from "@/lib/changelog/present";
+import {
+  changelogText,
+  getHighlights,
+  getTableMode,
+  getTableNote,
+  visibleAdded,
+  visibleSummary,
+} from "@/lib/changelog/present";
 
 function toSectionData(td: TableDiff): TableSectionData {
   const route = PROFILES[td.table]?.detailRoute;
   const link = (r: { idParts: string[]; name?: string }) => ({
     idParts: r.idParts,
-    name: r.name,
+    name: r.name && changelogText(r.name),
     href: route ? route(r.idParts) : undefined,
   });
-  const addedLink = (r: RowRef) => ({
-    ...link(r),
-    desc: r.fields?.find((f) => f.col === "summary")?.value,
-  });
+  const addedLink = (r: RowRef) => {
+    const desc = r.fields?.find((f) => f.col === "summary")?.value;
+    return { ...link(r), desc: desc && changelogText(desc) };
+  };
+  const added = visibleAdded(td);
   return {
     table: td.table,
     label: td.label,
     tier: td.tier,
-    counts: td.counts,
+    counts: { ...td.counts, added: td.counts.added - added.hidden },
+    placeholders: added.hidden,
     structural: td.structural,
     systematic: td.systematic,
     noIdentity: td.noIdentity,
     rebuilt: td.rebuilt,
-    added: td.added?.map(addedLink),
+    added: added.rows.map(addedLink),
     removed: td.removed?.map(link),
-    changed: td.changed?.map((c) => ({ ...link(c), fields: c.fields })),
-    addedTruncated: td.addedTruncated,
+    changed: td.changed?.map((c) => ({
+      ...link(c),
+      fields: c.fields.map((f) => ({ ...f, from: changelogText(f.from), to: changelogText(f.to) })),
+    })),
+    addedTruncated: added.truncated,
     removedTruncated: td.removedTruncated,
     changedTruncated: td.changedTruncated,
   };
@@ -60,7 +72,7 @@ export function VersionCard({ entry }: { entry: ChangelogEntry }) {
         </div>
         <CardTitle className="sr-only">{`版本 ${entry.version}`}</CardTitle>
         {entry.note ? <p className="text-sm leading-relaxed">{entry.note}</p> : null}
-        <SummaryBadges summary={entry.summary} />
+        <SummaryBadges summary={visibleSummary(entry)} />
       </CardHeader>
       <CardContent className="space-y-2">
         <Highlights items={getHighlights(entry)} />

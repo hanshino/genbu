@@ -20,6 +20,8 @@ export interface TableSectionData {
   label: string;
   tier: "rich" | "count";
   counts: { added: number; changed: number; removed: number };
+  /** 沒列出來的測試／保留用資料筆數。 */
+  placeholders?: number;
   structural?: { addedColumns: string[]; removedColumns: string[] };
   systematic?: SystematicChange[];
   noIdentity?: boolean;
@@ -104,6 +106,10 @@ export function TableSection({ data }: { data: TableSectionData }) {
                 <p className="text-muted-foreground mt-1 text-xs">{`另有 ${data.addedTruncated} 筆未列出`}</p>
               ) : null}
             </div>
+          ) : null}
+
+          {data.placeholders ? (
+            <p className="text-muted-foreground text-xs">{`另有 ${data.placeholders} 筆測試或保留用的空資料，不列出`}</p>
           ) : null}
 
           {data.removed?.length ? (

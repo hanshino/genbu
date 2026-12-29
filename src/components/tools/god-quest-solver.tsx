@@ -19,13 +19,13 @@ import { InlineAlert } from "./inline-alert";
 import { MagicTriangleSvg } from "./magic-triangle-svg";
 import { track } from "@/lib/analytics/track";
 
-const VALID_SUMS = [17, 18, 19, 20, 21, 22, 23] as const;
+const VALID_SUMS = [17, 19, 20, 21, 23] as const;
 
 const REASON_MESSAGE: Record<
   Exclude<MagicTriangleResult, { ok: true }>["reason"],
   string
 > = {
-  invalid_sum: "總和必須在 17 ~ 23 之間",
+  invalid_sum: "總和只會是 17、19、20、21 或 23",
   invalid_leak: "封印數字必須是 1 ~ 9 的整數",
   no_solution: "這組輸入沒有合法解",
 };
