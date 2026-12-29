@@ -1,5 +1,4 @@
 import {
-  ATTACK_SPEED_TABLE,
   floorStat,
   innerAttack,
   LEVEL_POINT_SEGMENTS,
@@ -11,6 +10,7 @@ import {
   REBIRTH_REWARDS,
   SECTS,
 } from "@/configs/stat-sim";
+import { attackSpeedBase, attackSpeedLevel, MAX_ATTACK_SPEED_LEVEL } from "@/lib/attack-speed";
 import {
   ATTRIBUTE_KEYS,
   EQUIP_SLOTS,
@@ -334,17 +334,17 @@ export function computePanel(character: CharacterV1, data: GameData): PanelResul
   add("weight", 250 * lv + 10000, "base", "等級負重上限");
   add("weight", 100 * s, "attribute", "外功負重上限");
   add("run_speed", 5, "base", "基礎移動速度");
-  add("attack_speed", 7, "base", "空手基礎攻速");
-  add("attack_speed", floorStat(a / 25), "attribute", "身法攻速");
 
   if (EQUIP_SLOTS.some((slot) => character.equipment[slot] != null)) {
     estimate(values.weight, "穿裝負重上限存在未解殘差，未額外補值");
   }
-  if (weapons.some((item) => {
-    const row = item.typeName ? ATTACK_SPEED_TABLE[item.typeName] : undefined;
-    return (row?.sects?.[character.sectId] ?? row?.default) !== 185;
-  })) {
-    estimate(values.attack_speed, "武器攻速表值非 185 或未知，暫用空手攻速加武器攻速");
+  // 攻速只看右手武器的類型。
+  const rightType = weapons.find((item) => item.id === character.equipment.right?.itemId)?.typeName ?? null;
+  const idleSpeed = attackSpeedLevel(rightType, character.sectId, 0);
+  add("attack_speed", idleSpeed, "base", rightType ? "武器基礎攻速" : "空手基礎攻速");
+  add("attack_speed", attackSpeedLevel(rightType, character.sectId, a) - idleSpeed, "attribute", "身法攻速");
+  if (attackSpeedBase(rightType, character.sectId) == null) {
+    estimate(values.attack_speed, "沒有這種武器的攻速資料，照空手計算");
   }
   if (character.sectId === 8192 && lv !== 198) {
     estimate(values.hp, "麒麟體力等級係數僅以 Lv198 單點推算");
@@ -353,6 +353,8 @@ export function computePanel(character: CharacterV1, data: GameData): PanelResul
   addBonus(character.manual.hero, "hero", "英雄手動加值");
   addBonus(character.manual.formation, "formation", "陣法手動加值");
   addBonus(character.manual.other ?? {}, "manualOther", "其他手動加值");
+  const overSpeed = values.attack_speed.value! - MAX_ATTACK_SPEED_LEVEL;
+  if (overSpeed > 0) add("attack_speed", -overSpeed, "base", `攻速上限 ${MAX_ATTACK_SPEED_LEVEL}`);
   if (weaponTypes.some((type) => RANGED_WEAPON_TYPES.includes(type))) {
     values.atk.value = null;
     estimate(values.atk, RANGED_UNSUPPORTED_REASON);

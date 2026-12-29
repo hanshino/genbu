@@ -96,7 +96,8 @@ export function assembleImport(
 
 /**
  * 遊戲面板只有體力比模擬高、其他確定值全部吻合時，回傳差值；否則 0。
- * 估計值或無法計算的欄位（武器攻速、穿裝負重、遠程物攻）不當作反證，但至少要有一項其他欄位吻合。
+ * 估計值或無法計算的欄位（穿裝負重、遠程物攻）不當作反證；攻速會被身上的增益暫時拉高（實機樣本同一身裝備讀到 11 與 7），也不比。
+ * 至少要有一項其他欄位吻合。
  */
 function unexplainedHp(payload: ImportPayloadV1, character: CharacterV1, data: GameData): number {
   const game = payload.panel;
@@ -109,7 +110,7 @@ function unexplainedHp(payload: ImportPayloadV1, character: CharacterV1, data: G
   let matched = 0;
   const checks: Array<[number | undefined, StatValue]> = [
     ...ATTRIBUTE_KEYS.map((key) => [game.attributes?.[key], result.attributes[key]] as [number | undefined, StatValue]),
-    ...Object.entries(game.stats ?? {}).flatMap(([key, value]) => key === "hp" ? [] :
+    ...Object.entries(game.stats ?? {}).flatMap(([key, value]) => key === "hp" || key === "attack_speed" ? [] :
       [[value, result.stats[key as PanelStatKey]] as [number | undefined, StatValue]]),
   ];
   for (const [value, sim] of checks) {

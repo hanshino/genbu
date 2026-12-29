@@ -85,10 +85,10 @@ describe("面板公式", () => {
     expect(Object.fromEntries(Object.entries(panel.stats).map(([key, stat]) => [key, stat.value]))).toEqual({
       hp: 46363, mp: 8582, atk: 2025, matk: 334, def: 700, mdef: 714,
       hit: 710, dodge: 341, critical: 36, uncanny_dodge: 19, run_speed: 17,
-      weight_cap: 79657, attack_speed: 8,
+      weight_cap: 79657, attack_speed: 6,
     });
     expect(panel.stats.weight_cap.estimated).toBe(true);
-    expect(panel.stats.attack_speed.estimated).toBe(true);
+    expect(panel.stats.attack_speed.estimated).toBe(false);
     expect(panel.stats.hp.estimated).toBe(false);
     expect(panel.stats.atk.breakdown).toContainEqual({ source: "collection", label: "測試技能 1153 Lv1", refId: 1153, amount: 40 });
     expect(panel.issues).toEqual([]);
@@ -344,17 +344,33 @@ describe("加成、條件與資料完整性", () => {
     expect(panelOf(c, data).stats.hp.breakdown.find((row) => row.refId === 9)?.label).toBe("測試二重 Lv2");
   });
 
-  it("空手與天外匕首攻速精確，沒有表值的武器或門派標估計", () => {
-    const c = character(); c.attributes.agi = 50;
+  // 都是實機面板；武器的 attack_speed 都是 1。前兩筆原本會多算 1（天外天封頂 14、移花宮劍慢一階）。
+  it.each<[string, SectId, string | null, number, number]>([
+    ["天外天・倭刀", 8, "GREAT_SWORD", 186, 14],
+    ["移花宮・劍", 4, "SWORD", 8, 7],
+    ["移花宮・劍", 4, "SWORD", 2, 7],
+    ["移花宮・劍", 4, "SWORD", 15, 8],
+    ["天外天・匕首", 8, "STING", 13, 8],
+    ["火狐・杖", 512, "STAFF", 10, 7],
+    ["雪狼・杖", 4096, "STAFF", 11, 7],
+    ["火狐・杖", 512, "STAFF", 35, 8],
+    ["曼陀・扇", 2048, "CLAW", 14, 8],
+    ["惡人谷・拂塵", 2, "WHISK", 4, 7],
+    ["惡人谷・拳套", 2, "PUNCHER", 4, 3],
+    ["麒麟・雙劍", 8192, "HAMMER", 4, 6],
+    ["空手", 2, null, 50, 9],
+    ["空手", 2, null, 186, 14],
+  ])("攻速吻合實機：%s（門派 %i、%s）身法 %i → %i", (_name, sectId, type, agi, expected) => {
+    const c = character(); c.sectId = sectId; c.attributes.agi = agi;
     const data = emptyData();
-    expect(panelOf(c, data).stats.attack_speed).toMatchObject({ value: 9, estimated: false });
-    c.equipment.right = equipped(1);
-    for (const type of ["STING", "HAMMER", "SWORD"]) {
-      data.itemsById[1] = item(1, type, { attack_speed: 1 });
-      expect(panelOf(c, data).stats.attack_speed).toMatchObject({ value: 10, estimated: type !== "STING" });
-    }
-    data.itemsById[1] = item(1, "STING", { attack_speed: 1 }); c.sectId = 2;
-    expect(panelOf(c, data).stats.attack_speed.estimated).toBe(true);
+    if (type) { data.itemsById[1] = item(1, type, { attack_speed: 1 }); c.equipment.right = equipped(1); }
+    expect(panelOf(c, data).stats.attack_speed).toMatchObject({ value: expected, estimated: false });
+  });
+
+  it("沒有攻速資料的武器照空手算並標估計", () => {
+    const c = character(); const data = emptyData();
+    data.itemsById[1] = item(1, "AXE", { attack_speed: 1 }); c.equipment.right = equipped(1);
+    expect(panelOf(c, data).stats.attack_speed).toMatchObject({ value: 8, estimated: true });
   });
 
   it.each(["BOW", "HIDDEN_WEAPON"])("%s 遠程物攻 null，不套近戰公式", (type) => {
