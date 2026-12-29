@@ -2,6 +2,7 @@ import { getDb } from "@/lib/db";
 import { shopCurrencyKind, shopKindOf } from "@/lib/constants/shop";
 import type {
   ItemShopSale,
+  ShopBuyback,
   ShopCurrency,
   ShopDetail,
   ShopNpcInfo,
@@ -130,6 +131,41 @@ export function getAllShopIds(): number[] {
   return (db.prepare(`SELECT id FROM shops`).all() as { id: number }[]).map((r) => r.id);
 }
 
+// 每家店通常只列一件道具，那一列就是整家店的收購比例；百萬官幣是唯一另外開價的。
+const SHOP_BUY_RATE_SQL = `SELECT shop_id, MIN(rate) AS rate FROM shop_buys GROUP BY shop_id`;
+
+function getShopBuyback(shopId: number): ShopBuyback | null {
+  const db = getDb();
+  const base = db.prepare(`SELECT MIN(rate) AS rate FROM shop_buys WHERE shop_id = ?`).get(shopId) as {
+    rate: number | null;
+  };
+  if (base.rate === null) return null;
+  const exceptions = db
+    .prepare(
+      `SELECT b.item_id AS itemId, i.name AS itemName, b.rate FROM shop_buys b JOIN items i ON i.id = b.item_id
+       WHERE b.shop_id = ? AND b.rate <> ? ORDER BY b.item_id`,
+    )
+    .all(shopId, base.rate) as ShopBuyback["exceptions"];
+  return { rate: base.rate, exceptions };
+}
+
+/** 一件道具賣給商店拿到的銀兩（多數商店的比例；有另外開價的用那個）。不能賣或不值錢回 null。 */
+export function getItemSellPrice(item: { id: number; value: number; no_shop: number }): number | null {
+  if (item.no_shop) return null;
+  const db = getDb();
+  const { rate } = db
+    .prepare(
+      `WITH base AS (${SHOP_BUY_RATE_SQL})
+       SELECT COALESCE(
+         (SELECT MAX(b.rate) FROM shop_buys b JOIN base ON base.shop_id = b.shop_id
+          WHERE b.item_id = ? AND b.rate <> base.rate),
+         (SELECT rate FROM base GROUP BY rate ORDER BY COUNT(*) DESC LIMIT 1)
+       ) AS rate`,
+    )
+    .get(item.id) as { rate: number };
+  return Math.floor((item.value * rate) / 100) || null;
+}
+
 /** 單一商店 + 販售清單(依售價);不存在回傳 null。 */
 export function getShopDetail(id: number): ShopDetail | null {
   const db = getDb();
@@ -190,6 +226,7 @@ export function getShopDetail(id: number): ShopDetail | null {
     currency,
     mainType: shop.mainType,
     sells,
+    buyback: getShopBuyback(shop.id),
   };
 }
 

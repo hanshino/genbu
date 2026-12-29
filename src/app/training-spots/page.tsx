@@ -34,6 +34,7 @@ import {
   spotHit,
   type TrainingSpotView,
 } from "@/lib/training-spots";
+import { EXP_BY_LEVEL_GAP, NO_EXP_GAP } from "@/lib/calc/level-exp";
 import { MAX_MONSTER_LEVEL, MIN_MONSTER_LEVEL } from "@/lib/constants/monster-level";
 
 export const dynamic = "force-dynamic";
@@ -79,6 +80,14 @@ function SourceBlock() {
         怪物等級落在玩家等級 <b className="font-mono font-medium text-foreground">±5</b>
         （上下界含端點、clamp 到
         1–200）。此為本站以資料庫欄位推導的比對規則，非官方數值，也未經實機驗證。
+      </>,
+    ],
+    [
+      "等級差扣經驗",
+      <>
+        你比怪高 {EXP_BY_LEVEL_GAP.map((r) => `${r.gap} 級拿 ${r.percent}%`).join("、")}，{NO_EXP_GAP}{" "}
+        級以上只剩 1 點；差 3 級內拿全部。±5 的下緣還有 90%，所以留在結果裡，「怪最多」排序會把隻數照比例打折。這是低等級段
+        1 萬多次擊殺的實測，高等級段沒有測過。
       </>,
     ],
     [
@@ -240,6 +249,7 @@ export default async function TrainingSpotsPage({ searchParams }: PageProps) {
   );
   const detailOf = (s: TrainingSpotView) => details.get(`${s.stageKind}:${s.stageId}`)!;
   const spots = sortTrainingSpots(visible, sort, {
+    level: level ?? MIN_MONSTER_LEVEL,
     hitMin: (s) => detailOf(s).hit.main?.min ?? null,
     equipCount: (s) => detailOf(s).drops.filter((d) => d.category === "equip").length,
   });
@@ -390,13 +400,14 @@ export default async function TrainingSpotsPage({ searchParams }: PageProps) {
           )}
 
           {spots.length > 0 ? (
-            <div className="grid gap-3.5 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
               {spots.map((spot) => {
                 const d = detailOf(spot);
                 return (
                   <TrainingSpotCard
                     key={`${spot.stageKind}:${spot.stageId}`}
                     spot={spot}
+                    level={level!}
                     drops={d.drops}
                     hit={d.hit}
                     school={school}

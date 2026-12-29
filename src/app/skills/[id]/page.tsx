@@ -6,11 +6,14 @@ import {
   getSkillRow,
   getSkillsByClan,
 } from "@/lib/queries/magic";
+import { getSkillLearnInfo } from "@/lib/queries/magic-learn";
 import { getSkillEffectAvailability } from "@/lib/queries/skill-effect";
 import { getStatusById } from "@/lib/queries/status";
 import { getMagicIconMap, pickMagicIcon } from "@/lib/queries/images";
 import { SkillDetail } from "@/components/skills/skill-detail";
 import { SkillEffectPlayer } from "@/components/skills/skill-effect-player";
+import { SkillRequirements } from "@/components/skills/skill-requirements";
+import { skillWeaponText } from "@/lib/skill-weapon";
 import { SkillLevelTable } from "@/components/skills/skill-level-table";
 import { RelatedSkills } from "@/components/skills/related-skills";
 import { DetailBreadcrumb } from "@/components/common/detail-breadcrumb";
@@ -72,6 +75,9 @@ export default async function SkillDetailPage({ params, searchParams }: PageProp
   const status = current.extra_status != null ? getStatusById(current.extra_status) : null;
   const iconMap = getMagicIconMap([base.id, ...related.map((s) => s.id)]);
   const levelIcons = iconMap.get(base.id);
+  const learn = getSkillLearnInfo(base.id, levels);
+  // 怪物與寵物的招沒有學習資料，武器限制對它們沒意義。
+  const weapon = learn.levels.length > 0 ? skillWeaponText(base) : null;
   const effect = getSkillEffectAvailability(current.id, current.level);
 
   return (
@@ -86,6 +92,8 @@ export default async function SkillDetailPage({ params, searchParams }: PageProp
         icon={pickMagicIcon(levelIcons, current.level)}
       />
 
+      <SkillRequirements learn={learn} weapon={weapon} />
+
       {effect && (
         <SkillEffectPlayer
           key={`${current.id}-${current.level}`}
@@ -96,7 +104,7 @@ export default async function SkillDetailPage({ params, searchParams }: PageProp
         />
       )}
 
-      <SkillLevelTable rows={rows} levelIcons={levelIcons} />
+      <SkillLevelTable rows={rows} levelIcons={levelIcons} learn={learn.levels} />
 
       {base.clan && <RelatedSkills clan={base.clan} skills={related} iconMap={iconMap} />}
     </div>

@@ -26,6 +26,7 @@ interface PageProps {
   searchParams: Promise<{
     search?: string;
     type?: string;
+    trade?: string;
     page?: string;
     sortBy?: string;
     sortDir?: string;
@@ -37,6 +38,7 @@ export default async function ItemsPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const search = params.search ?? "";
   const type = params.type ?? "";
+  const tradable = params.trade === "1";
   const page = Number(params.page) || 1;
   const sortBy = params.sortBy;
   const sortDir = parseSortDir(params.sortDir);
@@ -46,7 +48,7 @@ export default async function ItemsPage({ searchParams }: PageProps) {
     (await cookies()).get(ITEM_COLUMNS.cookie)?.value,
   );
 
-  const result = getItems({ search, type, page, sortBy, sortDir });
+  const result = getItems({ search, type, tradable, page, sortBy, sortDir });
   const iconMap = getItemIconMap(result.items.map((i) => i.id));
 
   const searchParamsStr = serializeSearchParams(params);
@@ -62,10 +64,10 @@ export default async function ItemsPage({ searchParams }: PageProps) {
 
       <div className="mb-6">
         <Suspense fallback={null}>
-          <ItemFilters initialSearch={search} initialType={type}>
+          <ItemFilters initialSearch={search} initialType={type} initialTradable={tradable}>
             <ColumnPicker set={ITEM_COLUMNS} columns={columns} />
           </ItemFilters>
-          <SearchBeacon scope="items" query={search} hasFilter={!!type} resultCount={result.total} />
+          <SearchBeacon scope="items" query={search} hasFilter={!!type || tradable} resultCount={result.total} />
         </Suspense>
       </div>
 

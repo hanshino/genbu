@@ -5,7 +5,13 @@ import { Card } from "@/components/ui/card";
 import { EntityPortrait } from "@/components/common/entity-portrait";
 import { TrainingDropList } from "@/components/maps/training-drop-list";
 import { cn } from "@/lib/utils";
-import type { HitRange, SpotHit, TrainingDrop, TrainingSpotView } from "@/lib/training-spots";
+import {
+  reducedExpLevels,
+  type HitRange,
+  type SpotHit,
+  type TrainingDrop,
+  type TrainingSpotView,
+} from "@/lib/training-spots";
 import type { TrainingSpotMonster } from "@/lib/types/monster-spawn";
 
 function levelRange(min: number, max: number) {
@@ -149,18 +155,21 @@ function HitBlock({
 
 interface TrainingSpotCardProps {
   spot: TrainingSpotView;
+  /** 玩家等級，算等級差的經驗懲罰。 */
+  level: number;
   drops: TrainingDrop[];
   hit: SpotHit;
   school: string;
 }
 
-export function TrainingSpotCard({ spot, drops, hit, school }: TrainingSpotCardProps) {
+export function TrainingSpotCard({ spot, level, drops, hit, school }: TrainingSpotCardProps) {
   const eliteCount = spot.suitableMonsters.filter((m) => m.elite).length + spot.otherElites.length;
   const topNpcId = hit.main?.monster.npcId;
+  const reduced = reducedExpLevels(spot, level);
 
   return (
     // subgrid：同排卡片的標題、命中、怪物、掉落、連結五個區塊各自對齊同一條水平線。
-    <Card className="row-span-5 grid grid-rows-subgrid gap-0 py-0">
+    <Card className="row-span-5 grid grid-cols-1 grid-rows-subgrid gap-0 py-0">
       <div>
         <div className="flex flex-col gap-1 px-3.5 pt-3.5 pb-2.5">
           <div className="flex items-start justify-between gap-2">
@@ -191,6 +200,12 @@ export function TrainingSpotCard({ spot, drops, hit, school }: TrainingSpotCardP
               </span>
             )}
           </p>
+          {reduced.length > 0 && (
+            <p className="text-xs text-muted-foreground">
+              你的等級偏高：
+              {reduced.map((r) => `Lv${r.level} 的怪只給 ${r.percent}% 經驗`).join("、")}
+            </p>
+          )}
         </div>
 
         {spot.onlyElite && (

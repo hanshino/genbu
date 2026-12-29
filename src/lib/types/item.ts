@@ -44,6 +44,17 @@ export interface Item {
   durability: number;
 }
 
+/** 交易與存放的限制旗標，1 = 有限制。 */
+export interface ItemFlags {
+  no_trade: number;
+  no_store: number;
+  no_drop: number;
+  /** 不能賣給商店。 */
+  no_shop: number;
+  /** 角色死亡時不會掉。 */
+  dead_no_drop: number;
+}
+
 // item_rand.id 在 DB schema 為 varchar(255)，存放的是道具 ID 的字串形式
 export interface ItemRand {
   id: string;

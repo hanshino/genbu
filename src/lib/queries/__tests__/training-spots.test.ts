@@ -104,7 +104,7 @@ describe("掉落與命中", () => {
   });
 
   it("只有菁英符合的地圖排最後", () => {
-    const sorted = sortTrainingSpots(mergedAt(80), "spawns", { hitMin: () => null, equipCount: () => 0 });
+    const sorted = sortTrainingSpots(mergedAt(80), "spawns", { level: 80, hitMin: () => null, equipCount: () => 0 });
     const firstElite = sorted.findIndex((s) => s.onlyElite);
     expect(firstElite).toBeGreaterThan(0);
     expect(sorted.slice(firstElite).every((s) => s.onlyElite)).toBe(true);

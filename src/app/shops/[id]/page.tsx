@@ -164,6 +164,22 @@ export default async function ShopDetailPage({ params }: PageProps) {
         </div>
       </section>
 
+      {shop.buyback && (
+        <p className="text-sm">
+          賣東西給這家店，拿到的是道具販售價的 {shop.buyback.rate}%
+          {shop.buyback.exceptions.map((e) => (
+            <span key={e.itemId}>
+              ，
+              <Link href={`/items/${e.itemId}`} className="underline decoration-dotted underline-offset-2">
+                {e.itemName}
+              </Link>
+              是 {e.rate}%
+            </span>
+          ))}
+          。學了哄抬價格會再多一些。
+        </p>
+      )}
+
       <p className="text-xs text-muted-foreground">
         販售資料來自 SHOP.INI，店名來自開店對話；位置依 NPC 名稱比對，僅在唯一對應時顯示。
       </p>

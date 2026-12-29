@@ -15,6 +15,7 @@
     "changelog": "node --env-file-if-exists=.env --import tsx scripts/db-changelog.ts",
     "sync:images": "node scripts/sync-equipment-images.mjs",
     "sync:boxes": "node scripts/sync-official-box-odds.mjs",
+    "sync:heroes": "node scripts/sync-hero-odds.mjs",
     "db:pull": "node scripts/db-release.mjs pull",
     "db:publish": "node scripts/db-release.mjs publish",
     "combat:vectors": "node scripts/combat/vectors.mjs"

@@ -675,6 +675,9 @@ export interface NpcPlacement {
    */
   rawX: number;
   rawY: number;
+  /** 遊戲畫面上的座標（y 從地圖底部往上數），只拿來顯示，不拿來定位。 */
+  x: number;
+  y: number;
   image: EntityImage | null;
 }
 
@@ -690,7 +693,9 @@ export function getNpcPlacementsForStage(kind: StageKind, id: number): NpcPlacem
               p.npc_id AS npcId,
               n.name    AS name,
               p.raw_x   AS rawX,
-              p.raw_y   AS rawY
+              p.raw_y   AS rawY,
+              p.tile_x  AS x,
+              p.tile_y  AS y
        FROM map_placements p
        LEFT JOIN npc n ON n.id = p.npc_id
        WHERE p.stage_kind = ?
@@ -705,6 +710,8 @@ export function getNpcPlacementsForStage(kind: StageKind, id: number): NpcPlacem
     name: string | null;
     rawX: number;
     rawY: number;
+    x: number;
+    y: number;
   }>;
 
   if (rows.length === 0) return [];

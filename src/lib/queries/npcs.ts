@@ -3,7 +3,7 @@ import { getNpcImageMap } from "@/lib/queries/images";
 import type { NpcDetail, NpcMap, NpcMission, NpcSummary } from "@/lib/types/npc";
 
 export const NPC_MAPS_SQL = `
-  SELECT n.id, n.name, p.id AS placementId,
+  SELECT n.id, n.name, p.id AS placementId, p.tile_x AS x, p.tile_y AS y,
                   p.stage_kind AS stageKind,
                   p.stage_id AS stageId,
                   s.name AS stageName
@@ -21,10 +21,12 @@ function getNpcGroups(condition: string, value: string | number): Omit<NpcDetail
        SELECT * FROM npc_maps WHERE ${condition}
        ORDER BY name, stageKind, stageId, placementId`,
     )
-    .all(value) as Array<Omit<NpcMap, "placements"> & { id: number; name: string; placementId: number }>;
+    .all(value) as Array<
+    Omit<NpcMap, "placements"> & { id: number; name: string; placementId: number; x: number; y: number }
+  >;
 
   const groups = new Map<string, { memberIds: Set<number>; maps: NpcMap[] }>();
-  for (const { id, name, stageKind, stageId, stageName, placementId } of rows) {
+  for (const { id, name, stageKind, stageId, stageName, placementId, x, y } of rows) {
     let group = groups.get(name);
     if (!group) {
       group = { memberIds: new Set(), maps: [] };
@@ -35,7 +37,7 @@ function getNpcGroups(condition: string, value: string | number): Omit<NpcDetail
     if (previousMap?.stageKind !== stageKind || previousMap.stageId !== stageId) {
       group.maps.push({ stageKind, stageId, stageName, placements: [] });
     }
-    group.maps.at(-1)!.placements.push({ placementId, npcId: id });
+    group.maps.at(-1)!.placements.push({ placementId, npcId: id, x, y });
   }
 
   const images = getNpcImageMap([...groups.values()].flatMap((group) => [...group.memberIds]));

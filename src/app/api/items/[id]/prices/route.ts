@@ -35,9 +35,8 @@ function parseItemId(id: string): number | null {
   return Number.isInteger(itemId) && itemId > 0 ? itemId : null;
 }
 
-function itemExists(itemId: number): boolean {
-  const row = getDb().prepare("SELECT 1 FROM items WHERE id = ?").get(itemId);
-  return row !== undefined;
+function findItem(itemId: number): { no_trade: number } | undefined {
+  return getDb().prepare("SELECT no_trade FROM items WHERE id = ?").get(itemId) as { no_trade: number } | undefined;
 }
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -64,7 +63,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const { id } = await params;
     const itemId = parseItemId(id);
     if (itemId === null) return fail("物品編號無效。");
-    if (!itemExists(itemId)) return fail("找不到這個物品。");
+    const item = findItem(itemId);
+    if (!item) return fail("找不到這個物品。");
+    if (item.no_trade) return fail("這個物品不可交易，不能回報市價。");
 
     const body = await request.json();
     if (!body) return fail("請提供回報內容。");

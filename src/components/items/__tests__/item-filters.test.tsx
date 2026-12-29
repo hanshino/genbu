@@ -28,3 +28,10 @@ it("輸入停下來才 push；組字期間不 push，組字結束後以完整文
   type("機");
   expect(push.mock.calls).toEqual([["/items?search=%E6%A9%9F"]]);
 });
+
+it("只看可交易：打開就帶 trade=1", () => {
+  push.mockClear();
+  render(<ItemFilters initialSearch="" initialType="WING" />);
+  fireEvent.click(screen.getByRole("switch", { name: "只看可交易" }));
+  expect(push).toHaveBeenLastCalledWith("/items?type=WING&trade=1");
+});

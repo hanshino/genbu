@@ -3,7 +3,7 @@ import { isPlaceholderItemName } from "@/lib/placeholder-data";
 import { buildOrderBy, nullsLastSorts, type SortDir } from "@/lib/sort";
 import { ITEM_COLUMNS } from "@/lib/constants/item-columns";
 import { ORNAMENT_SLOTS } from "@/lib/constants/item-types";
-import type { Item, ItemRand, ItemRollCounts } from "@/lib/types/item";
+import type { Item, ItemFlags, ItemRand, ItemRollCounts } from "@/lib/types/item";
 import { RANKING_ITEM_COLUMNS, type RankingItem } from "@/lib/ranking-payload";
 
 // items 表欄位改名（新 schema），SQL 用 alias 把新欄位對回 app 舊 key，
@@ -54,6 +54,8 @@ const ITEM_SORT_ALLOWLIST: Record<string, string> = {
 export interface GetItemsParams {
   search?: string;
   type?: string;
+  /** 只列可以交易的。 */
+  tradable?: boolean;
   page?: number;
   pageSize?: number;
   sortBy?: string;
@@ -104,6 +106,8 @@ export function getItems(params: GetItemsParams = {}): GetItemsResult {
     conditions.push("type_name = ?");
     args.push(params.type);
   }
+
+  if (params.tradable) conditions.push("no_trade = 0");
 
   const whereSql = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
   const db = getDb();
@@ -157,11 +161,11 @@ export function getAllItemIds(): number[] {
     .map((r) => r.id);
 }
 
-export function getItemById(id: number): Item | null {
+export function getItemById(id: number): (Item & ItemFlags) | null {
   const db = getDb();
   const row = db
     .prepare(`SELECT *, ${RENAMED_ITEM_ALIASES_SQL} FROM items WHERE id = ?`)
-    .get(id) as Item | undefined;
+    .get(id) as (Item & ItemFlags) | undefined;
   return row ?? null;
 }
 

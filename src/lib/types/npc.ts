@@ -13,6 +13,9 @@ export interface NpcSummary {
 export interface NpcPlacementRef {
   placementId: number;
   npcId: number;
+  /** 遊戲畫面上的座標（y 從地圖底部往上數）。 */
+  x: number;
+  y: number;
 }
 
 export interface NpcMap {
