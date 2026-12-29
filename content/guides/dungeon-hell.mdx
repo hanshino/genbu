@@ -1,0 +1,249 @@
+---
+title: "十八層地獄"
+slug: dungeon-hell
+stage: topic
+category: dungeon
+levelMin: 90
+levelMax: 90
+order: 23
+author: 罕
+updated: 2026-12-29
+unlocks: []
+summary: "Lv90 每日副本，單人就能進：十八層一層一層清光才能往上，十二層起是黑白無常和三隻王，十九層踩寶箱拿神明保安符，換地獄恐怖寶箱。"
+---
+
+## 通關可以拿到什麼
+
+<Mission id={18907}>十八層地獄</Mission>一趟可以拿兩個寶箱，帶著羅剎邪玉出來再多一個：
+
+- <Item id={24237}>地獄恐怖寶箱</Item>：十九層拿到<Item id={28087}>神明保安符</Item>後，從出口離開時換到。
+- <Item id={31020}>十八地獄寶箱</Item>：打完十八層，回去找十八地獄調查回報，另外給兩百萬經驗，每天一次。
+- <Item id={24240}>邪玉寶盒</Item>：離開時身上有<Item id={28690}>羅剎邪玉</Item>才會多給。邪玉是羅煞王和真．羅煞王掉的，不一定每趟都有。
+
+三個寶箱開出什麼請看各自的道具頁。
+
+## 進本前先確認
+
+入口在<Map id={207}>閻王門</Map>。**Lv90 以上，不用組隊，一個人就能進。**
+
+**進場後 4 小時內不能再進。** 冷卻從踏進去那一刻開始算，不是打完才算，所以中途出來這趟就沒了。每日任務一天回報一次；冷卻過了可以再進去拿地獄恐怖寶箱，但不會再有十八地獄寶箱。
+
+<Checklist storageKey="dungeon-hell-prep">
+  <Check label="Lv90 以上">等級不夠，入口只會說一句話就把你請走。</Check>
+  <Check label="先找十八地獄調查接任務">沒接也進得去，但打完沒有十八地獄寶箱可領。</Check>
+  <Check label="背包至少留兩格、剩餘負重至少十">十九層出口在背包放不下寶箱時完全沒有反應，人會卡在裡面。</Check>
+  <Check label="寵物帶不進去">這張地圖不能放寵物。</Check>
+</Checklist>
+
+## 斷線與接關
+
+- **會回到**：死亡或回城會離開這張圖；斷線重登會不會留在原本那一層，還沒確認。
+- **怎麼接**：沒有接關。入口只看 4 小時冷卻，冷卻中一律進不去。
+- **接回哪裡**：無。
+- **不能接**：任何一層死亡或回城，這趟就結束，要等冷卻過了從第一層重打。
+
+<DungeonStep n={1} title="入口：接任務再進場" stage={207} crop={[0,100,1200,1000]} marks={[{ id:7190, as:"npc" }, { at:[204,484], as:"device", label:"入口" }]}>
+
+先找**十八地獄調查**，選「願意」接下每日任務。入口就在他左邊幾步的地方，走上去會問你要不要進去，選「管他的，進去再說。」就會落在第一層。
+
+冷卻還沒過時，走上入口只會冒出一句「還是暫時別靠近這裡」，沒有選項可以選。
+
+<StepMap />
+<StepDone>接好任務 → 走上入口選進去。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={2} title="一到六層：整層清光才開門" stage={250}
+  groups={[
+    { ids:[5996], tag:"一層", as:"dot" }, { ids:[5995], tag:"二層", as:"dot" }, { ids:[5994], tag:"三層", as:"dot" },
+    { ids:[5993], tag:"四層", as:"dot" }, { ids:[5992], tag:"五層", as:"dot" }, { ids:[5991], tag:"六層", as:"dot" }
+  ]}
+  routes={[
+    { label:"一層", points:[["landing",1000,256],["portal",1804,764]] },
+    { label:"二層", points:[["landing",2880,536],["portal",4124,804]] },
+    { label:"三層", points:[["landing",680,2096],["portal",1004,2804]] },
+    { label:"四層", points:[["landing",5040,416],["portal",6404,524]] },
+    { label:"五層", points:[["landing",1240,3496],["portal",284,4324]] },
+    { label:"六層", points:[["landing",5920,5256],["portal",5684,5884]] }
+  ]}>
+
+十九層都在同一張大地圖上，每層是一塊互不相通的區域，只能靠傳送陣往上，沒有回頭路。
+
+前十一層的規則一樣：**這一層的怪同時一隻都不剩，傳送陣才會動。** 怪倒下後過一陣子會重生，一層的怪又分散在好幾個角落，清完這頭、另一頭已經長回來是最常見的卡法。走上傳送陣沒反應，就是還有怪活著，或是剛倒下的屍體還沒消失。
+
+- 一路清過去，不要來回跑；清到最後一群時順手往傳送陣的方向收。
+- 多人一起打的話，分頭各守一個角落最快。
+- 二層的怪要三分鐘才重生，其他五層只有一分半，動作要快。
+
+整個副本的怪防禦和護勁都一樣高，內力、外功角色都能打，不用挑人。小怪沒有卸冑和中毒的抗性，兩種都好上。表格的要求命中是**大於怪物閃躲**。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="一層">
+<Monster id={5996}>入魔乩童</Monster>十五隻，是前十一層裡最少的，但散得很開。
+</RouteTab>
+<RouteTab label="二層">
+<Monster id={5995}>惡鬼道長</Monster>二十隻，重生慢，可以慢慢清。
+</RouteTab>
+<RouteTab label="三層">
+<Monster id={5994}>鬼差</Monster>二十隻。
+</RouteTab>
+<RouteTab label="四層">
+<Monster id={5993}>鍋鬼</Monster>二十隻，傳送陣在最東邊。
+</RouteTab>
+<RouteTab label="五層">
+<Monster id={5992}>刀鬼</Monster>二十隻，傳送陣在西南角。
+</RouteTab>
+<RouteTab label="六層">
+<Monster id={5991}>夜魎</Monster>二十隻。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<StepDone>整層清光 → 走傳送陣到下一層。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={3} title="七到十一層：同樣清光" stage={250}
+  groups={[
+    { ids:[5990], tag:"七層", as:"dot" }, { ids:[5989], tag:"八層", as:"dot" }, { ids:[5988], tag:"九層", as:"dot" },
+    { ids:[5987], tag:"十層", as:"dot" }, { ids:[5986], tag:"十一層", as:"dot" }
+  ]}
+  routes={[
+    { label:"七層", points:[["landing",3360,2016],["portal",3924,2484]] },
+    { label:"八層", points:[["landing",3000,3696],["portal",3950,4150]] },
+    { label:"九層", points:[["landing",5120,3456],["portal",6084,3924]] },
+    { label:"十層", points:[["landing",3040,5256],["portal",3644,6017]] },
+    { label:"十一層", points:[["landing",7040,6216],["portal",6564,6884]] }
+  ]}>
+
+規則和前六層相同，怪稍微硬一點。七層和九層的怪三分鐘重生，八層、十層、十一層一分半。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="七層">
+<Monster id={5990}>山魍</Monster>二十隻，血比其他小怪厚一些，重生慢。
+</RouteTab>
+<RouteTab label="八層">
+<Monster id={5989}>幽魅</Monster>二十隻。
+</RouteTab>
+<RouteTab label="九層">
+<Monster id={5988}>陰魑</Monster>二十隻，閃躲是小怪裡最高的，重生慢。
+</RouteTab>
+<RouteTab label="十層">
+<Monster id={5987}>油鍋怪</Monster>二十隻。
+</RouteTab>
+<RouteTab label="十一層">
+<Monster id={5986}>刀山怪</Monster>二十隻。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<StepDone>整層清光 → 走傳送陣到下一層，打完十一層進入無常的樓層。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={4} title="十二到十五層：黑白無常" stage={250}
+  groups={[
+    { ids:[5985], tag:"十二層" }, { ids:[5984], tag:"十三層" },
+    { ids:[5983], tag:"十四層" }, { ids:[5982], tag:"十五層" }
+  ]}
+  routes={[
+    { label:"十二層", points:[["landing",5560,2136],["boss",5520,2360],["portal",5684,2624]] },
+    { label:"十三層", points:[["landing",2840,6456],["boss",2520,6880],["portal",3364,7124]] },
+    { label:"十四層", points:[["landing",8440,1976],["boss",8360,2200],["portal",8204,2604]] },
+    { label:"十五層", points:[["landing",7080,4896],["boss",8000,5080],["portal",7444,5644]] }
+  ]}>
+
+這四層各只有一隻無常，打倒就能走傳送陣。兩隻黑無常在前、兩隻白無常在後，白無常的血是黑無常的兩倍多。
+
+從十二層開始，地上會有**毒氣、火燒和迷香**。它們打不死，也不用打，傳送陣不看它們；選目標時小心別點到，站位避開就好。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="十二層">
+<Monster id={5985}>黑無常</Monster>就在落點旁邊。
+</RouteTab>
+<RouteTab label="十三層">
+<Monster id={5984}>黑無常</Monster>在落點的西南邊。
+</RouteTab>
+<RouteTab label="十四層">
+<Monster id={5983}>白無常</Monster>就在落點旁邊。
+</RouteTab>
+<RouteTab label="十五層">
+<Monster id={5982}>白無常</Monster>在落點的東邊，傳送陣在南邊。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<Warning>無常的卸冑成功率只打九折，照上不誤；中毒打七到八折，多試幾次。白無常會放玄回春補血，輸出要集中。</Warning>
+<StepDone>打倒無常 → 走傳送陣到下一層。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={5} title="十六、十七層：夜叉王與修羅王" stage={250}
+  groups={[
+    { ids:[5981], tag:"十六層的王" }, { ids:[5992], tag:"十六層", as:"dot" },
+    { ids:[5980], tag:"十七層的王" }, { ids:[5990,5991], tag:"十七層", as:"dot" }
+  ]}
+  routes={[
+    { label:"十六層", points:[["landing",4520,6536],["boss",5120,6800],["portal",5204,7204]] },
+    { label:"十七層", points:[["landing",1000,5376],["boss",840,5880],["portal",1924,5924]] }
+  ]}>
+
+這兩層的王身邊帶著小怪，**王和小怪要全部清光**傳送陣才會動，只打王不夠。小怪三分鐘重生，所以順序是先清小怪、再專心打王；王打太久小怪長回來，就要再清一次。
+
+兩隻王的血量都在三百萬上下，是前面無常的十倍，單人打會是整趟最花時間的地方。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="十六層">
+<Monster id={5981}>夜叉王</Monster>和八隻<Monster id={5992}>刀鬼</Monster>。
+</RouteTab>
+<RouteTab label="十七層">
+<Monster id={5980}>修羅王</Monster>，加上<Monster id={5990}>山魍</Monster>、<Monster id={5991}>夜魎</Monster>各六隻。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<Warning>小怪清完再開王，不要邊打王邊被小怪圍。兩隻王都會放玄回春補血，輸出別斷。卸冑兩隻都好上；中毒對夜叉王剩一半成功率，修羅王只剩一成，別指望。</Warning>
+<StepDone>王和小怪都清光 → 走傳送陣到下一層。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={6} title="十八層：羅煞王與真．羅煞王" stage={250} crop={[7300,3100,8700,4400]}
+  groups={[{ ids:[5979], tag:"先出現" }, { ids:[5978], tag:"羅煞王倒下後出現" }]}
+  routes={[{ label:"十八層", points:[["landing",8360,3296],["boss",8120,3680],["portal",7684,4124]] }]}>
+
+進場只看得到<Monster id={5979}>羅煞王</Monster>。把牠打倒，<Monster id={5978}>真．羅煞王</Monster>才會出現；**兩隻都倒下**，傳送陣才會動。走上傳送陣的同時，每日任務也算完成。
+
+這層到處都是陰魑，還有毒氣和火燒。這些陰魑不算在過關條件裡，擋路的清掉就好，不用清光。
+
+兩隻羅煞王都有機會掉<Item id={28690}>羅剎邪玉</Item>，真．羅煞王的機率比較高。撿到就帶著，十九層離開時會多換一個邪玉寶盒。
+
+<StepMap />
+<StepTargets />
+<Warning>兩隻都不要靠中毒：真．羅煞王完全免疫，羅煞王只剩 1%。卸冑對羅煞王剩八成、真．羅煞王剩六成，值得先上。真．羅煞王打人有機率附帶麻痺，血量別壓低。</Warning>
+<StepDone>羅煞王、真．羅煞王都倒下 → 走傳送陣到十九層。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={7} title="十九層：踩寶箱拿神明保安符" stage={250} crop={[6900,150,8700,1250]}
+  marks={[
+    { at:[7124,764], as:"device", label:"寶箱" }, { at:[7364,1004], as:"device", label:"寶箱" },
+    { at:[7884,1004], as:"device", label:"寶箱" }, { at:[7964,604], as:"device", label:"寶箱" },
+    { at:[7644,404], as:"device", label:"寶箱" }, { at:[8404,404], as:"ok", label:"出口" }
+  ]}
+  routes={[{ label:"十九層", points:[["landing",7360,376],["portal",8404,404]] }]}>
+
+這層沒有固定的怪，地上有五個寶箱。走上去踩一下，會是下面其中一種結果：
+
+- **拿到<Item id={28087}>神明保安符</Item>**：大約六成的機率。畫面上不會跳任何訊息，直接看背包有沒有多一張。
+- **「哈哈哈哈～什麼都沒有～」**：同時會跳出怪來，少則一隻、多則十隻，都是前面打過的小怪。這個寶箱接下來一分鐘不能再踩。
+
+沒拿到就換下一個寶箱踩，五個輪著來。跳出來的怪不影響離開，但會追著你打，順手清掉比較安全。身上已經有符的話，寶箱不會再開。
+
+拿到符之後走到最東邊的出口，選「我只想趕快拿寶箱離開這裡！」，符會被收走，換成<Item id={24237}>地獄恐怖寶箱</Item>，人回到<Map id={207}>閻王門</Map>。身上有羅剎邪玉的話，邪玉也會被收走，多給一個<Item id={24240}>邪玉寶盒</Item>。
+
+<StepMap />
+<Warning>出口在背包放不下時**完全沒有反應**，也不會提示原因。只拿一個寶箱要一格、剩餘負重五；有邪玉要兩格、剩餘負重十。</Warning>
+<StepDone>拿到神明保安符 → 走出口換寶箱 → 回閻王門找十八地獄調查回報，領十八地獄寶箱。</StepDone>
+</DungeonStep>
