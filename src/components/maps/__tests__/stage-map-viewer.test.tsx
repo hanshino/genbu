@@ -13,8 +13,8 @@ const image: StageMapImage = {
   tilePx: 40,
 };
 const placements: NpcPlacement[] = [
-  { placementId: 101, npcId: 6074, name: "打鐵舖伙計", rawX: 2640, rawY: 5000, image: null },
-  { placementId: 102, npcId: 6566, name: "珍品商人", rawX: 3960, rawY: 400, image: null },
+  { placementId: 101, npcId: 6074, name: "打鐵舖伙計", rawX: 2640, rawY: 5000, x: 66, y: 37, image: null },
+  { placementId: 102, npcId: 6566, name: "珍品商人", rawX: 3960, rawY: 400, x: 99, y: 152, image: null },
 ];
 const monster = (npcId: number, name: string, level: number, lefts: number[]): MapMonster => ({
   npcId,

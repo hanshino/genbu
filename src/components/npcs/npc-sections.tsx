@@ -22,7 +22,7 @@ function mapHref(stageId: number, placementId?: number) {
 
 export function NpcMapsSection({ maps }: { maps: NpcMap[] }) {
   return (
-    <LinkListSection title="出現地圖">
+    <LinkListSection title="出現地圖" footer="括號裡是遊戲畫面上的座標。">
       {maps.map((m) => {
         const name = m.stageName ?? `地圖 #${m.stageId}`;
         const multi = m.placements.length > 1;
@@ -38,20 +38,25 @@ export function NpcMapsSection({ maps }: { maps: NpcMap[] }) {
                   SE 地圖
                 </Badge>
               )}
+              {!multi && m.placements[0] && (
+                <span className="text-sm text-muted-foreground tabular-nums">
+                  ({m.placements[0].x}, {m.placements[0].y})
+                </span>
+              )}
               <span className="ml-auto font-mono text-xs text-muted-foreground">#{m.stageId}</span>
             </Link>
             {/* 同一張地圖站多個點時各給一個入口；整列連結預設帶第 1 個 */}
             {multi && (
               <span className="flex flex-wrap gap-1 px-4 pb-2.5 sm:pb-0 sm:pl-0">
-                {m.placements.map((p, i) => (
+                {m.placements.map((p) => (
                   <Link
                     key={p.placementId}
                     href={mapHref(m.stageId, p.placementId)}
-                    aria-label={`${name} 位置 ${i + 1}`}
-                    className="inline-flex items-center gap-0.5 rounded-md border border-border/60 px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-label={`${name} 位置 (${p.x}, ${p.y})`}
+                    className="inline-flex items-center gap-0.5 rounded-md border border-border/60 px-1.5 py-0.5 text-xs text-muted-foreground tabular-nums transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <MapPinIcon className="size-3" aria-hidden />
-                    {i + 1}
+                    ({p.x}, {p.y})
                   </Link>
                 ))}
               </span>

@@ -69,6 +69,8 @@ interface Entity {
   points: { left: number; top: number; placementId?: number }[];
   monster?: MapMonster;
   exit?: PortalExit;
+  /** NPC 才有：遊戲畫面上的座標。 */
+  coords?: string[];
 }
 
 interface MapPoint {
@@ -183,9 +185,11 @@ export function StageMapViewer({
           name: p.name ?? `NPC #${p.npcId}`,
           image: p.image,
           points: [],
+          coords: [],
         };
         npcs.set(p.npcId, e);
       }
+      e.coords!.push(`(${p.x}, ${p.y})`);
       // raw_x/raw_y 是合成圖像素座標，直接換百分比即與圖片對齊（見 NpcPlacement 註解）。
       if (image && image.imgWidth > 0 && image.imgHeight > 0) {
         e.points.push({
@@ -787,7 +791,13 @@ export function StageMapViewer({
                   <TableCell className="w-12">
                     <EntityPortrait image={e.image} alt={e.name} size="sm" />
                   </TableCell>
-                  {nameCell(e)}
+                  {nameCell(
+                    e,
+                    <span className="block text-xs text-muted-foreground tabular-nums">
+                      座標 {e.coords!.slice(0, 3).join("、")}
+                      {e.coords!.length > 3 && ` 等 ${e.coords!.length} 處`}
+                    </span>,
+                  )}
                   {eyeCell(e)}
                 </TableRow>
               ))}

@@ -31,6 +31,11 @@ describe("npcs.ts 查詢（真實資料庫）", () => {
     }
   });
 
+  it("座標是遊戲畫面上的座標（拜神婆在莫愁谷村莊 79, 138，和官方任務提示一致）", () => {
+    const village = getNpcDetail(byName("拜神婆").id)!.maps.find((map) => map.stageId === 2)!;
+    expect(village.placements).toContainEqual(expect.objectContaining({ x: 79, y: 138 }));
+  });
+
   it("任務關聯：成員關聯優先於名稱關聯，任務不重複，事件類型去重排序", () => {
     expect(getNpcDetail(byName("雲少歆").id)!.missions).toContainEqual(
       expect.objectContaining({ association: "member" }),
