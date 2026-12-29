@@ -25,6 +25,7 @@ const ROW_SELECT = `
          a.reward_id     AS rewardId,
          a.reward_amount AS rewardAmount,
          CASE a.reward_type
+           WHEN 1 THEN a.reward_name
            WHEN 2 THEN (SELECT i.name FROM items i WHERE i.id = a.reward_id)
            WHEN 5 THEN (SELECT m.name FROM magic m WHERE m.id = a.reward_id
                         ORDER BY m.level LIMIT 1)

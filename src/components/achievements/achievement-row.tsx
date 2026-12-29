@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { RESET_PERIOD_LABELS } from "@/lib/constants/achievement";
 import { formatReward } from "@/lib/format/achievement";
 import type { AchievementRow as Row } from "@/lib/types/achievement";
 
@@ -24,7 +25,7 @@ export function AchievementRow({
         )}
         {a.resetType > 0 && (
           <Badge variant="outline" className="font-normal">
-            週期重置
+            {RESET_PERIOD_LABELS[a.resetType] ?? "週期"}重置
           </Badge>
         )}
         {categoryLabel && (

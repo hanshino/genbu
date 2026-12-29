@@ -9,9 +9,9 @@ describe("formatReward", () => {
     ).toBeNull();
   });
 
-  it("type 1 貨幣 → 佔位名稱 ×數量,無連結", () => {
-    const r = formatReward({ rewardType: 1, rewardId: 7, rewardAmount: 10, rewardName: null });
-    expect(r).toEqual({ label: "貨幣 #7 ×10" });
+  it("type 1 貨幣 → 名稱 ×數量,無連結", () => {
+    const r = formatReward({ rewardType: 1, rewardId: 7, rewardAmount: 10, rewardName: "成就貨幣" });
+    expect(r).toEqual({ label: "成就貨幣 ×10" });
   });
 
   it("type 2 道具 → 名稱 ×數量 + /items 連結(實例:富可敵國 → 百萬官幣×50)", () => {
@@ -24,9 +24,9 @@ describe("formatReward", () => {
     expect(r).toEqual({ label: "百萬官幣 ×50", href: "/items/24086" });
   });
 
-  it("type 3 銀兩 → 千分位金額,無連結", () => {
+  it("type 3 經驗值 → 千分位數量,無連結", () => {
     const r = formatReward({ rewardType: 3, rewardId: 1, rewardAmount: 500000, rewardName: null });
-    expect(r).toEqual({ label: "銀兩 ×500,000" });
+    expect(r).toEqual({ label: "經驗值 ×500,000" });
   });
 
   it("type 5 屬性加成 → magic 名稱 + /skills 連結(實例:初窺門徑 → 物攻增加)", () => {
@@ -39,14 +39,14 @@ describe("formatReward", () => {
     expect(r).toEqual({ label: "物攻增加", href: "/skills/1183" });
   });
 
-  it("type 5 amount > 1 時附 ×數量(7 筆 reward_amount=2 的實例)", () => {
+  it("type 5 是被動技能,amount > 1 代表 +N 級(7 筆 reward_amount=2 的實例)", () => {
     const r = formatReward({
       rewardType: 5,
       rewardId: 1183,
       rewardAmount: 2,
       rewardName: "物攻增加",
     });
-    expect(r).toEqual({ label: "物攻增加 ×2", href: "/skills/1183" });
+    expect(r).toEqual({ label: "物攻增加 +2 級", href: "/skills/1183" });
   });
 
   it("join 不到名稱時 fallback 顯示 #id,不擲錯", () => {

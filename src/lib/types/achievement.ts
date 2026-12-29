@@ -28,7 +28,7 @@ export interface AchievementRow {
   rewardType: number;
   rewardId: number;
   rewardAmount: number;
-  /** join items(type 2)/ magic(type 5)取得的獎勵名稱 */
+  /** 貨幣名(type 1)、道具名(type 2)、被動技能名(type 5) */
   rewardName: string | null;
   /** 前置成就名(全表僅 8 筆非零) */
   prereqName: string | null;

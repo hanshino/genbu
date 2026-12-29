@@ -121,7 +121,7 @@ export default async function AchievementsPage({ searchParams }: PageProps) {
       )}
 
       <p className="text-xs text-muted-foreground">
-        資料來自 ACHIEVEMENT.INI。部分獎勵貨幣的遊戲內名稱尚待考證,暫以編號顯示。
+        資料來自 ACHIEVEMENT.INI。
       </p>
     </div>
   );
@@ -166,7 +166,7 @@ function CategorySections({ categoryId }: { categoryId: number }) {
 /** 平鋪類獎勵(非永久屬性加成)的中文標題,依此順序渲染。 */
 const FLAT_REWARD_TYPES = [
   { type: 2, label: "道具" },
-  { type: 3, label: "銀兩" },
+  { type: 3, label: "經驗值" },
   { type: 1, label: "貨幣" },
 ] as const;
 
