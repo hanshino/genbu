@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { GameText } from "@/components/common/game-text";
 import { HeroStarCosts, HeroStats } from "@/components/heroes/hero-stats";
 import { HeroCombinationList } from "@/components/heroes/hero-combination-list";
+import { HeroOdds } from "@/components/heroes/hero-odds";
 import { HeroTokenSources } from "@/components/heroes/hero-token-sources";
 import { getHeroById, getHeroCombinationsForHero } from "@/lib/queries/heroes";
 import { getHeroTokenSources } from "@/lib/queries/mission-logic";
@@ -63,6 +64,8 @@ export default async function HeroDetailPage({ params }: PageProps) {
       <HeroStarCosts starUp={hero.starUp} />
 
       <HeroCombinationList combinations={combinations} currentHeroId={hero.id} />
+
+      <HeroOdds heroId={hero.id} />
 
       <HeroTokenSources sources={tokenSources} />
     </div>
