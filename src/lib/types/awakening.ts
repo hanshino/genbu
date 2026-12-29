@@ -1,8 +1,4 @@
-/**
- * 一個覺醒階段的單一屬性配方。
- * 同階段、同部位可能有多個屬性可選（例：200鞋 +1 同時有 DEF/ATK/MATK/DODGE/HP 5 條 row，
- * 共享 money/material/successProb，只差 bonus）。Stage 把它們合併。
- */
+/** 覺醒到 +N 這一階要付出什麼，以及到了 +N 時裝備共有哪些加成。 */
 export interface AwakeningStage {
   /** +1 ~ +20 */
   stage: number;
@@ -16,7 +12,7 @@ export interface AwakeningStage {
   materialAmount: number;
   /** 成功率（0~1，不是百分比） */
   successProb: number;
-  /** 此階段可加的所有屬性（一般單元素，200 系鞋/甲/帽 為 5 元素） */
+  /** +N 時的總加成：主屬性，加上到此階為止解鎖的額外屬性。 */
   bonuses: AwakeningBonus[];
 }
 
@@ -30,8 +26,8 @@ export interface AwakeningBonus {
 }
 
 export interface AwakeningPath {
-  /** 該裝備對應的 prefix，例：`200鞋` */
+  /** 覺醒類別，取自配方名稱，例：`40單手武器` */
   prefix: string;
-  /** 共 20 階（若 DB 有缺則少於 20，按實際存在排序） */
+  /** 階數依裝備而定（上限 +1、+7、+10 或 +20）。 */
   stages: AwakeningStage[];
 }

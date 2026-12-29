@@ -1,51 +1,9 @@
 import { getDb } from "@/lib/db";
 import { bonusLabel } from "@/lib/queries/compound";
-import { ITEM_TYPE_LABELS } from "@/lib/constants/item-types";
-import type { Item } from "@/lib/types/item";
 import type { AwakeningBonus, AwakeningPath, AwakeningStage } from "@/lib/types/awakening";
 
-export function levelToGenPrefix(level: number): string | null {
-  if (level < 1) return null;
-  if (level >= 200) return "200";
-  if (level >= 180) return "180";
-  if (level >= 160) return "160";
-  if (level >= 140) return "140";
-  if (level >= 120) return "120";
-  if (level >= 100) return "100";
-  if (level >= 80) return "80";
-  if (level >= 60) return "60";
-  if (level >= 40) return "40";
-  return "20"; // 1~39
-}
-
-// items.type_name（英文列舉）→ strong_formula 覺醒前綴用的中文 slot 標籤。
-// ORNAMENT 未列入：舊的左飾/中飾/右飾已於 items 表併為單一 type_code，
-// 無法再反查原本的子分類，故該 type 目前無覺醒路徑（見 getAwakeningPath 回傳 null）。
-const ARMOR_TYPES = new Set(["BOOT", "ARMOR", "SHIELD", "HELMET", "HORSE"]);
-const ACCESSORY_TYPES = new Set(["WING"]);
-const ONE_HAND_WEAPONS = new Set([
-  "SWORD",
-  "BLADE",
-  "STING",
-  "CLAW",
-  "WHISK",
-  "BOXING",
-  "HAMMER",
-  "HIDDEN_WEAPON",
-  "ROD",
-]);
-
-export function itemTypeToSlotPrefix(type: string | null): string | null {
-  if (!type) return null;
-  if (ARMOR_TYPES.has(type)) return ITEM_TYPE_LABELS[type] ?? null;
-  if (ACCESSORY_TYPES.has(type)) return ITEM_TYPE_LABELS[type] ?? null;
-  if (ONE_HAND_WEAPONS.has(type)) return "單手武器";
-  if (type === "GREAT_SWORD") return "雙手武器";
-  if (type === "STAFF") return "法術武器";
-  return null;
-}
-
 interface FormulaRow {
+  id: number;
   name: string;
   money: number;
   material_core_id: number;
@@ -56,75 +14,73 @@ interface FormulaRow {
   material_name: string | null;
 }
 
-export function getAwakeningPath(item: Item): AwakeningPath | null {
-  const gen = levelToGenPrefix(item.level);
-  const slot = itemTypeToSlotPrefix(item.type);
-  if (!gen || !slot) return null;
+interface PathEntry {
+  level: number;
+  common: number;
+  bonus?: number;
+}
 
-  const prefix = `${gen}${slot}`;
+/**
+ * 裝備的覺醒路徑。client 只認 items.strong_equipment 指到的 strong_equipment.list：
+ * 每一階的 common 決定手續費、符、成功率與主加成（本身就是 +N 的總值），
+ * bonus 是該階起永久多出來的額外屬性，往後各階累加。
+ * 0 或沒有對應路徑 = 這件不能覺醒。
+ */
+export function getAwakeningPath(itemId: number): AwakeningPath | null {
   const db = getDb();
-
-  const rows = db
+  const row = db
     .prepare(
-      `SELECT sf.name, sf.money, sf.material_core_id, sf.material_core_amount,
-              sf.success_prob, sf.bonus_type, sf.bonus_value,
-              i.name AS material_name
-       FROM strong_formula sf
-       LEFT JOIN items i ON i.id = sf.material_core_id
-       WHERE sf.name LIKE ? AND sf.name NOT LIKE '%"%'`,
+      `SELECT se.list FROM items i JOIN strong_equipment se ON se.id = i.strong_equipment
+       WHERE i.id = ? AND i.strong_equipment > 0`,
     )
-    .all(`${prefix}+%`) as FormulaRow[];
+    .get(itemId) as { list: string } | undefined;
+  if (!row) return null;
 
-  if (rows.length === 0) return null;
+  const entries = (JSON.parse(row.list) as { data: PathEntry[] }).data;
+  const ids = [...new Set(entries.flatMap((e) => (e.bonus ? [e.common, e.bonus] : [e.common])))];
+  const formulas = new Map(
+    (
+      db
+        .prepare(
+          `SELECT sf.id, sf.name, sf.money, sf.material_core_id, sf.material_core_amount,
+                  sf.success_prob, sf.bonus_type, sf.bonus_value, i.name AS material_name
+           FROM strong_formula sf
+           LEFT JOIN items i ON i.id = sf.material_core_id
+           WHERE sf.id IN (${ids.map(() => "?").join(",")})`,
+        )
+        .all(...ids) as FormulaRow[]
+    ).map((f) => [f.id, f]),
+  );
 
-  // Group rows by stage number, parsing the suffix after `${prefix}+`.
-  const byStage = new Map<number, FormulaRow[]>();
-  for (const row of rows) {
-    const stageStr = row.name.slice(prefix.length + 1);
-    const stage = Number.parseInt(stageStr, 10);
-    if (!Number.isInteger(stage) || stage < 1 || stage > 20) continue;
-    const list = byStage.get(stage) ?? [];
-    list.push(row);
-    byStage.set(stage, list);
-  }
-
+  const extras = new Map<string, number>();
   const stages: AwakeningStage[] = [];
-  for (const [stage, group] of [...byStage.entries()].sort((a, b) => a[0] - b[0])) {
-    // For each bonus_type, keep the row with the highest material_core_id —
-    // resolves both pure duplicates and the 100右飾 dual-path quirk by
-    // preferring the newer/premium tier (higher material_core_id == later token).
-    const bestPerType = new Map<string, FormulaRow>();
-    for (const r of group) {
-      const existing = bestPerType.get(r.bonus_type);
-      if (!existing || r.material_core_id > existing.material_core_id) {
-        bestPerType.set(r.bonus_type, r);
-      }
+  let prefix = "";
+  for (const entry of [...entries].sort((a, b) => a.level - b.level)) {
+    const common = formulas.get(entry.common);
+    if (!common) continue;
+    prefix ||= common.name.replace(/\+\d+.*$/, "");
+    const extra = entry.bonus ? formulas.get(entry.bonus) : undefined;
+    if (extra) {
+      extras.set(extra.bonus_type, (extras.get(extra.bonus_type) ?? 0) + Number(extra.bonus_value));
     }
+    const totals = new Map<string, number>([[common.bonus_type, Number(common.bonus_value)]]);
+    for (const [type, value] of extras) totals.set(type, (totals.get(type) ?? 0) + value);
 
-    const chosen = [...bestPerType.values()].sort((a, b) =>
-      a.bonus_type.localeCompare(b.bonus_type),
-    );
-    const bonuses: AwakeningBonus[] = chosen.map((r) => ({
-      bonusType: r.bonus_type,
-      label: bonusLabel(r.bonus_type) ?? r.bonus_type,
-      value: Number(r.bonus_value),
+    const bonuses: AwakeningBonus[] = [...totals].map(([bonusType, value]) => ({
+      bonusType,
+      label: bonusLabel(bonusType) ?? bonusType,
+      value,
     }));
-
-    // Stage headline cost/material/prob: take from the row with highest material_core_id
-    // across all bonuses (covers the 100右飾 case where money/material differ between paths).
-    const headline = chosen.reduce((acc, r) =>
-      r.material_core_id > acc.material_core_id ? r : acc,
-    );
     stages.push({
-      stage,
-      money: headline.money,
-      materialId: headline.material_core_id,
-      materialName: headline.material_name ?? `#${headline.material_core_id}`,
-      materialAmount: headline.material_core_amount,
-      successProb: headline.success_prob / 1_000_000,
+      stage: entry.level,
+      money: common.money,
+      materialId: common.material_core_id,
+      materialName: common.material_name ?? `#${common.material_core_id}`,
+      materialAmount: common.material_core_amount,
+      successProb: common.success_prob / 1_000_000,
       bonuses,
     });
   }
 
-  return { prefix, stages };
+  return stages.length > 0 ? { prefix, stages } : null;
 }

@@ -16,7 +16,7 @@ import {
   getAchievementsWithRewards,
   searchAchievements,
 } from "../achievements";
-import { levelToGenPrefix, itemTypeToSlotPrefix, getAwakeningPath } from "../awakening";
+import { getAwakeningPath } from "../awakening";
 import {
   parseMaterialItems,
   parseModProb,
@@ -105,7 +105,6 @@ import {
 import { getStatusById } from "../status";
 import { getMeridianData } from "../meridian";
 import { getStatSimData, getStatSimWindows } from "../stat-sim";
-import type { Item } from "@/lib/types/item";
 import type { CompoundRow } from "@/lib/types/compound";
 
 /**
@@ -194,56 +193,8 @@ describe("achievements.ts", () => {
 });
 
 describe("awakening.ts", () => {
-  it("levelToGenPrefix", () => {
-    expect(() => levelToGenPrefix(80)).not.toThrow();
-  });
-
-  it("itemTypeToSlotPrefix", () => {
-    expect(() => itemTypeToSlotPrefix("劍")).not.toThrow();
-  });
-
-  it("getAwakeningPath（level+type 組成有效 slot，實際命中 strong_formula）", () => {
-    const item: Item = {
-      id: 1,
-      name: "測試武器",
-      note: null,
-      type: "劍",
-      equip_slot: null,
-      summary: null,
-      level: 20,
-      weight: 0,
-      hp: 0,
-      mp: 0,
-      str: 0,
-      pow: 0,
-      vit: 0,
-      dex: 0,
-      agi: 0,
-      wis: 0,
-      atk: 0,
-      matk: 0,
-      def: 0,
-      mdef: 0,
-      dodge: 0,
-      uncanny_dodge: 0,
-      critical: 0,
-      hit: 0,
-      speed: 0,
-      fire: 0,
-      water: 0,
-      thunder: 0,
-      tree: 0,
-      freeze: 0,
-      min_damage: 0,
-      max_damage: 0,
-      min_pdamage: 0,
-      max_pdamage: 0,
-      picture: 0,
-      icon: 0,
-      value: 0,
-      durability: 0,
-    };
-    expect(() => getAwakeningPath(item)).not.toThrow();
+  it("getAwakeningPath（有 strong_equipment 的裝備才會查到 strong_formula）", () => {
+    expect(() => getAwakeningPath(20191)).not.toThrow();
   });
 });
 

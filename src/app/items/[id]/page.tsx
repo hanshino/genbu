@@ -131,7 +131,7 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
   const salePrice = getSalePrice(item.id);
   // 已列在「任務獎勵」的任務，不再出現在用途區的 mission_refs 清單
   const rewardMissionIds = missionRewards.map((m) => m.missionId);
-  const awakeningPath = getAwakeningPath(item);
+  const awakeningPath = getAwakeningPath(item.id);
   const enhancements = getEquipmentEnhancementsForItemType(item.type);
 
   const sourceSummary = summarizeSourceRoutes({
@@ -235,7 +235,7 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
         itemName={item.name}
         user={user && { nickname: user.nickname, tag: user.tag }}
         canEnhance={enhancements.length > 0}
-        awakenMax={awakeningPath?.stages.length ?? 0}
+        awakenMax={awakeningPath?.stages.at(-1)?.stage ?? 0}
       />
 
       <ItemSectionGroup

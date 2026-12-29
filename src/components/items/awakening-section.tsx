@@ -45,7 +45,11 @@ function getProbRisk(p: number): RiskBand {
 
 export function AwakeningSection({ path }: { path: AwakeningPath }) {
   const cumulative = computeCumulative(path.stages);
-  const bonusColumns = path.stages[0]?.bonuses ?? [];
+  // 額外屬性到特定階才解鎖，欄位要取全部階的聯集。
+  const bonusColumns = [
+    ...new Map(path.stages.flatMap((s) => s.bonuses).map((b) => [b.bonusType, b])).values(),
+  ];
+  const maxStage = path.stages.at(-1)?.stage ?? 0;
 
   const lastRow = cumulative[cumulative.length - 1];
   const maxExpected =
@@ -54,9 +58,13 @@ export function AwakeningSection({ path }: { path: AwakeningPath }) {
   return (
     <ItemSubSection
       title="覺醒升階"
-      count={`${path.stages.length} 階`}
+      count={`最高 +${maxStage}`}
       highlight={`覺醒類別 ${path.prefix}`}
-      note="屬性欄為該階獨立加值，非累計總值。累積金錢「期望」欄假設失敗不掉階；+18~+20 實際成本更高，可用退階防護令避免。"
+      note={
+        maxStage > 5
+          ? `屬性欄是覺醒到該階時的總加成。累積金錢「期望」欄只算重試的手續費，沒有計入${maxStage > 17 ? "毀裝與退階" : "毀裝"}的損失。`
+          : "屬性欄是覺醒到該階時的總加成。"
+      }
     >
 
       <div className="rounded-lg border border-border/60 overflow-x-auto">
@@ -147,15 +155,24 @@ export function AwakeningSection({ path }: { path: AwakeningPath }) {
         </summary>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-muted-foreground">
           <li>
-            <strong>失敗保護：</strong>+1~+5 不毀裝；+11~+17 不掉階。
+            <strong>+1~+5：</strong>失敗不毀裝。
           </li>
-          <li>
-            <strong>掉階規則：</strong>+17 衝 +18 失敗會降回 +16；+18~+20 失敗依序掉階。
-          </li>
-          <li>
-            <strong>退階防護令</strong>（商城）：+18 需 140 張、+19 需 170 張、+20 需 200 張。
-            本表「累積金錢（期望）」<em>未計入</em>此成本。
-          </li>
+          {maxStage > 5 && (
+            <li>
+              <strong>+6~+10：</strong>失敗會<strong>毀掉裝備</strong>；用覺醒防護令則改為退一階。
+            </li>
+          )}
+          {maxStage > 10 && (
+            <li>
+              <strong>+11~+17：</strong>失敗不毀裝，也不退階。
+            </li>
+          )}
+          {maxStage > 17 && (
+            <li>
+              <strong>+18~+20：</strong>失敗退一階（例：+17 衝 +18 失敗會降到 +16）；用退階防護令可避免，三階各需
+              140、170、200 張。
+            </li>
+          )}
           <li>
             <strong>幸運值：</strong>突破失敗會累積幸運值，提升下次成功率，成功後重置。
           </li>
