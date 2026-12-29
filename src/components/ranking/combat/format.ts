@@ -14,9 +14,9 @@ export interface StatPart {
   value: number;
 }
 
-/** 配點高的屬性對應的裝備欄位：外功 → 物攻、外功；內力 → 內勁、內力；根骨 → 體力、根骨…（手甲的物攻看技巧）。 */
-export function statPreferenceFor(build: Pick<BuildDef, "alloc" | "weaponType">): string[] {
-  const out: string[] = [];
+/** 配點高的屬性對應的裝備欄位：外功 → 物攻、外功；內力 → 內勁、內力；根骨 → 體力、根骨…（手甲的物攻看技巧）。普攻流另外把重擊排最前。 */
+export function statPreferenceFor(build: Pick<BuildDef, "alloc" | "weaponType" | "skills">): string[] {
+  const out: string[] = build.skills ? [] : ["critical"];
   const keys = ATTRIBUTE_KEYS.filter((k) => build.alloc[k] > 1).sort((x, y) => build.alloc[y] - build.alloc[x]);
   for (const k of keys) {
     if (k === "str" || (k === "dex" && build.weaponType === "BOW")) out.push("atk");

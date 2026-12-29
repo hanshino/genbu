@@ -22,10 +22,13 @@ it("主要屬性：流派吃的屬性排前面，0 與四捨五入成 0 的不�
   const labels = (...prefer: string[][]) =>
     statSummary(stats, ...(prefer as [])).map((s) => s.label);
   expect(labels()).toEqual(["物攻", "內勁", "身法"]);
-  const inner = { alloc: { ...attrs, str: 1, pow: 160 }, weaponType: "PUNCHER" };
+  const skills = { clans: [], skillTypes: [], funcDmgs: [] };
+  const inner = { alloc: { ...attrs, str: 1, pow: 160 }, weaponType: "PUNCHER", skills };
   expect(labels(statPreferenceFor(inner))).toEqual(["內勁", "物攻", "身法"]);
-  const bow = statPreferenceFor({ alloc: { ...attrs, str: 1, dex: 160 }, weaponType: "BOW" });
+  const bow = statPreferenceFor({ alloc: { ...attrs, str: 1, dex: 160 }, weaponType: "BOW", skills });
   expect(bow.slice(0, 2)).toEqual(["atk", "dex"]);
+  // 普攻流（沒有主力招）吃重擊
+  expect(statPreferenceFor({ ...inner, skills: null })[0]).toBe("critical");
 });
 
 it("面板變化只列取整後有變的", () => {
