@@ -1,0 +1,284 @@
+---
+title: "木人巷"
+slug: dungeon-muren
+stage: topic
+category: dungeon
+levelMin: 75
+levelMax: 75
+order: 27
+author: 罕
+updated: 2026-12-29
+unlocks: []
+summary: "Lv75 每日副本，至少兩人：中段分兩路互相開門，後段湊三把鑰匙、五張碎地圖，最後過十八銅人陣打多聞天王。"
+---
+
+## 通關可以拿到什麼
+
+走完一趟<Mission id={18905}>木人巷</Mission>有兩個寶箱：
+
+- <Item id={24354}>薰沐寶箱</Item>：從最後的出口離開時拿到，每次通關都有。
+- <Item id={31018}>木人巷寶箱</Item>：找木人巷調查回報，另外給八十萬經驗，每天一次。
+
+## 進本前先確認
+
+入口在<Map id={47}>少林寺山門</Map>，任務和鑰匙在隔壁的<Map id={197}>少林寺</Map>。**Lv75 以上、要在隊伍裡，每個人身上都要有一顆<Item id={24446}>御靈珠</Item>。**
+
+中段兩條路要互相開門，**最少兩個人**，兩邊各一個。
+
+**冷卻 6 小時，從離開木人巷那一刻開始算。** 中途從提示選離開，一樣要等 6 小時。
+
+<Checklist storageKey="dungeon-muren-prep">
+  <Check label="Lv75 以上，組好隊">沒有隊伍會被擋在門口。</Check>
+  <Check label="每人一顆御靈珠">在少林寺的箱子拿，進場後走第一個傳點就會收走，每趟都要重拿。</Check>
+  <Check label="先找木人巷調查接任務">沒接的話少一個寶箱和八十萬經驗。</Check>
+  <Check label="背包多留幾格、剩餘負重十以上">後段要撿鑰匙和碎地圖，出口的寶箱也要一格。</Check>
+  <Check label="寵物帶不進去">這張地圖不能放寵物。</Check>
+</Checklist>
+
+## 斷線與接關
+
+- **會回到**：死亡或回城會離開木人巷；斷線重登會不會留在原本那一關，還沒確認。
+- **怎麼接**：沒有接關。死亡或回城不會進入冷卻，重新拿一顆御靈珠、組好隊就能再進。
+- **接回哪裡**：第一關，從頭開始。
+- **不能接**：從任務提示選「離開」會開始算 6 小時冷卻，想重來就不要選。
+
+<DungeonStep n={1} title="少林寺：接任務、拿御靈珠" stage={197} crop={[0,2500,2400,4200]} marks={[{ id:7188, as:"npc" }, { at:[964,3564], as:"device", label:"往箱子" }]}>
+
+先找**木人巷調查**接每日任務，再走南邊殿門口的傳點，進到放箱子的房間。靠近箱子會自動拿到一顆<Item id={24446}>御靈珠</Item>。背包滿了拿不到。
+
+拿到後到少林寺山門，組好隊走上中間上方的大門，就會進到木人巷。
+
+<StepMap />
+<StepDone>每個人都有御靈珠 → 組隊 → 從少林寺山門進場。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={2} title="少林弟子與四間小房" stage={307} crop={[0,0,5720,6760]}
+  groups={[
+    { ids:[8159], tag:"第一關", as:"dot" }, { ids:[8160], tag:"木頭人房", as:"dot" }, { ids:[8136], tag:"金牌房", as:"dot" },
+    { ids:[8137], tag:"大師房" }, { ids:[8138], tag:"銅人房", as:"dot" }
+  ]}
+  routes={[
+    { label:"起點", points:[["landing",200,456],["portal",684,404]] },
+    { label:"少林弟子", points:[["landing",1440,576],["portal",2244,964]] },
+    { label:"木頭人房", points:[["landing",520,1376],["portal",844,1684]] },
+    { label:"金牌房", points:[["landing",360,2456],["portal",724,2884]] },
+    { label:"大師房", points:[["landing",440,3776],["portal",644,4084]] },
+    { label:"銅人房", points:[["landing",200,4976],["portal",804,5244]] }
+  ]}>
+
+起點有**玄冥奸商**可以補貨。往前走一個傳點，清光三十隻<Monster id={8159}>少林弟子</Monster>，出口開一分鐘。
+
+接著會**隨機**傳到四間小房的其中一間，照房裡的條件開門就好。每次離開都有三成機會被丟回四間裡再來一次，次數有上限，不會一直卡著。隊友各自被傳，走散是正常的，過了這關會再碰頭。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="起點">
+走這個傳點時會收走御靈珠。
+</RouteTab>
+<RouteTab label="少林弟子">
+清光再走右下的傳點。
+</RouteTab>
+<RouteTab label="木頭人房">
+清光六隻<Monster id={8160}>木頭人</Monster>。
+</RouteTab>
+<RouteTab label="金牌房">
+打<Monster id={8136}>金牌木頭人</Monster>，撿到<Item id={24440}>木製鑰匙</Item>就能走。鑰匙有時效，撿到馬上去傳點。
+</RouteTab>
+<RouteTab label="大師房">
+打倒<Monster id={8137}>黃雞大師</Monster>。
+</RouteTab>
+<RouteTab label="銅人房">
+清光六隻<Monster id={8138}>少林銅人</Monster>。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<StepDone>打完小房離開 → 傳到得道僧侶。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={3} title="得道僧侶與少林武僧" stage={307} crop={[2300,100,4650,2300]}
+  groups={[{ ids:[8141], tag:"第一間", as:"dot" }, { ids:[8139], tag:"第二間", as:"dot" }, { ids:[8140], tag:"武僧之後出現" }]}
+  routes={[
+    { label:"得道僧侶", points:[["landing",3042,512],["portal",3603,646]] },
+    { label:"少林武僧", points:[["landing",3680,1256],["portal",3644,2084]] }
+  ]}
+  marks={[{ at:[3924,1364], as:"device", label:"上路" }, { at:[3644,2084], as:"device", label:"下路" }]}>
+
+第一間清光十六隻<Monster id={8141}>得道僧侶</Monster>。房裡的木藤有一百多萬血，不用理。
+
+第二間先打<Monster id={8139}>少林武僧</Monster>，殺滿二十七隻左右，武僧會退場，換十隻<Monster id={8140}>金鐘護法</Monster>出現。護法清光，**上下兩個傳點同時開**，從這裡開始分兩路。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="得道僧侶">
+清光走右邊的傳點。
+</RouteTab>
+<RouteTab label="少林武僧">
+右上的傳點是上路，之後會遇到靈劍、無賴和尚、廣目天王；下方的傳點是下路，會遇到魂劍、花心和尚、持國天王。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<Warning>兩路都要有人走，而且要一起進去。有人踩了傳點，武僧很快就會重新長出來，晚到的人得再打一輪。</Warning>
+<StepDone>金鐘護法清光 → 分兩路，同時進傳點。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={4} title="兩路互相開門" stage={307} crop={[0,0,5720,6760]}
+  groups={[
+    { ids:[8142], tag:"上路", as:"dot" }, { ids:[8144], tag:"上路", as:"dot" }, { ids:[8153], tag:"上路的王" },
+    { ids:[8143], tag:"下路", as:"dot" }, { ids:[8145], tag:"下路", as:"dot" }, { ids:[8155], tag:"下路的王" }
+  ]}
+  routes={[
+    { label:"上路 1", points:[["landing",4880,536],["portal",5484,684]] },
+    { label:"上路 2", points:[["landing",5480,1336],["portal",5484,1764]] },
+    { label:"上路 3", points:[["landing",5480,2456],["boss",5241,2633],["portal",5524,2804]] },
+    { label:"下路 1", points:[["landing",4842,3664],["portal",5484,3965]] },
+    { label:"下路 2", points:[["landing",5360,4536],["portal",5405,5007]] },
+    { label:"下路 3", points:[["landing",5360,5496],["boss",5182,5824],["portal",5524,5964]] }
+  ]}>
+
+前兩間都是**清自己這間、開對面的門**，第三間各打各的王。
+
+1. **水晶與劍**：打破大水晶，再清光跳出來的劍。上路清完靈劍，下路的門才會開；下路清完魂劍，上路的門才會開。
+2. **和尚**：滿屋子同名的和尚裡，只有一隻會影響對面的門，外表分不出來。最簡單的做法是**整間清到一隻不剩**，對面的門就會開三分鐘。
+3. **天王**：打倒就走，出口開三分鐘。身邊的<Monster id={8146}>綠妖僧</Monster>死一隻來兩隻，不要打。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="上路 1">
+大水晶和<Monster id={8142}>靈劍</Monster>。
+</RouteTab>
+<RouteTab label="上路 2">
+<Monster id={8144}>無賴和尚</Monster>。
+</RouteTab>
+<RouteTab label="上路 3">
+<Monster id={8153}>廣目天王</Monster>。
+</RouteTab>
+<RouteTab label="下路 1">
+大水晶和<Monster id={8143}>魂劍</Monster>。
+</RouteTab>
+<RouteTab label="下路 2">
+<Monster id={8145}>花心和尚</Monster>。
+</RouteTab>
+<RouteTab label="下路 3">
+<Monster id={8155}>持國天王</Monster>。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<Warning>兩隻天王都會放玄回春補血，輸出不要斷。廣目天王打人有九成機率附帶熱病，走上路的人要帶夠補品。兩隻的防禦都比護勁高，內力角色打比較快。</Warning>
+<StepDone>打倒自己這路的天王 → 兩路在通道會合。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={5} title="劍仙與增長天王" stage={307} crop={[2400,2600,4650,4700]}
+  groups={[{ ids:[5592], tag:"先打三顆" }, { ids:[8147], tag:"大水晶出現後" }, { ids:[8154], tag:"王" }]}
+  routes={[
+    { label:"劍仙", points:[["landing",2960,3056],["portal",3164,3204]] },
+    { label:"增長天王", points:[["landing",3040,4176],["boss",3577,4293],["portal",4004,4484]] }
+  ]}>
+
+兩路會合的通道裡也有**玄冥奸商**，補完貨往下走。
+
+**劍仙**：先打破三顆小水晶，大水晶和<Monster id={8147}>劍仙</Monster>才會出現。小水晶、大水晶、劍仙全部清光，出口開一分鐘。
+
+**增長天王**：打倒<Monster id={8154}>增長天王</Monster>就能走，綠妖僧一樣不用打。
+
+地上的寒冰、火燒、雷擊血量都在一百萬上下，不影響開門，繞過去。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="劍仙">
+三顆小水晶、一顆大水晶，加上劍仙。
+</RouteTab>
+<RouteTab label="增長天王">
+天王倒下後走右下的傳點。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<Warning>增長天王的防禦高達九百、護勁只有四十七：**外功打牠很吃力，內力角色主攻**，差距非常大。牠會補血，打人有九成機率附帶卸冑，被打到的人會更痛。</Warning>
+<StepDone>增長天王倒下 → 隨機傳到三間羅漢石像其中一間。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={6} title="羅漢石像：湊三把鑰匙" stage={307} crop={[0,1500,4200,4700]}
+  groups={[{ ids:[8148], tag:"三間都一樣", as:"dot" }]}
+  routes={[
+    { label:"金鑰匙房", points:[["landing",1560,1856],["portal",2204,2044]] },
+    { label:"銀鑰匙房", points:[["landing",1560,3096],["portal",2204,3284]] },
+    { label:"銅鑰匙房", points:[["landing",1520,4216],["portal",2204,4444]] }
+  ]}>
+
+落在哪一間就在那一間打<Monster id={8148}>羅漢石像</Monster>，大約三成機率拿到鑰匙。**每個人要自己湊滿三把同一種**，走上傳點時會收走。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="金鑰匙房">
+三把<Item id={24441}>金製鑰匙</Item>。
+</RouteTab>
+<RouteTab label="銀鑰匙房">
+三把<Item id={24442}>銀製鑰匙</Item>，石像重生最快。
+</RouteTab>
+<RouteTab label="銅鑰匙房">
+三把<Item id={24443}>銅製鑰匙</Item>。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<StepDone>湊滿三把 → 走右下的傳點。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={7} title="碎地圖：換完整圖" stage={307} crop={[1400,5050,4150,5750]}
+  groups={[{ ids:[8149], tag:"掉碎地圖", as:"dot" }, { ids:[8150], tag:"掉碎地圖", as:"dot" }, { ids:[8151], tag:"掉碎地圖", as:"dot" }]}
+  marks={[{ id:6930, as:"npc" }]}
+  routes={[{ label:"出口", points:[["landing",1600,5496],["portal",3924,5604]] }]}>
+
+這一關的三種怪都會掉<Item id={24444}>木人巷碎地圖</Item>。**每個人自己湊五張**，找**木人巷總管**換成<Item id={24445}>木人巷完整圖</Item>。
+
+出口要同時符合兩件事：身上有完整圖，而且**三種怪都清光**。怪一分半到兩分鐘就重生，所以等大家都換好圖，再一起從左到右清一次，清完馬上走出口。
+
+<StepMap />
+<StepTargets />
+<StepDone>五張碎地圖換完整圖 → 全部清光 → 走最右邊的傳點。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={8} title="十八銅人陣與多聞天王" stage={308} crop={[0,0,1560,1400]}
+  groups={[{ ids:[8152], tag:"先出現", as:"dot" }, { ids:[8156], tag:"王" }]}
+  routes={[
+    { label:"進場", points:[["landing",1360,376],["portal",1044,284]] },
+    { label:"銅人陣", points:[["landing",840,536],["boss",906,1022],["portal",286,1208]] }
+  ]}>
+
+走上傳點後會跳出<Monster id={8152}>十八銅人</Monster>。打倒十九隻左右，<Monster id={8156}>多聞天王</Monster>就會現身；王一倒，剩下的銅人會跟著退場。
+
+人到齊再走上傳點，銅人每隻都有九萬血，一個人會被圍。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="進場">
+最後的整備機會，補好狀態再踩。
+</RouteTab>
+<RouteTab label="銅人陣">
+王倒下、銅人清空後，走左下的傳點。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<Warning>多聞天王有一百四十幾萬血、會補血，打人有九成機率降低你的攻擊。護勁比防禦高，外功角色主攻比較快。卸冑只剩一成成功率，中毒免疫。</Warning>
+<StepDone>多聞天王倒下 → 走左下的傳點到最後的出口。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={9} title="出口：領薰沐寶箱" stage={307} crop={[2250,6200,3250,6760]}
+  routes={[{ label:"出口", points:[["landing",2440,6456],["portal",2964,6484]] }]}>
+
+走到最右邊就會拿到<Item id={24354}>薰沐寶箱</Item>，人回到少林寺，同時開始算 6 小時冷卻。
+
+<StepMap />
+<Warning>背包要有一格空位、剩餘負重十以上，不夠的話踩上去不會有反應，整理完再踩一次就好。</Warning>
+<StepDone>拿到寶箱 → 找木人巷調查回報，領木人巷寶箱。</StepDone>
+</DungeonStep>

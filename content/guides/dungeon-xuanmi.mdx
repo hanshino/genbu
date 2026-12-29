@@ -1,0 +1,241 @@
+---
+title: "玄謎窟"
+slug: dungeon-xuanmi
+stage: topic
+category: dungeon
+levelMin: 85
+levelMax: 85
+order: 28
+author: 罕
+updated: 2026-12-29
+unlocks: []
+summary: "Lv85 每日副本，四人以上組隊：四扇門分四路互相開門，會合後打破三顆水晶之一選路線，赤、青、紫三個寶箱湊齊還能挑戰金寶箱。"
+---
+
+## 通關可以拿到什麼
+
+<Mission id={18909}>玄謎窟</Mission>的盡頭有四條路線，每條給不同的寶箱，一趟只能走一條：
+
+| 路線 | 寶箱 | 中間要過幾間 |
+|---|---|---|
+| 赤 | <Item id={24200}>赤玄謎寶箱</Item> | 直接到王 |
+| 紫 | <Item id={24256}>紫玄謎寶箱</Item> | 兩間 |
+| 青 | <Item id={24255}>青玄謎寶箱</Item> | 五間 |
+| 金 | <Item id={24257}>金玄謎寶箱</Item> | 直接到王，但要交出赤、青、紫各一個 |
+
+每日任務走哪一條都算完成。找玄謎窟調查回報，另外拿一個<Item id={31022}>玄謎窟寶箱</Item>和一百二十萬經驗，每天一次。**只想解每日的話走赤路最快。**
+
+## 進本前先確認
+
+入口在<Map id={213}>無名村</Map>。**Lv85 以上，要在隊伍裡才進得去。**
+
+前段有四間房，兩兩互相開門，**至少要四個人**，每間一個。人不夠的話，總有一扇門打不開。
+
+**冷卻 4 小時，從拿到寶箱出來那一刻開始算。** 中途死掉或離開不會進入冷卻。
+
+<Checklist storageKey="dungeon-xuanmi-prep">
+  <Check label="Lv85 以上，組好隊">沒有隊伍會被擋在門口。</Check>
+  <Check label="先找玄謎窟調查接任務">沒接的話少一個寶箱和一百二十萬經驗。</Check>
+  <Check label="先講好誰走哪扇門">四扇門各進一間，左邊兩間一組、右邊兩間一組。</Check>
+  <Check label="背包留兩格">盡頭和回報各給一個寶箱。</Check>
+  <Check label="寵物帶不進去">這張地圖不能放寵物。</Check>
+</Checklist>
+
+## 斷線與接關
+
+- **會回到**：死亡或回城會離開玄謎窟；斷線重登會不會留在原本那一間，還沒確認。
+- **怎麼接**：沒有接關。還沒拿到寶箱就沒有冷卻，組好隊可以馬上重進。
+- **接回哪裡**：入口大廳，從頭開始。
+- **不能接**：拿到寶箱後 4 小時內進不去。
+
+<DungeonStep n={1} title="入口：接任務、組隊" stage={213} crop={[2700,2000,4200,3000]} marks={[{ id:7192, as:"npc" }, { at:[3564,2444], as:"device", label:"入口" }]}>
+
+找**玄謎窟調查**接任務，組好隊再走上旁邊的入口。
+
+<StepMap />
+<StepDone>接好任務、組好隊 → 走上入口。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={2} title="入口大廳：四扇門" stage={316} crop={[300,200,2450,1000]}
+  groups={[{ ids:[8183], tag:"三十隻", as:"dot" }]}
+  marks={[{ at:[470,814], as:"device", label:"一門" }, { at:[1102,836], as:"device", label:"二門" }, { at:[1721,851], as:"device", label:"三門" }, { at:[2245,854], as:"device", label:"四門" }]}>
+
+三十隻<Monster id={8183}>玄謎忍者</Monster>要清到一隻不剩，下方四扇門才會開。
+
+**四個人各走一扇門。** 從左邊數，一門和二門是一組，三門和四門是一組，同組的兩間互相開門，四間都要有人。
+
+<StepMap />
+<StepTargets />
+<StepDone>忍者清光 → 分頭進四扇門。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={3} title="四間房：互相開門" stage={316} crop={[200,0,5400,2500]}
+  groups={[
+    { ids:[8184], tag:"一門", as:"dot" }, { ids:[8185], tag:"二門", as:"dot" },
+    { ids:[8186], tag:"三門", as:"dot" }, { ids:[8187], tag:"四門", as:"dot" }, { ids:[5592], tag:"每間一顆" }
+  ]}
+  routes={[
+    { label:"一門", points:[["landing",3659,298],["portal",3314,780]] },
+    { label:"二門", points:[["landing",4789,320],["portal",4720,893]] },
+    { label:"三門", points:[["landing",1049,1671],["portal",822,2208]] },
+    { label:"四門", points:[["landing",1956,1663],["portal",1913,2273]] }
+  ]}>
+
+四間的做法都一樣：打十隻左右的小怪，小水晶會出現；**打破水晶、把小怪清光，開的是同組另一間的門**。
+
+所以自己這間清完了門卻沒開，是在等同組的隊友。水晶碎掉一分鐘後小怪會重生，兩邊盡量同時收尾，門一開就走。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="一門">
+<Monster id={8184}>玄謎豪豬</Monster>，和二門同組。
+</RouteTab>
+<RouteTab label="二門">
+<Monster id={8185}>玄謎護法</Monster>，和一門同組。
+</RouteTab>
+<RouteTab label="三門">
+<Monster id={8186}>玄謎惡虎</Monster>，和四門同組。
+</RouteTab>
+<RouteTab label="四門">
+<Monster id={8187}>玄謎眼鏡蛇</Monster>，和三門同組。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<Warning>自己這間清完不要急著走，先看同組的隊友是不是也過得去。你一離開，小怪重生，對面的門又會關上。</Warning>
+<StepDone>兩組各自會合 → 進到下一對房間。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={4} title="蜘蛛房與道士房" stage={316} crop={[300,2950,3300,3800]}
+  groups={[{ ids:[8188], tag:"一、二門會合", as:"dot" }, { ids:[8189], tag:"三、四門會合", as:"dot" }, { ids:[5591], tag:"每間一顆" }]}
+  routes={[
+    { label:"蜘蛛房", points:[["landing",1152,3079],["portal",667,3620]] },
+    { label:"道士房", points:[["landing",2680,3062],["portal",3098,3644]] }
+  ]}>
+
+做法和上一步相同，這次兩邊各兩個人。打二十隻左右的小怪，大水晶會出現；打破大水晶、清光小怪，**對面那間的門就會開**。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="蜘蛛房">
+<Monster id={8188}>玄謎蜘蛛</Monster>，一門和二門的人會到這裡。
+</RouteTab>
+<RouteTab label="道士房">
+<Monster id={8189}>玄謎道士</Monster>，三門和四門的人會到這裡。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<StepDone>兩邊都清光 → 四個人在會合大廳碰頭。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={5} title="會合大廳：選一顆水晶" stage={316} crop={[3000,1550,5250,2350]}
+  groups={[
+    { ids:[8190], tag:"小怪", as:"dot" }, { ids:[8191], tag:"小怪", as:"dot" },
+    { ids:[8208], tag:"赤路" }, { ids:[8209], tag:"青路" }, { ids:[8210], tag:"紫路" }
+  ]}
+  marks={[{ at:[3829,1940], as:"device", label:"赤" }, { at:[4587,1876], as:"device", label:"青" }, { at:[4217,2197], as:"device", label:"紫" }, { at:[5087,1959], as:"device", label:"金" }]}>
+
+打<Monster id={8190}>玄謎中忍</Monster>和<Monster id={8191}>玄謎海盜</Monster>，累計四十八隻左右，三顆大水晶會一起出現。
+
+**打破哪一顆，就開哪一條路。** 先講好要走哪條，只打那一顆，再把小怪清光，旁邊的傳點就會開。水晶碎掉一分鐘後小怪會重生，所以最好先把小怪壓到剩沒幾隻，再打水晶。
+
+金路不用打水晶：帶著赤、青、紫玄謎寶箱各一個，走最右邊的傳點，三個寶箱會被收走。
+
+<StepMap />
+<StepTargets />
+<Warning>三個寶箱湊齊之前不要開掉，不然進不了金路。寶箱要分三趟拿，每趟隔 4 小時。</Warning>
+<StepDone>打破選好的水晶、清光小怪 → 走對應的傳點。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={6} title="青路與紫路的中間房間" stage={316} crop={[800,0,7920,5920]}
+  groups={[
+    { ids:[8194], tag:"青路一", as:"dot" }, { ids:[8195], tag:"青路二", as:"dot" }, { ids:[8196], tag:"青路三", as:"dot" },
+    { ids:[8197], tag:"青路四", as:"dot" }, { ids:[8198], tag:"青路五", as:"dot" },
+    { ids:[8201], tag:"紫路一", as:"dot" }, { ids:[8202], tag:"紫路二", as:"dot" }
+  ]}
+  routes={[
+    { label:"青路一", points:[["landing",4885,2951],["portal",5222,3776]] },
+    { label:"青路二", points:[["landing",6920,335],["portal",6314,1158]] },
+    { label:"青路三", points:[["landing",6926,1851],["portal",6912,2743]] },
+    { label:"青路四", points:[["landing",6946,3374],["portal",6189,4150]] },
+    { label:"青路五", points:[["landing",6950,4901],["portal",6485,5714]] },
+    { label:"紫路一", points:[["landing",4276,4602],["portal",4273,5490]] },
+    { label:"紫路二", points:[["landing",1760,4622],["portal",1166,5455]] }
+  ]}>
+
+走赤路或金路的人跳過這一步。
+
+這些房間沒有水晶，也不用互相開門：**整間二十幾隻清光**，傳點就會開。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="青路一">
+<Monster id={8194}>玄謎木馬</Monster>。
+</RouteTab>
+<RouteTab label="青路二">
+<Monster id={8195}>玄謎燈籠</Monster>。
+</RouteTab>
+<RouteTab label="青路三">
+<Monster id={8196}>玄謎砲車</Monster>。
+</RouteTab>
+<RouteTab label="青路四">
+<Monster id={8197}>玄謎鐵鼓</Monster>。
+</RouteTab>
+<RouteTab label="青路五">
+<Monster id={8198}>玄謎黑熊</Monster>，血最厚、閃躲也最高。
+</RouteTab>
+<RouteTab label="紫路一">
+<Monster id={8201}>玄謎女忍者</Monster>。
+</RouteTab>
+<RouteTab label="紫路二">
+<Monster id={8202}>玄謎蝙蝠</Monster>。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<StepDone>一間一間清光 → 到玄謎窟盡頭。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={7} title="玄謎窟盡頭：四條路的王" stage={317} crop={[0,0,7200,3000]}
+  groups={[
+    { ids:[8192], tag:"赤路的王" }, { ids:[8193], tag:"赤路", as:"dot" },
+    { ids:[8199], tag:"青路的王" }, { ids:[8200], tag:"青路", as:"dot" },
+    { ids:[8203], tag:"紫路的王" }, { ids:[8204], tag:"紫路", as:"dot" },
+    { ids:[8205], tag:"金路的王" }, { ids:[8206,8207], tag:"金路", as:"dot" }
+  ]}
+  routes={[
+    { label:"赤路", points:[["landing",1665,314],["boss",1583,851],["portal",761,1126]] },
+    { label:"青路", points:[["landing",4916,313],["boss",4479,850],["portal",4819,568]] },
+    { label:"紫路", points:[["landing",1648,1904],["boss",1684,2636],["portal",827,2389]] },
+    { label:"金路", points:[["landing",5309,1919],["boss",5313,2317],["portal",4045,2306]] }
+  ]}>
+
+四條路各有一隻三百多萬血的王，帶著一群小怪。**王和小怪都要清光**，出口才會開。
+
+走上出口會拿到寶箱並回到無名村。如果第一次踩上去沒有被送走，再踩一次就好。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="赤路">
+<Monster id={8192}>玄謎暴龍</Monster>和三十六隻<Monster id={8193}>玄謎礦工鼠</Monster>。
+</RouteTab>
+<RouteTab label="青路">
+<Monster id={8199}>玄謎巨蝙蝠</Monster>和二十七隻<Monster id={8200}>玄謎毒蛇</Monster>。
+</RouteTab>
+<RouteTab label="紫路">
+<Monster id={8203}>玄謎上忍</Monster>和二十七隻<Monster id={8204}>玄謎豬蝠</Monster>。
+</RouteTab>
+<RouteTab label="金路">
+<Monster id={8205}>玄謎蜘蛛精</Monster>，加上<Monster id={8206}>玄謎巨蠍</Monster>和<Monster id={8207}>玄謎野人</Monster>。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<Warning>四隻王的防禦和護勁一樣高，內力、外功角色都能打。上忍的卸冑和中毒都好上；暴龍和巨蝙蝠的卸冑剩一半成功率；蜘蛛精對中毒免疫。巨蝙蝠和上忍會放回春補血。打人附帶的狀態：暴龍是暈眩、巨蝙蝠會降攻擊、蜘蛛精是麻痺，機率都在一成上下。</Warning>
+<StepDone>王和小怪都清光 → 走出口拿寶箱 → 找玄謎窟調查回報。</StepDone>
+</DungeonStep>

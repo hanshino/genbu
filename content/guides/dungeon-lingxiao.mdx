@@ -1,0 +1,200 @@
+---
+title: "凌霄閣"
+slug: dungeon-lingxiao
+stage: topic
+category: dungeon
+levelMin: 65
+levelMax: 65
+order: 26
+author: 罕
+updated: 2026-12-29
+unlocks: []
+summary: "Lv65 每日副本，不用組隊：紫微垣三間、太微垣四間側房照順序清，天市垣一路打到青面妖鬼，出口拿凌霄閣寶箱。"
+---
+
+## 通關可以拿到什麼
+
+走完一趟<Mission id={18906}>凌霄閣</Mission>有兩個同名的寶箱：
+
+- <Item id={27229}>凌霄閣寶箱</Item>：打倒青面妖鬼後，從最後的出口離開時拿到，每次通關都有。
+- <Item id={31019}>凌霄閣寶箱</Item>：出來後找凌霄閣調查回報，另外給六十萬經驗，每天一次。
+
+兩個寶箱開出的東西不一樣，請看各自的道具頁。青面妖鬼另外會掉<Item id={24475}>轉命散</Item>，不是每次都有。
+
+## 進本前先確認
+
+入口在<Map id={100}>凌霄閣入口</Map>。**不用組隊，一個人就能進**，但要先取得通行資格，每日任務要 Lv65 以上才接得到。
+
+**通行資格**只要辦一次：帶<Item id={28476}>水之晶魄</Item>給凌霄閣看守人，之後就能一直進。水之晶魄由大印記、大符水、大冰塊煉成，材料怎麼收集請看[進階任務攻略](/guides/advanced-65-100)。
+
+**進場後 4 小時內不能再進。** 冷卻從踏進去那一刻開始算，中途出來也一樣要等。
+
+<Checklist storageKey="dungeon-lingxiao-prep">
+  <Check label="已經有通行資格">沒有的話，走上入口只會說有一股看不見的力量擋著你。</Check>
+  <Check label="先找凌霄閣調查接任務">沒接也進得去，但少一個寶箱和六十萬經驗。</Check>
+  <Check label="背包留兩格">出口和回報各給一個寶箱。</Check>
+  <Check label="寵物帶不進去">這張地圖不能放寵物。</Check>
+</Checklist>
+
+## 斷線與接關
+
+- **會回到**：死亡或回城會離開凌霄閣；斷線重登會不會留在原本那一層，還沒確認。
+- **怎麼接**：沒有接關。入口只看 4 小時冷卻，冷卻中一律進不去。
+- **接回哪裡**：無，再進去都從大廳開始。
+- **不能接**：任何一層死亡或回城，這趟就結束。
+
+整張圖所有人共用，別人打掉的怪也算數。走進房間發現是空的，直接試傳點就好。
+
+<DungeonStep n={1} title="入口：接任務再進場" stage={100} crop={[2300,100,3500,1000]} marks={[{ id:7189, as:"npc" }, { id:6300, as:"npc" }, { at:[3047,447], as:"device", label:"入口" }]}>
+
+先找**凌霄閣調查**，選「願意」接下每日任務。第一次來的人把水之晶魄交給旁邊的**凌霄閣看守人**，再走上入口。
+
+<StepMap />
+<StepDone>接好任務 → 走上入口，落在大廳。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={2} title="大廳：全部清光" stage={42} crop={[150,250,1250,900]}
+  groups={[{ ids:[5548], tag:"一隻" }, { ids:[5549], tag:"九隻", as:"dot" }]}
+  routes={[{ label:"大廳", points:[["landing",800,656],["portal",365,404]] }]}>
+
+一隻<Monster id={5548}>弒殺狂偶</Monster>和九隻<Monster id={5549}>綠毒殭屍</Monster>全部倒下，西邊的傳點才會開。殭屍一分半重生，不要拖。
+
+整個副本的規則都一樣：**該清的怪要一隻不剩，屍體也要消失**，傳點才有反應。走上去沒動靜，就是還有怪活著或屍體還在。
+
+地上的<Monster id={5594}>毒氣</Monster>和<Monster id={5596}>迷香</Monster>打不死，也不算在條件裡，看到就繞開。
+
+過了傳點會到凌霄天梯。天梯上沒有怪，沿著路走到底就是下一層。
+
+<StepMap />
+<StepTargets />
+<StepDone>大廳清光 → 走西邊傳點 → 爬天梯到紫微垣。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={3} title="紫微垣：將軍與三間側房" stage={42} crop={[50,2000,4250,4150]}
+  groups={[
+    { ids:[5553], tag:"主房，先打" }, { ids:[5550], tag:"天樞", as:"dot" },
+    { ids:[5551], tag:"天璇", as:"dot" }, { ids:[5552], tag:"女鬼房", as:"dot" }
+  ]}
+  marks={[
+    { at:[404,3644], as:"device", label:"左" }, { at:[764,3564], as:"device", label:"中" },
+    { at:[1169,3646], as:"device", label:"右" }, { at:[244,3884], as:"device", label:"上樓" }
+  ]}
+  routes={[
+    { label:"天樞", points:[["landing",840,2576],["portal",1007,2567]] },
+    { label:"天璇", points:[["landing",3840,2576],["portal",3964,2564]] },
+    { label:"女鬼房", points:[["landing",1880,2656],["portal",1764,2564]] }
+  ]}>
+
+先打主房的<Monster id={5553}>詛咒將軍</Monster>，三間側房才會有怪。側房**一定要從左到右**：左邊沒清完，中間的傳點不會動；中間沒清完，右邊的不會動。
+
+三間都清完，從女鬼房出來時主房會再冒出一批怪：惡靈士兵、咒殺女鬼和紫毒殭屍。全部清光，最西邊上樓的傳點才會開。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="天樞">
+打倒將軍後走左邊的傳點，房裡是五隻<Monster id={5550}>紫毒殭屍</Monster>。牠們的血是一般小怪的六倍，也是三間裡最花時間的一間。
+</RouteTab>
+<RouteTab label="天璇">
+走中間的傳點，八隻<Monster id={5551}>惡靈士兵</Monster>。
+</RouteTab>
+<RouteTab label="女鬼房">
+走右邊的傳點，八隻<Monster id={5552}>咒殺女鬼</Monster>。離開的那一刻主房就會生怪，先補好狀態再出去。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<Warning>進來時主房沒有怪，代表有人打過了：先試上樓的傳點，沒開就從左邊的側房依序試，進得去的那間就是還沒清的。</Warning>
+<StepDone>三間側房和主房都清光 → 走最西邊的傳點，爬天梯到太微垣。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={4} title="太微垣：四間側房與鋼鐵猛獅" stage={42} crop={[50,1000,5550,4150]}
+  groups={[
+    { ids:[5556], tag:"開陽" }, { ids:[5555], tag:"搖光", as:"dot" }, { ids:[5557], tag:"天府" },
+    { ids:[5554], tag:"天梁", as:"dot" }, { ids:[5558], tag:"最後出現" }
+  ]}
+  marks={[
+    { at:[2445,3652], as:"device", label:"左" }, { at:[2767,3566], as:"device", label:"中" }, { at:[3204,3644], as:"device", label:"右" },
+    { at:[2884,4044], as:"device", label:"下" }, { at:[2284,3884], as:"device", label:"上樓" }
+  ]}
+  routes={[
+    { label:"開陽", points:[["landing",840,1576],["portal",1004,1529]] },
+    { label:"搖光", points:[["landing",2320,1576],["portal",2484,1524]] },
+    { label:"天府", points:[["landing",4760,2616],["portal",4644,2564]] },
+    { label:"天梁", points:[["landing",3320,1616],["portal",3204,1524]] }
+  ]}>
+
+這層主房一開始是空的，直接去側房。順序是**左、中、右、下**，前一間沒清完，下一間的傳點不會動。
+
+四間都清完，主房會一次冒出十八隻怪：<Monster id={5554}>冥界幽火</Monster>和<Monster id={5555}>詛咒怨靈</Monster>各八隻，外加一隻<Monster id={5556}>槍魂</Monster>、一隻<Monster id={5557}>紫夜叉</Monster>，再加上這層的守門者<Monster id={5558}>鋼鐵猛獅</Monster>。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="開陽">
+一隻<Monster id={5556}>槍魂</Monster>。
+</RouteTab>
+<RouteTab label="搖光">
+十隻<Monster id={5555}>詛咒怨靈</Monster>。
+</RouteTab>
+<RouteTab label="天府">
+一隻<Monster id={5557}>紫夜叉</Monster>，防禦比護勁高，內力角色打比較快。牠會放回春補血。
+</RouteTab>
+<RouteTab label="天梁">
+傳點在主房下方。十隻<Monster id={5554}>冥界幽火</Monster>，離開時主房就會生怪。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<Warning>一出天梁就會被十幾隻怪圍住，先把小怪清掉再打鋼鐵猛獅。猛獅的防禦明顯高於護勁，外功角色會打得比較久，交給內力角色主攻。</Warning>
+<StepDone>主房全部清光 → 走最西邊的傳點，爬天梯到天市垣。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={5} title="天市垣：連續四間房" stage={42} crop={[1400,0,5600,2000]}
+  groups={[
+    { ids:[5562], tag:"天機" }, { ids:[5559], tag:"天同", as:"dot" },
+    { ids:[5561], tag:"天相" }, { ids:[5560], tag:"七殺", as:"dot" }
+  ]}
+  routes={[
+    { label:"天機", points:[["landing",5200,1616],["boss",5000,1520],["portal",5364,1524]] },
+    { label:"天同", points:[["landing",3760,576],["portal",3924,524]] },
+    { label:"天相", points:[["landing",1840,616],["boss",2119,545],["portal",1724,524]] },
+    { label:"七殺", points:[["landing",4720,616],["portal",4606,528]] }
+  ]}>
+
+四間一間接一間，每間只有一個出口，清光就往下走。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="天機">
+一隻<Monster id={5562}>冥狐</Monster>，護勁比防禦高，外功角色打比較快。
+</RouteTab>
+<RouteTab label="天同">
+十隻<Monster id={5559}>青夜叉</Monster>。
+</RouteTab>
+<RouteTab label="天相">
+一隻<Monster id={5561}>鬼狐</Monster>，同樣是護勁比較高。
+</RouteTab>
+<RouteTab label="七殺">
+十隻<Monster id={5560}>邪怨弓手</Monster>。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<StepDone>四間清光 → 傳到天市垣大廳。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={6} title="天市垣大廳：青面妖鬼" stage={42} crop={[4050,3550,5350,4100]}
+  groups={[{ ids:[5563], tag:"王" }, { ids:[5559,5560], tag:"大廳小怪", as:"dot" }]}
+  routes={[{ label:"大廳", points:[["landing",4600,3896],["boss",4777,3830],["portal",4164,3884]] }]}>
+
+大廳裡是青夜叉和邪怨弓手，一分鐘重生。**殺滿四十隻左右**，場上的小怪會全部消失，換<Monster id={5563}>青面妖鬼</Monster>出現。別人殺的也算進去，所以人多時很快。
+
+王倒下後大約三分鐘小怪會重新長出來，趁空走最西邊的出口。
+
+<StepMap />
+<StepTargets />
+<Warning>青面妖鬼護勁是防禦的兩倍，外功角色主攻比較快。牠會放回春補血，輸出不要斷。卸冑只剩一點點成功率，中毒完全免疫，都不用浪費回合。迷香就在王的旁邊，站位避開。</Warning>
+<StepDone>青面妖鬼倒下 → 走出口拿寶箱 → 回凌霄閣入口找凌霄閣調查回報。</StepDone>
+</DungeonStep>

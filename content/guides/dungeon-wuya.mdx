@@ -1,0 +1,287 @@
+---
+title: "無牙機關陣"
+slug: dungeon-wuya
+stage: topic
+category: dungeon
+levelMin: 45
+levelMax: 45
+order: 24
+author: 罕
+updated: 2026-12-29
+unlocks: []
+summary: "Lv45 每日副本，要五把機關室鑰匙組隊進場：中段分兩路互相開門，鬼劍之間有一半機會走進隱藏密室，寶箱多拿一個。"
+---
+
+## 通關可以拿到什麼
+
+<Mission id={18903}>無牙機關陣</Mission>最後有兩條路，走到哪條，拿的寶箱不同：
+
+- **無牙寶窟**（一般路線）：給一個寶箱。身上沒有鑰匙是<Item id={27204}>朱紅無牙祕寶</Item>；有<Item id={28066}>五星鑰匙</Item>或<Item id={28067}>圓月鑰匙</Item>其中一把，換成<Item id={27205}>藍晶無牙祕寶</Item>；兩把都有，換成<Item id={27206}>無牙珍寶</Item>。
+- **無牙密室**（隱藏路線）：至少兩個寶箱，朱紅和藍晶各一。有<Item id={28068}>木鑰匙</Item>或<Item id={28069}>銅鑰匙</Item>其中一把，藍晶會換成無牙珍寶；兩把都有，三種各拿一個。
+
+回去找無牙機關調查回報，每天還有一個<Item id={31016}>無牙機關寶箱</Item>和二十五萬經驗。
+
+## 進本前先確認
+
+入口在<Map id={30}>天外天境</Map>。**Lv45 以上，隊伍裡要有五把<Item id={28070}>機關室鑰匙</Item>**，鑰匙一人只能拿一把，所以要湊五個人。
+
+**冷卻 6 小時，從拿完寶箱出來那一刻開始算。** 中途死掉或離開不會進入冷卻，鑰匙也還在身上，湊得到五把就能重新進場。
+
+<Checklist storageKey="dungeon-wuya-prep">
+  <Check label="五個人組隊，每人一把機關室鑰匙">在天外天境的書櫃拿，身上已經有就不會再給。</Check>
+  <Check label="先找無牙機關調查接任務">沒接的話少一個寶箱和經驗。</Check>
+  <Check label="背包留四格、剩餘負重二十以上">密室最多一次給三個寶箱，放不下時踩上去不會有反應。</Check>
+  <Check label="先講好誰走哪一路">二樓開始要分成兩隊，兩路都要有人。</Check>
+  <Check label="寵物帶不進去">這張地圖不能放寵物。</Check>
+</Checklist>
+
+## 斷線與接關
+
+- **會回到**：死亡或回城會離開機關陣；斷線重登會不會留在原本那一層，還沒確認。
+- **怎麼接**：沒有接關，但還沒拿寶箱就不會有冷卻。帶著機關室鑰匙回天外天境，重新湊滿五把再進。
+- **接回哪裡**：一樓，從頭開始。
+- **不能接**：三樓以後兩路要互相開門，掉了一個人時，記得留人在另一路。
+
+<DungeonStep n={1} title="入口：拿鑰匙、組隊" stage={30} crop={[1700,50,4000,1200]} marks={[{ id:7186, as:"npc" }, { at:[2004,644], as:"device", label:"往書櫃" }, { at:[3850,644], as:"device", label:"入口" }]}>
+
+1. 找**無牙機關調查**接每日任務。
+2. 拿<Item id={28070}>機關室鑰匙</Item>：從大廳上方的傳點進到酒老六那間房，再走房間上方的傳點到鬼無劍的房間，靠近左上方的書櫃就會拿到。鑰匙在拿寶箱時會收走，所以每趟都要重拿。
+3. 五個人組好隊，走上入口照對話進場。
+
+<StepMap />
+<StepDone>五把鑰匙湊齊 → 走上入口，進到一樓。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={2} title="一樓無牙迷宮：四角燈籠" stage={31} crop={[0,0,5600,4200]}
+  groups={[{ ids:[5164], tag:"四個角落", as:"dot" }, { ids:[5592], tag:"四角各一顆" }, { ids:[5591], tag:"中央" }]}
+  routes={[{ label:"出口", points:[["landing",600,2496],["portal",2684,1604]] }]}>
+
+四個角落各有十五隻<Monster id={5164}>燈籠怪</Monster>。**一個角落殺滿十五隻，那個角落才會出現小水晶**；四顆小水晶都打破，中央的大水晶才會出現。
+
+大水晶碎掉後，中央的出口只開**兩分鐘**，所有人先集合到中央再打最後一下。
+
+- 燈籠要等十五隻都長齊再開打。第一隻倒下後那個角落就不再補怪，沒長齊就打，小水晶會永遠出不來，整層卡死。
+- 到處跑的發條車不算在條件裡，不用清。
+
+<StepMap />
+<StepTargets />
+<Warning>四角可以分頭清，但大水晶一定要等人到齊。錯過兩分鐘就得從燈籠重打一次。</Warning>
+<StepDone>大水晶碎掉 → 兩分鐘內走中央出口。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={3} title="二樓：甲子堂與天工之間" stage={97} crop={[0,0,4800,4200]}
+  groups={[{ ids:[5114], tag:"甲子堂", as:"dot" }, { ids:[5292], tag:"天工之間", as:"dot" }, { ids:[5592], tag:"左右側室" }, { ids:[5591], tag:"天工之間" }]}
+  marks={[
+    { at:[1564,3764], as:"device", label:"左門" }, { at:[3204,3724], as:"device", label:"右門" },
+    { at:[1324,164], as:"device", label:"千年紅" }, { at:[3924,164], as:"device", label:"萬年青" }
+  ]}
+  routes={[
+    { label:"甲子堂", points:[["landing",2400,3696],["portal",2444,1324]] },
+    { label:"左側", points:[["landing",1200,3816],["portal",1324,3764]] },
+    { label:"右側", points:[["landing",3520,3776],["portal",3444,3764]] },
+    { label:"天工之間", points:[["landing",2120,496],["portal",1324,164]] }
+  ]}>
+
+**甲子堂**：把三十隻<Monster id={5114}>石百夫長</Monster>清光，左右兩間側室（平子室、魯班室）的門才會開，盡頭各有一顆小水晶。兩顆都打破，再走甲子堂上方的出口。小水晶碎掉兩分鐘後石百夫長會重生，動作要快。
+
+**天工之間**：清掉三十二隻<Monster id={5292}>機關燈籠</Monster>，大水晶才會出現。大水晶碎掉後兩分鐘內，**分成兩隊**走左右兩個出口。門口會問你決定好分頭了沒，選前進的那個選項就會傳送。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="甲子堂">
+石百夫長和兩顆小水晶都清掉後，走上方的傳點到天工之間。
+</RouteTab>
+<RouteTab label="左側">
+沿路都是<Monster id={5596}>迷香</Monster>和<Monster id={5163}>靈壺茶桶</Monster>，不用清，直接跑到底打水晶再回來。
+</RouteTab>
+<RouteTab label="右側">
+和左邊一樣，盡頭是另一顆小水晶。
+</RouteTab>
+<RouteTab label="天工之間">
+左邊的出口通往千年紅密室，右邊的出口通往萬年青密室。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<Warning>三樓以後兩路要互相開門，只有一邊有人就會卡死。石百夫長、機關燈籠的防禦和護勁一樣，內力、外功不拘；分隊時讓兩邊的戰力差不多就好。</Warning>
+<StepDone>大水晶碎掉 → 兩隊分別走千年紅、萬年青。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={4} title="三樓：兩路互相開門" stage={98} crop={[0,0,4000,5400]}
+  groups={[
+    { ids:[5592], tag:"每間一顆" }, { ids:[5218], tag:"千年紅", as:"dot" }, { ids:[5091], tag:"萬年青", as:"dot" },
+    { ids:[5287], tag:"阿芙蓉", as:"dot" }, { ids:[5289], tag:"天南星", as:"dot" }
+  ]}
+  routes={[
+    { label:"千年紅", points:[["landing",1400,4576],["portal",564,4204]] },
+    { label:"醫道", points:[["landing",360,2456],["portal",204,2484]] },
+    { label:"阿芙蓉", points:[["landing",320,936],["portal",1724,844]] },
+    { label:"萬年青", points:[["landing",2440,4616],["portal",3524,4324]] },
+    { label:"毒道", points:[["landing",3600,2976],["portal",3804,2844]] },
+    { label:"天南星", points:[["landing",3600,856],["portal",2284,844]] }
+  ]}>
+
+每一路都有三間房，**打破自己房裡的小水晶，開的是另一隊的門**，而且只開兩分鐘。所以兩隊要同步：都到定位了再打水晶，打完用隊頻通知，自己這邊的門開了就馬上走。
+
+房裡的小怪不影響開門，只清擋路的。
+
+| 左路 | 右路 |
+|---|---|
+| 千年紅密室 | 萬年青密室 |
+| 醫道 | 毒道 |
+| 阿芙蓉密室 | 天南星密室 |
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="千年紅">
+左路第一間，水晶幫萬年青開門。
+</RouteTab>
+<RouteTab label="醫道">
+左路第二間，水晶在通道盡頭，幫毒道開門。打完要走回落點旁邊的傳點。
+</RouteTab>
+<RouteTab label="阿芙蓉">
+左路第三間，水晶幫天南星開門。
+</RouteTab>
+<RouteTab label="萬年青">
+右路第一間，水晶幫千年紅開門。
+</RouteTab>
+<RouteTab label="毒道">
+右路第二間，水晶在通道盡頭，幫醫道開門。打完要走回落點旁邊的傳點。
+</RouteTab>
+<RouteTab label="天南星">
+右路第三間，水晶幫阿芙蓉開門。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<Warning>醫道和毒道整條都是打不死的<Monster id={5594}>毒氣</Monster>，跑過去就好，補血道具先準備好。錯過開門時間，就等水晶兩分鐘後重生再打一次。</Warning>
+<StepDone>兩路各過三間 → 到四樓的天罡廊。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={5} title="四樓天罡廊" stage={109} crop={[0,0,7200,4200]}
+  groups={[{ ids:[5287], tag:"左路", as:"dot" }, { ids:[5576], tag:"右路", as:"dot" }, { ids:[5592], tag:"兩路各一顆" }]}
+  routes={[
+    { label:"左路", points:[["landing",6240,3856],["portal",6204,1084]] },
+    { label:"右路", points:[["landing",6800,3856],["portal",6884,964]] },
+    { label:"會合", points:[["landing",6480,776],["portal",6764,164]] }
+  ]}>
+
+兩路還是分開的，各打各的，這裡不用互相開門：清光走廊上的十八隻怪，再打破走廊中間的小水晶，就能走到底。兩隊在寶箱間會合。
+
+會合後的傳點通到一間沒有怪的大廳，再走一個傳點就是星象迷宮。大廳裡有黑心商人，藥水不夠可以在這裡補。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="左路">
+十八隻<Monster id={5287}>銅千夫長</Monster>。
+</RouteTab>
+<RouteTab label="右路">
+十八隻<Monster id={5576}>機關人偶</Monster>。
+</RouteTab>
+<RouteTab label="會合">
+走右上角的傳點離開。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<StepDone>兩隊會合 → 過大廳 → 星象迷宮。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={6} title="星象迷宮與鬼劍之間" stage={109} crop={[0,300,5400,4000]}
+  groups={[
+    { ids:[5592], tag:"四方小水晶" }, { ids:[5576], tag:"水晶碎掉才出現", as:"dot" },
+    { ids:[5597,5598,5607,5608,5282], tag:"鬼劍之間" }, { ids:[5591], tag:"鬼劍倒下後" }
+  ]}
+  routes={[
+    { label:"星象迷宮", points:[["landing",360,2456],["portal",2244,1804]] },
+    { label:"鬼劍之間", points:[["landing",2440,1816],["portal",2892,1746]] }
+  ]}
+  marks={[{ at:[2684,1604], as:"device", label:"一般" }]}>
+
+**星象迷宮**：四方各有一顆小水晶，打破一顆就跳出三十隻<Monster id={5576}>機關人偶</Monster>。四顆都打破、人偶也全部清光，中央的傳點才會開。滿地的<Monster id={5595}>機關車</Monster>不用清。
+
+人偶會走動，門一直不開的話，把整張圖繞一遍，通常是有一隻跑遠了。
+
+**鬼劍之間**：鬼劍麻、鬼劍青、鬼劍黃、鬼劍白，加上<Monster id={5282}>鬼無劍</Monster>。五隻都倒下會出現大水晶，打破它，兩個傳點就會開：
+
+- **花瓶旁的傳點**：一半機會進隱藏的醉星望月室，另一半和一般傳點一樣。
+- **一般傳點**：一定到愛奴陣。
+
+花瓶旁那個最差也是去愛奴陣，所以**先踩花瓶旁的**。每個人各自碰運氣，隊伍可能會分成兩邊。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="星象迷宮">
+四方清完走中央的傳點。
+</RouteTab>
+<RouteTab label="鬼劍之間">
+圖上畫的是花瓶旁的傳點，一半機會進密室。標「一般」的那個固定通往愛奴陣。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<Warning>五隻打人各有小機率附帶不同狀態，盲眼、冰凍、緩速、暈眩、卸冑都有。集中火力一隻一隻收，不要分散打。</Warning>
+<StepDone>大水晶碎掉 → 踩花瓶旁的傳點，看落在哪一邊。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={7} title="愛奴陣（一般路線）" stage={96} crop={[3300,100,5500,2650]}
+  groups={[{ ids:[5291], tag:"小怪", as:"dot" }, { ids:[5578], tag:"小怪", as:"dot" }, { ids:[5599], tag:"王" }, { ids:[5600], tag:"王" }]}
+  routes={[
+    { label:"愛奴陣", points:[["landing",5280,2496],["boss",4356,2078],["portal",4884,1644]] },
+    { label:"無牙寶窟", points:[["landing",4472,912],["portal",4004,244]] }
+  ]}>
+
+清掉二十隻小怪，<Monster id={5599}>慕星機關人</Monster>和<Monster id={5600}>朧月機關人</Monster>就會出現。兩隻都打倒，傳點才會開。
+
+牠們會掉五星鑰匙和圓月鑰匙，撿到就帶著走進寶窟，鑰匙越多寶箱越好。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="愛奴陣">
+兩隻王倒下後走上方的傳點。
+</RouteTab>
+<RouteTab label="無牙寶窟">
+走到底領寶箱，人會回到天外天境。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<Warning>兩隻王對卸冑和中毒都免疫，打人有一成機率附帶狀態，慕星是熱病、朧月是暈眩。朧月機關人防禦稍高，先收慕星機關人比較快。</Warning>
+<StepDone>兩隻機關人倒下 → 進寶窟領寶箱 → 找無牙機關調查回報。</StepDone>
+</DungeonStep>
+
+<DungeonStep n={8} title="醉星望月室（隱藏路線）" stage={96} crop={[500,1500,2450,3600]}
+  groups={[{ ids:[5613], tag:"王" }, { ids:[5614], tag:"王" }]}
+  routes={[
+    { label:"醉星望月室", points:[["landing",1280,2336],["portal",1244,2204]] },
+    { label:"鐵上師之間", points:[["landing",1280,2016],["boss",1239,1790],["portal",2084,1887]] },
+    { label:"無牙密室", points:[["landing",1400,3336],["portal",884,3004]] }
+  ]}>
+
+往上走一個傳點，就會遇到<Monster id={5613}>鐵上師</Monster>和<Monster id={5614}>桐娘子</Monster>。兩隻都不在場時右邊的傳點會開，所以**前面的人打完了，後到的人可以直接過**。
+
+牠們會掉木鑰匙和銅鑰匙，帶著進密室寶箱會更好。帶著鑰匙走過右邊的傳點時，有小機率被收走一把，換成<Item id={24474}>斷腸草</Item>。
+
+<StepMap />
+
+<RouteTabs>
+<RouteTab label="醉星望月室">
+落點往上就是傳點。
+</RouteTab>
+<RouteTab label="鐵上師之間">
+打倒兩隻王，走右邊的傳點。
+</RouteTab>
+<RouteTab label="無牙密室">
+走到左邊領寶箱，人會回到天外天境。
+</RouteTab>
+</RouteTabs>
+
+<StepTargets />
+<Warning>兩隻都是 Lv80、八十幾萬血，比前面的怪硬上一大截，卸冑和中毒都免疫。領寶箱要兩格空位、剩餘負重十；兩把鑰匙都有的話要三格、二十。</Warning>
+<StepDone>進密室領寶箱 → 找無牙機關調查回報。</StepDone>
+</DungeonStep>
