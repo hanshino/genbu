@@ -265,7 +265,7 @@ export function HeroTeamBuilder({ heroes, combinations }: Props) {
             <EmptyState
               title="沒有可完整啟動的連結"
               tone="muted"
-              body={`目前可使用的 ${poolSize} 位英雄中，找不到任何 hero_connect 能在 ${slots} 位相惜英雄的組合裡全員到齊。本站假設缺一位就不啟動，因此不會給部分加成。`}
+              body={`目前可使用的 ${poolSize} 位英雄中，找不到任何連結能在 ${slots} 位相惜英雄的組合裡全員到齊。缺一位就不會啟動。`}
               action={
                 mode === "custom" ? (
                   <Button
@@ -336,31 +336,27 @@ export function HeroTeamBuilder({ heroes, combinations }: Props) {
         )}
 
         <section className="space-y-2 rounded-lg border border-border/60 bg-card p-4">
-          <h2 className="text-base font-medium">假設與範圍</h2>
+          <h2 className="text-base font-medium">相惜怎麼算</h2>
           <ul className="space-y-1.5 text-xs leading-relaxed text-muted-foreground">
             <li>
-              <span className="text-foreground">hero_connect 全員到齊才啟動。</span>
-              連結列出的英雄缺任何一位，這組加成就完全不計，不會按比例給。
+              <span className="text-foreground">全員到齊才啟動。</span>
+              連結列出的英雄都要在陣容裡，缺一位就完全不計；多組可以同時啟動，加成相加。
             </li>
             <li>
-              <span className="text-foreground">多組加成直接相加，是本站的計算假設。</span>
-              遊戲內是否為線性疊加、是否有上限或遞減，資料中沒有記錄，也未經實測。
+              <span className="text-foreground">副英雄的格子要解鎖。</span>
+              所有英雄的等級加起來到 1500、3000、5000、8000，依序開第一到第四格。
             </li>
             <li>
-              <span className="text-foreground">資料中的 null 加成在計算時以 0 相加。</span>
-              原始資料仍是 null，代表該連結沒有這項欄位值，不是資料庫寫著 0。
+              <span className="text-foreground">加成在變身時給角色。</span>
+              主英雄就是變身的英雄，加成是主英雄數值的 10%、每位副英雄數值的 1%，再加上啟動的連結。
             </li>
             <li>
-              <span className="text-foreground">不含等級、靈氣、英雄自身數值與變身能力。</span>
-              這裡只算相惜連結帶來的八項加成，不是角色面板數值。
-            </li>
-            <li>
-              連結的啟用條件、加成套用對象，以及成員是否需要同時出戰，資料中都沒有記錄，目前未知。
-              排序結果不代表官方推薦或完整戰力比較。
+              <span className="text-foreground">這裡只排連結的部分。</span>
+              英雄自己的數值要看星等和等級，沒有算進來，排序不等於完整戰力。
             </li>
           </ul>
           <p className="pt-1 text-xs text-muted-foreground">
-            英雄與連結原始欄位可在
+            每位英雄的數值與連結可在
             <Link
               href="/heroes"
               className="mx-1 underline underline-offset-2 hover:text-foreground"

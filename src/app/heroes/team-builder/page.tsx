@@ -6,7 +6,7 @@ import { getHeroCombinations, getHeroes } from "@/lib/queries/heroes";
 export const metadata: Metadata = {
   title: "英雄相惜配隊器 · 玄武",
   description:
-    "固定一位主英雄，從可使用的英雄中選 1 至 4 位相惜英雄，依 hero_connect 連結加成總和排序",
+    "固定一位主英雄，從可使用的英雄中選 1 至 4 位相惜英雄，依相惜連結加成總和排序",
 };
 
 export default function HeroTeamBuilderPage() {

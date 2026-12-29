@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { DetailBreadcrumb } from "@/components/common/detail-breadcrumb";
 import { Badge } from "@/components/ui/badge";
-import { HeroStats } from "@/components/heroes/hero-stats";
+import { GameText } from "@/components/common/game-text";
+import { HeroStarCosts, HeroStats } from "@/components/heroes/hero-stats";
 import { HeroCombinationList } from "@/components/heroes/hero-combination-list";
 import { HeroTokenSources } from "@/components/heroes/hero-token-sources";
 import { getHeroById, getHeroCombinationsForHero } from "@/lib/queries/heroes";
@@ -49,22 +50,21 @@ export default async function HeroDetailPage({ params }: PageProps) {
           <Badge variant="outline" className="font-normal">
             分組 {hero.groupId}
           </Badge>
-          <Badge variant="outline" className="font-normal">
-            star_up {hero.starUp}
-          </Badge>
         </div>
-        {hero.help && <p className="text-sm leading-relaxed">{hero.help}</p>}
+        {hero.help && (
+          <p className="text-sm leading-relaxed">
+            <GameText text={hero.help} />
+          </p>
+        )}
       </header>
 
       <HeroStats stats={hero.stats} />
 
+      <HeroStarCosts starUp={hero.starUp} />
+
       <HeroCombinationList combinations={combinations} currentHeroId={hero.id} />
 
       <HeroTokenSources sources={tokenSources} />
-
-      <p className="text-xs leading-relaxed text-muted-foreground">
-        資料來自原始欄位，分組與 star_up 語意未解碼。
-      </p>
     </div>
   );
 }

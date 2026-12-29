@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GameText } from "@/components/common/game-text";
 import { Badge } from "@/components/ui/badge";
 import type { HeroCombination, HeroCombinationBonus } from "@/lib/types/hero";
 
@@ -27,7 +28,7 @@ export function HeroCombinationList({ combinations, currentHeroId }: Props) {
 
       {combinations.length === 0 ? (
         <p className="rounded-lg border border-border/60 bg-card px-4 py-6 text-sm text-muted-foreground">
-          這位英雄沒有出現在任何 hero_connect 組合中。
+          這位英雄沒有相惜組合。
         </p>
       ) : (
         <ul className="space-y-3">
@@ -41,7 +42,11 @@ export function HeroCombinationList({ combinations, currentHeroId }: Props) {
                 </span>
               </div>
 
-              {combo.help && <p className="text-sm leading-relaxed">{combo.help}</p>}
+              {combo.help && (
+                <p className="text-sm leading-relaxed">
+                  <GameText text={combo.help} />
+                </p>
+              )}
 
               <MemberList combo={combo} currentHeroId={currentHeroId} />
 
@@ -52,8 +57,8 @@ export function HeroCombinationList({ combinations, currentHeroId }: Props) {
       )}
 
       <p className="text-xs leading-relaxed text-muted-foreground">
-        組合資料只記錄成員與加成欄位。啟用條件、加成套用到哪個對象、多組組合能否疊加，
-        以及成員是否需要同時出戰，資料中都沒有記錄，目前未知。
+        成員全部放進英雄相惜的陣容（主英雄加最多四位副英雄）才會生效，多組可以同時生效並相加。
+        加成在開啟變身效果時給角色。
       </p>
     </section>
   );

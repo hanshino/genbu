@@ -43,6 +43,6 @@ describe("HeroCombinationList", () => {
 
   it("沒有組合時顯示 empty state", () => {
     render(<HeroCombinationList combinations={[]} currentHeroId={1} />);
-    expect(screen.getByText(/沒有出現在任何 hero_connect 組合/)).toBeInTheDocument();
+    expect(screen.getByText(/沒有相惜組合/)).toBeInTheDocument();
   });
 });

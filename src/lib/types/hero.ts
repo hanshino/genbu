@@ -21,7 +21,7 @@ export interface HeroSummary {
   /** hero."group" 原始值（varchar，資料中為 "1"~"4"），只是原始分組欄位 */
   groupId: string;
   name: string;
-  /** hero.star_up 原始值，語意未解碼，不做任何換算 */
+  /** hero.star_up：升星所需分身的底數，換算見 lib/format/hero.ts */
   starUp: number;
   /** 此英雄出現在幾組 hero_connect 組合中（hero1~hero5 任一槽命中） */
   combinationCount: number;

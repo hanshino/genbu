@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRightIcon, UsersIcon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { LinkListRow, LinkListSection } from "@/components/common/link-list";
 import { getHeroes } from "@/lib/queries/heroes";
 import type { HeroSummary } from "@/lib/types/hero";
 
 export const metadata: Metadata = {
   title: "英雄 · 玄武",
-  description: "武林同萌傳 hero 表的英雄清單、原始分組與參與組合數",
+  description: "武林同萌傳全部英雄的基本數值、升星需要的分身與相惜組合",
   alternates: { canonical: "/heroes" },
 };
 
@@ -55,21 +54,13 @@ export default function HeroesPage() {
             <LinkListRow key={hero.id} href={`/heroes/${hero.id}`}>
               <span className="font-mono text-xs text-muted-foreground">#{hero.id}</span>
               <span className="font-medium">{hero.name}</span>
-              <Badge variant="outline" className="font-normal">
-                star_up {hero.starUp}
-              </Badge>
               <span className="ml-auto font-mono text-xs text-muted-foreground">
-                {hero.combinationCount > 0 ? `${hero.combinationCount} 組組合` : "—"}
+                {hero.combinationCount > 0 ? `${hero.combinationCount} 組相惜` : "—"}
               </span>
             </LinkListRow>
           ))}
         </LinkListSection>
       ))}
-
-      <p className="text-xs leading-relaxed text-muted-foreground">
-        資料來自原始欄位，分組與 star_up 語意未解碼。組合數為此英雄出現在 hero_connect
-        任一槽位的次數。
-      </p>
     </div>
   );
 }

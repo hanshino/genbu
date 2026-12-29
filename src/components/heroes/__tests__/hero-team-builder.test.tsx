@@ -123,14 +123,13 @@ describe("HeroTeamBuilder", () => {
     expect(screen.getByText(/相惜英雄彼此連結（1）/)).toBeInTheDocument();
   });
 
-  it("顯示假設文案，且不宣稱最強戰力", () => {
+  it("顯示相惜規則，且不宣稱最強戰力", () => {
     setup();
-    expect(screen.getByText(/hero_connect 全員到齊才啟動/)).toBeInTheDocument();
-    expect(screen.getByText(/多組加成直接相加，是本站的計算假設/)).toBeInTheDocument();
-    expect(screen.getByText(/null 加成在計算時以 0 相加/)).toBeInTheDocument();
-    // 「官方推薦／完整戰力」只允許出現在否定句中，不可作為對結果的宣稱
+    expect(screen.getByText("全員到齊才啟動。")).toBeInTheDocument();
+    expect(screen.getByText(/1500、3000、5000、8000/)).toBeInTheDocument();
+    // 「完整戰力」只允許出現在否定句中，不可作為對結果的宣稱
     expect(document.body.textContent).not.toMatch(/最強/);
-    expect(screen.getByText(/不代表官方推薦或完整戰力比較/)).toBeInTheDocument();
+    expect(screen.getByText(/排序不等於完整戰力/)).toBeInTheDocument();
   });
 
   it("radiogroup 有可辨識的 label，主英雄搜尋有 accessible name", () => {
