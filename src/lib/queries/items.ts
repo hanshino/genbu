@@ -3,7 +3,7 @@ import { isPlaceholderItemName } from "@/lib/placeholder-data";
 import { buildOrderBy, nullsLastSorts, type SortDir } from "@/lib/sort";
 import { ITEM_COLUMNS } from "@/lib/constants/item-columns";
 import { ORNAMENT_SLOTS } from "@/lib/constants/item-types";
-import type { Item, ItemRand } from "@/lib/types/item";
+import type { Item, ItemRand, ItemRollCounts } from "@/lib/types/item";
 import { RANKING_ITEM_COLUMNS, type RankingItem } from "@/lib/ranking-payload";
 
 // items 表欄位改名（新 schema），SQL 用 alias 把新欄位對回 app 舊 key，
@@ -170,6 +170,28 @@ export function getItemRands(itemId: string): ItemRand[] {
   return db
     .prepare("SELECT * FROM item_rand WHERE id = ? ORDER BY rate DESC")
     .all(itemId) as ItemRand[];
+}
+
+/** 隨機屬性條數與煉化次數。煉化次數沒有另外記錄時，用道具本身的 compound_number。 */
+export function getItemRollCounts(itemId: number): ItemRollCounts {
+  const row = getDb()
+    .prepare(
+      `SELECT c.mod_count_min, c.mod_count_max,
+              COALESCE(c.comp_count_min, i.compound_number, 0) AS slots_min,
+              COALESCE(c.comp_count_max, i.compound_number, 0) AS slots_max
+       FROM items i LEFT JOIN item_rand_counts c ON c.item_id = i.id
+       WHERE i.id = ?`,
+    )
+    .get(itemId) as
+    | { mod_count_min: number | null; mod_count_max: number | null; slots_min: number; slots_max: number }
+    | undefined;
+  return {
+    randomLines:
+      row?.mod_count_min != null && row.mod_count_max != null
+        ? { min: row.mod_count_min, max: row.mod_count_max }
+        : null,
+    refineSlots: { min: row?.slots_min ?? 0, max: row?.slots_max ?? 0 },
+  };
 }
 
 /** 儲值活動名次獎勵的中飾（有煉化次數的中飾都是）：極稀有，排行預設不列，也不拿來當建議配置。 */

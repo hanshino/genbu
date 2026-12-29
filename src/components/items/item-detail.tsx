@@ -22,10 +22,20 @@ interface ItemDetailProps {
 
 const formatSigned = (value: number) => (value > 0 ? `+${value}` : String(value));
 
+/** 體力／真氣可能是上限的百分比：2 = 回復，3 = 提高上限。 */
+function attributeRow(item: Item, key: (typeof displayableAttributeKeys)[number]) {
+  const value = item[key];
+  const label = itemAttributeNames[key] ?? key;
+  const flag = key === "hp" ? item.hp_flag : key === "mp" ? item.mp_flag : null;
+  if (flag === 2) return { key, value, label: `回復${label}`, text: `${value}%` };
+  if (flag === 3) return { key, value, label: `${label}上限`, text: `${formatSigned(value)}%` };
+  return { key, value, label, text: formatSigned(value) };
+}
+
 export function ItemDetail({ item, maxValues, cover, fallbackIcon, titleBadge, titleNote, releaseYear }: ItemDetailProps) {
   const attributes = displayableAttributeKeys
-    .map((key) => ({ key, label: itemAttributeNames[key] ?? key, value: item[key] }))
-    .filter((row) => row.value !== 0);
+    .map((key) => attributeRow(item, key))
+    .filter((row) => row.value != null && row.value !== 0);
 
   return (
     <section className="space-y-6">
@@ -101,9 +111,7 @@ export function ItemDetail({ item, maxValues, cover, fallbackIcon, titleBadge, t
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <span className="font-mono text-right text-sm font-medium">
-                      {formatSigned(row.value)}
-                    </span>
+                    <span className="font-mono text-right text-sm font-medium">{row.text}</span>
                   </div>
                 );
               })}
@@ -115,7 +123,7 @@ export function ItemDetail({ item, maxValues, cover, fallbackIcon, titleBadge, t
                   key={row.key}
                   className="flex flex-col items-center rounded-md border border-border/60 bg-muted/30 px-4 py-2.5 text-center"
                 >
-                  <span className="font-mono text-sm font-semibold">{formatSigned(row.value)}</span>
+                  <span className="font-mono text-sm font-semibold">{row.text}</span>
                   <span className="mt-0.5 text-xs text-muted-foreground">{row.label}</span>
                 </div>
               ))}

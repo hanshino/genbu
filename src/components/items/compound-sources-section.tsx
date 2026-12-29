@@ -7,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { isCompoundPlayerLevel } from "@/lib/constants/compound";
 import { formatMoney, formatProb } from "@/lib/format/compound";
 import {
   MaterialLink,
@@ -77,7 +78,7 @@ export function CompoundSourcesSection({
                           )}
                         </TableCell>
                         <TableCell className="text-right align-top font-mono text-xs">
-                          {u.level ?? "—"}
+                          {isCompoundPlayerLevel(u.level) ? u.level : "—"}
                         </TableCell>
                         <TableCell className="text-xs align-top whitespace-normal break-words">
                           {u.coreMaterial ? (

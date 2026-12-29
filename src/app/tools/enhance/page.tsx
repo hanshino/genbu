@@ -64,10 +64,10 @@ const FAMILY_LABELS: Record<ResultFamily, string> = {
 
 /** 各家族的資料特性說明。都是查得到的事實，不是攻略建議。 */
 const FAMILY_NOTES: Record<ResultFamily, string> = {
-  yuan: "多為單段固定加值、一次成功，資料上沒有毀裝標記。",
-  pearl: "加值是多個級距合併的結果，實際抽到哪一段看運氣，且資料上標記會毀裝。",
-  other: "早期的「◯◯強化裝備」配方，加值小但單段。這一類多半有等級資料。",
-  stone: "以魂石為材料的配方。魂石加不到的屬性，這裡就會是 0 筆。",
+  yuan: "加值固定。三分之二的配方不是必定成功，失敗只損失材料與手續費，不會毀裝。",
+  pearl: "加值是一段範圍，抽到多少看運氣；失敗會毀裝，除非放煉化防爆符。",
+  other: "早期的「◯◯強化裝備」配方，加值小但固定，幾乎都必定成功。",
+  stone: "以魂石為材料，加值是一段範圍；大多數失敗會毀裝，除非放煉化防爆符。",
 };
 
 const SLOT_KINDS: readonly EquipmentSlotKind[] = [1, 2, 3, 4, 5];

@@ -25,30 +25,37 @@ import {
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/analytics/track";
 import { ItemIcon } from "@/components/common/item-icon";
-import type { CompoundUse } from "@/lib/queries/compound";
+import { isCompoundPlayerLevel } from "@/lib/constants/compound";
+import type { CompoundUse, MergedBonus } from "@/lib/queries/compound";
 import type { EntityImage } from "@/lib/queries/images";
 
 export type EnhancementSortMode = "prob" | "bonus";
 
+export interface EnhancementEntry {
+  use: CompoundUse;
+  /** 同屬性各級距合併後的加值範圍與成功率。 */
+  bonus: MergedBonus | null;
+}
+
 export interface BonusBucket {
   label: string;
-  uses: CompoundUse[];
+  entries: EnhancementEntry[];
   minBonus: number;
   maxBonus: number;
   minProb: number;
   maxProb: number;
 }
 
-function compareByProb(a: CompoundUse, b: CompoundUse): number {
-  const pa = a.outputs[0]?.prob ?? 0;
-  const pb = b.outputs[0]?.prob ?? 0;
+function compareByProb(a: EnhancementEntry, b: EnhancementEntry): number {
+  const pa = a.bonus?.prob ?? 0;
+  const pb = b.bonus?.prob ?? 0;
   if (pa !== pb) return pb - pa;
-  return (b.level ?? 0) - (a.level ?? 0);
+  return (b.use.level ?? 0) - (a.use.level ?? 0);
 }
 
-function compareByBonus(a: CompoundUse, b: CompoundUse): number {
-  const ma = a.outputs[0]?.max ?? -Infinity;
-  const mb = b.outputs[0]?.max ?? -Infinity;
+function compareByBonus(a: EnhancementEntry, b: EnhancementEntry): number {
+  const ma = a.bonus?.max ?? -Infinity;
+  const mb = b.bonus?.max ?? -Infinity;
   if (ma !== mb) return mb - ma;
   // 加值同分時，二鍵：機率 desc → 等級 desc
   return compareByProb(a, b);
@@ -63,10 +70,10 @@ function BucketRow({
   sort: EnhancementSortMode;
   iconMap: Map<number, EntityImage>;
 }) {
-  const sortedUses = useMemo(() => {
+  const sorted = useMemo(() => {
     const cmp = sort === "bonus" ? compareByBonus : compareByProb;
-    return [...bucket.uses].sort(cmp);
-  }, [bucket.uses, sort]);
+    return [...bucket.entries].sort(cmp);
+  }, [bucket.entries, sort]);
 
   return (
     <Collapsible
@@ -85,7 +92,7 @@ function BucketRow({
           {formatBonusRange(bucket.minBonus, bucket.maxBonus)}
         </span>
         <span className="ml-auto shrink-0 text-xs text-muted-foreground">
-          {bucket.uses.length} 條 · {formatProbRange(bucket.minProb, bucket.maxProb)}
+          {bucket.entries.length} 條 · {formatProbRange(bucket.minProb, bucket.maxProb)}
         </span>
       </CollapsibleTrigger>
       <CollapsiblePanel>
@@ -116,17 +123,17 @@ function BucketRow({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {sortedUses.map((u) => {
-                const main = u.outputs[0];
+              {sorted.map(({ use: u, bonus }) => {
                 return (
                   <TableRow key={u.id}>
                     <TableCell className="text-sm align-top">
                       <div className="truncate" title={u.name ?? undefined}>
                         {u.name ?? `#${u.id}`}
                       </div>
+                      {u.equipCrash && <div className="text-xs text-primary">會毀裝</div>}
                     </TableCell>
                     <TableCell className="text-right font-mono text-xs">
-                      {u.level ?? "—"}
+                      {isCompoundPlayerLevel(u.level) ? u.level : "—"}
                     </TableCell>
                     <TableCell className="text-xs">
                       {u.coreMaterial ? (
@@ -148,14 +155,10 @@ function BucketRow({
                       )}
                     </TableCell>
                     <TableCell className="text-right font-mono text-xs">
-                      {main && main.min != null && main.max != null
-                        ? main.min === main.max
-                          ? `+${main.max}`
-                          : `+${main.min}~+${main.max}`
-                        : "—"}
+                      {bonus ? formatBonusRange(bonus.min, bonus.max) : "—"}
                     </TableCell>
                     <TableCell className="text-right font-mono text-xs">
-                      {main ? formatProb(main.prob) : "—"}
+                      {bonus ? formatProb(bonus.prob) : "—"}
                     </TableCell>
                     <TableCell className="text-xs">
                       {u.groupName && (

@@ -91,7 +91,7 @@ export default async function CompoundGroupDetailPage({ params }: PageProps) {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        產出機率為單次嘗試成功時的條件機率（裝備類煉化失敗會掉到「失敗回收」道具）。
+        產出機率為單次嘗試的機率，加起來不到 100% 的部分就是失敗，失敗時得到「失敗回收」道具。
         副材料中標為「武器類 / 帽子類 / 衣服類 / 鞋子類 / 飾品類」者代表「目標槽位通用」（任何同槽裝備皆可）。
       </p>
     </div>

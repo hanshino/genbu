@@ -10,6 +10,9 @@ export interface Item {
   weight: number;
   hp: number;
   mp: number;
+  /** hp / mp 的單位：2 = 回復上限的 %，3 = 提高上限的 %，其他 = 固定值。 */
+  hp_flag: number | null;
+  mp_flag: number | null;
   str: number;
   pow: number;
   vit: number;
@@ -25,6 +28,7 @@ export interface Item {
   critical: number;
   hit: number;
   speed: number;
+  attack_speed: number;
   fire: number;
   water: number;
   thunder: number;
@@ -47,9 +51,14 @@ export interface ItemRand {
   max: number;
   min: number;
   rate: number;
+  /** ITEM_BONUS_*；"0" 是「沒抽到」。 */
+  token?: string;
 }
 
-export interface ItemRandDisplay extends ItemRand {
-  probability: number; // percentage 0-100
-  attributeLabel: string;
+/** 一件裝備產生時決定的兩個次數，都是範圍。 */
+export interface ItemRollCounts {
+  /** 抽幾條隨機屬性；沒有資料時為 null。 */
+  randomLines: { min: number; max: number } | null;
+  /** 煉化次數；max 為 0 就是不能煉化。 */
+  refineSlots: { min: number; max: number };
 }

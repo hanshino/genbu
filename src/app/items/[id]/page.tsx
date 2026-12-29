@@ -3,7 +3,13 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ChevronRightIcon, HammerIcon, PackageSearchIcon, PinIcon, TrendingUpIcon } from "lucide-react";
 import { DetailBreadcrumb } from "@/components/common/detail-breadcrumb";
-import { getItemById, getItemRands, getItemRandsByIds, getItemsByType } from "@/lib/queries/items";
+import {
+  getItemById,
+  getItemRands,
+  getItemRandsByIds,
+  getItemRollCounts,
+  getItemsByType,
+} from "@/lib/queries/items";
 import { getMonstersByDropItem } from "@/lib/queries/monsters";
 import { getStagesForMonsters } from "@/lib/queries/monster-spawns";
 import { getShopsSellingItem } from "@/lib/queries/shops";
@@ -132,7 +138,10 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
   // 已列在「任務獎勵」的任務，不再出現在用途區的 mission_refs 清單
   const rewardMissionIds = missionRewards.map((m) => m.missionId);
   const awakeningPath = getAwakeningPath(item.id);
-  const enhancements = getEquipmentEnhancementsForItemType(item.type);
+  const rolls = getItemRollCounts(item.id);
+  // 沒有煉化次數的裝備，配方對它沒用
+  const enhancements =
+    rolls.refineSlots.max > 0 ? getEquipmentEnhancementsForItemType(item.type) : [];
 
   const sourceSummary = summarizeSourceRoutes({
     drops: sources.length,
@@ -220,7 +229,7 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
       {zhenjie ? (
         <ZhenjieItemSection book={zhenjie} tiers={getZhenjieTiers()} />
       ) : (
-        <ItemRandTable rands={rands} />
+        <ItemRandTable rands={rands} lines={rolls.randomLines} />
       )}
 
       {/* 市集掛單是賣家開的價，和下面玩家回報的成交價分開兩塊。 */}
@@ -228,8 +237,8 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
 
       {/* 「這是什麼 → 值多少 → 哪裡拿 → 拿來幹嘛」：市價接在道具本身的數值之後、
           入手途徑之前。資料由 client 自己打 API，不影響這頁的伺服器渲染。 */}
-      {/* 補充狀態要問什麼，看這件裝備動得了什麼手腳：坐騎、背飾有覺醒沒強化，
-          飾品、拳套、弓有強化沒覺醒，消耗品兩者皆無、整塊不出現。 */}
+      {/* 補充狀態要問什麼，看這件裝備動得了什麼手腳：有沒有煉化次數、能覺醒到幾階；
+          兩者皆無的消耗品整塊不出現。 */}
       <MarketPriceSection
         itemId={item.id}
         itemName={item.name}
@@ -300,7 +309,7 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
         >
           {awakeningPath && <AwakeningSection path={awakeningPath} />}
 
-          <EquipmentEnhancementsSection uses={enhancements} />
+          <EquipmentEnhancementsSection uses={enhancements} slots={rolls.refineSlots} />
         </ItemSectionGroup>
       )}
     </div>
