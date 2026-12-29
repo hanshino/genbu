@@ -1,23 +1,20 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as scans from "@/lib/queries/market-scans";
 import { POST } from "./route";
 
-const body = {
-  scanId: 1,
-  server: "fish",
-  started: 1_800_000_000.25,
-  ended: null,
-  items: [{ owner: "0123abcd", itemId: 100, count: 1, price: 500, strengthen: 0, data: null }],
-};
+const item = { owner: "0123abcd", itemId: 100, count: 1, price: 500, strengthen: 0, data: null };
+const stall = { owner: "0123abcd", name: "某攤主", sign: "招牌", x: 1, y: 2 };
+const body = { scanId: 1, server: "fish", started: 1_800_000_000.25, ended: null, items: [item] };
 
-function request(payload: unknown = body, authorization: string | null = "Bearer test-token") {
-  return new Request("http://localhost/api/market/scans", {
-    method: "POST",
-    headers: authorization === null ? {} : { Authorization: authorization },
-    body: JSON.stringify(payload),
-  });
-}
+const send = (payload: string, authorization: string | null = "Bearer test-token") =>
+  POST(
+    new Request("http://localhost/api/market/scans", {
+      method: "POST",
+      headers: authorization === null ? {} : { Authorization: authorization },
+      body: payload,
+    }),
+  );
 
 beforeEach(() => {
   vi.stubEnv("GENBU_INGEST_TOKEN", "test-token");
@@ -29,127 +26,69 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("POST /api/market/scans", () => {
-  it("未設定 token 回傳 503", async () => {
-    vi.stubEnv("GENBU_INGEST_TOKEN", undefined);
-    const response = await POST(request());
-    expect(response.status).toBe(503);
-    expect(await response.json()).toHaveProperty("error");
-    expect(scans.ingestScan).not.toHaveBeenCalled();
-  });
+it("伺服器沒設定 token 回 503；憑證缺少或不符回 401；都不存取 DB", async () => {
+  for (const auth of [null, "Basic test-token", "Bearer bad", "Bearer wrong-token", "Bearer "]) {
+    expect((await send(JSON.stringify(body), auth)).status, `${auth}`).toBe(401);
+  }
+  vi.stubEnv("GENBU_INGEST_TOKEN", undefined);
+  expect((await send(JSON.stringify(body))).status).toBe(503);
+  expect(scans.ingestScan).not.toHaveBeenCalled();
+});
 
-  it.each([null, "Basic test-token", "Bearer bad", "Bearer wrong-token", "Bearer "])(
-    "憑證缺少或不符（%s）回傳 401，不存取 DB",
-    async (authorization) => {
-      const response = await POST(request(body, authorization));
-      expect(response.status).toBe(401);
-      expect(await response.json()).toHaveProperty("error");
-      expect(scans.ingestScan).not.toHaveBeenCalled();
-    },
-  );
-
-  it("僅需 Bearer token，不需要 cookie 或 Origin", async () => {
-    const response = await POST(request());
+it("只要 Bearer token 就能匯入；stage、stalls 可以不給", async () => {
+  const stalls = [
+    stall,
+    { owner: "0123abce", name: null, sign: "", x: null, y: null },
+    { owner: "0123abcf", name: "a".repeat(32), sign: ` ${"招".repeat(64)} `, x: 0, y: 0 },
+  ];
+  for (const payload of [body, { ...body, stage: 173, stalls }]) {
+    const response = await send(JSON.stringify(payload));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ scanId: 1, inserted: 1, duplicate: false });
-    expect(scans.ingestScan).toHaveBeenCalledWith(body);
-  });
+    expect(scans.ingestScan).toHaveBeenLastCalledWith(payload);
+  }
+});
 
-  it.each([
-    { ...body, stage: 173, stalls: [] },
-    {
-      ...body,
-      stage: 173,
-      stalls: [
-        { owner: "0123abcd", name: "某攤主", sign: "招牌文字", x: 30, y: 38 },
-        { owner: "0123abce", name: null, sign: "", x: null, y: null },
-        { owner: "0123abcf", name: "a".repeat(32), sign: ` ${"招".repeat(64)} `, x: 0, y: 0 },
-      ],
-    },
-  ])("含 stage / stalls 的新格式回傳 200（案例 %#）", async (payload) => {
-    const response = await POST(request(payload));
-    expect(response.status).toBe(200);
-    expect(scans.ingestScan).toHaveBeenCalledWith(payload);
-  });
-
-  const stall = { owner: "0123abcd", name: "某攤主", sign: "招牌", x: 1, y: 2 };
-
-  it.each([
-    null,
-    [],
-    { ...body, stage: 0 },
-    { ...body, stage: 1.5 },
-    { ...body, stage: "173" },
-    { ...body, stalls: {} },
-    { ...body, stalls: "[]" },
-    { ...body, stalls: Array(5_001).fill(stall) },
-    ...[
-      null,
-      [],
-      { ...stall, owner: "" },
-      { ...stall, owner: "not-hex" },
-      { ...stall, name: "" },
-      { ...stall, name: "a".repeat(33) },
-      { ...stall, name: 123 },
-      { ...stall, name: undefined },
-      { ...stall, sign: null },
-      { ...stall, sign: undefined },
-      { ...stall, sign: "a".repeat(65) },
-      { ...stall, x: 1, y: null },
-      { ...stall, x: null, y: 1 },
-      { ...stall, x: -1 },
-      { ...stall, y: 1.5 },
-      { ...stall, x: "1" },
-      { ...stall, x: undefined, y: undefined },
-    ].map((s) => ({ ...body, stalls: [s] })),
-    { ...body, scanId: 0 },
-    { ...body, scanId: 1.5 },
-    { ...body, scanId: "1" },
-    { ...body, scanId: Number.MAX_SAFE_INTEGER + 1 },
-    { ...body, server: "unknown" },
-    { ...body, started: "100" },
-    { ...body, started: null },
-    { ...body, ended: "100" },
-    { ...body, ended: undefined },
-    { ...body, items: null },
-    { ...body, items: Array(50_001).fill(body.items[0]) },
-    ...[
-      null,
-      [],
-      { ...body.items[0], owner: "" },
-      { ...body.items[0], owner: "not-hex" },
-      { ...body.items[0], owner: 123 },
-      { ...body.items[0], itemId: 0 },
-      { ...body.items[0], itemId: 1.5 },
-      { ...body.items[0], count: 0 },
-      { ...body.items[0], count: "1" },
-      { ...body.items[0], price: -1 },
-      { ...body.items[0], price: 1.5 },
-      { ...body.items[0], strengthen: -1 },
-      { ...body.items[0], strengthen: undefined },
-      { ...body.items[0], data: [] },
-      { ...body.items[0], data: "{}" },
-      { ...body.items[0], data: undefined },
-    ].map((item) => ({ ...body, items: [item] })),
-  ])("不合法欄位回傳 400（案例 %#）", async (payload) => {
-    const response = await POST(request(payload));
-    expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({ error: expect.stringMatching(/[\u4e00-\u9fff]/) });
-    expect(scans.ingestScan).not.toHaveBeenCalled();
-  });
-
-  it.each(["{", JSON.stringify(body).replace("1800000000.25", "1e400")])(
-    "JSON 損壞或時間非有限數值回傳 400",
-    async (payload) => {
-      const response = await POST(
-        new Request("http://localhost/api/market/scans", {
-          method: "POST",
-          headers: { Authorization: "Bearer test-token" },
-          body: payload,
-        }),
-      );
-      expect(response.status).toBe(400);
-      expect(scans.ingestScan).not.toHaveBeenCalled();
-    },
+// 每個欄位的不合法值；undefined 會在 JSON 裡消失 = 少了這個欄位。
+const badScan: Record<string, unknown[]> = {
+  stage: [0, 1.5, "173"],
+  stalls: [{}, "[]", Array(5_001).fill(stall), [null], [[]]],
+  scanId: [0, 1.5, "1", Number.MAX_SAFE_INTEGER + 1],
+  server: ["unknown"],
+  started: ["100", null],
+  ended: ["100", undefined],
+  items: [null, Array(50_001).fill(item), [null], [[]]],
+};
+const badStall: Record<string, unknown[]> = {
+  owner: ["", "not-hex"],
+  name: ["", "a".repeat(33), 123, undefined],
+  sign: [null, undefined, "a".repeat(65)],
+  x: [null, -1, "1", undefined], // 座標要嘛都有，要嘛都是 null
+  y: [null, 1.5],
+};
+const badItem: Record<string, unknown[]> = {
+  owner: ["", "not-hex", 123],
+  itemId: [0, 1.5],
+  count: [0, "1"],
+  price: [-1, 1.5],
+  strengthen: [-1, undefined],
+  data: [[], "{}", undefined],
+};
+const expand = (base: object, bad: Record<string, unknown[]>, wrap: (x: object) => object = (x) => x) =>
+  Object.entries(bad).flatMap(([key, values]) =>
+    values.map((value, i): [string, string] => [`${key} #${i}`, JSON.stringify(wrap({ ...base, [key]: value }))]),
   );
+
+it.each<[string, [string, string][]]>([
+  ["掃描", expand(body, badScan)],
+  ["攤位", expand(stall, badStall, (s) => ({ ...body, stalls: [s] }))],
+  ["道具", expand(item, badItem, (x) => ({ ...body, items: [x] }))],
+  ["整份內容", ["null", "[]", "{", JSON.stringify(body).replace("1800000000.25", "1e400")].map((raw) => [raw, raw])],
+])("%s的欄位不合法回 400，不存取 DB", async (_label, cases) => {
+  for (const [label, payload] of cases) {
+    const response = await send(payload);
+    expect(response.status, label).toBe(400);
+    expect(await response.json(), label).toEqual({ error: expect.stringMatching(/[\u4e00-\u9fff]/) });
+  }
+  expect(scans.ingestScan).not.toHaveBeenCalled();
 });

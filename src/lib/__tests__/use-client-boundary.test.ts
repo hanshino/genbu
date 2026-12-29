@@ -1,97 +1,61 @@
-import { describe, it, expect } from "vitest";
+import { it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-// Regression guard: Next.js App Router rewrites `"use client"` modules into
-// client-reference proxies. When a Server Component imports a primitive/object
-// constant (or a value re-export) from a `"use client"` file, it receives a
-// function proxy instead of the actual value. Arithmetic/slicing with that
-// proxy silently coerces to NaN/0 and produces subtle runtime bugs.
-//
-// This test enforces the convention: `"use client"` modules expose only
-// React-side APIs (hooks, components, types). All shared constants/helpers
-// that Server Components might import must live in a plain module
-// (e.g. `src/lib/constants/`, `src/lib/queries/`, `src/lib/scoring/`).
+// Server Component 從 "use client" 模組 import 常數時，拿到的是 client reference 代理函式，
+// 不是真的值：拿去計算或切片會默默變成 NaN 或 0。所以 "use client" 模組只能匯出
+// hook、元件與型別，共用常數放在一般模組（例如 src/lib/constants/）。
 
 const SRC = join(process.cwd(), "src");
 
-function walkSourceFiles(dir: string): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === "__tests__" || entry.name === "node_modules") continue;
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walkSourceFiles(full));
-    else if (/\.(ts|tsx)$/.test(entry.name) && !entry.name.endsWith(".d.ts")) out.push(full);
-  }
-  return out;
-}
-
 function hasUseClientDirective(content: string): boolean {
-  const firstNonComment = content
-    .split("\n")
-    .find((l) => l.trim() !== "" && !l.trim().startsWith("//") && !l.trim().startsWith("/*"));
-  return /^\s*["']use client["'];?/.test(firstNonComment ?? "");
+  const first = content.split("\n").find((l) => l.trim() !== "" && !/^\s*\/[/*]/.test(l));
+  return /^\s*["']use client["'];?/.test(first ?? "");
 }
 
-interface Violation {
-  kind: "const" | "let" | "var" | "re-export";
-  name: string;
-}
-
-function findValueExports(content: string): Violation[] {
-  const out: Violation[] = [];
-
-  // `export const X = ...`, `export let X = ...`, `export var X = ...`
-  // Flag unless the RHS is clearly a function expression (arrow or `function`).
-  for (const m of content.matchAll(
+function findValueExports(content: string): string[] {
+  const out: string[] = [];
+  // export const／let／var，右邊不是函式就算違規。
+  for (const [, kind, name, rhs] of content.matchAll(
     /^export\s+(const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::[^=]+)?=\s*(.*)$/gm,
   )) {
-    const [, kind, name, rhs] = m;
     const isFn =
       /^\s*(async\s+)?(\([^)]*\)|[A-Za-z_$][\w$]*)\s*(?::\s*[^=]+?)?=>/.test(rhs) ||
       /^\s*(async\s+)?function\b/.test(rhs);
-    if (!isFn) out.push({ kind: kind as Violation["kind"], name });
+    if (!isFn) out.push(`${kind} ${name}`);
   }
-
-  // `export { X, Y as Z } from "..."` — value re-exports leak through the
-  // same client-reference boundary even if the underlying module is plain.
-  // Skip `export type { ... } from "..."` (type-only, erased at build).
-  // Skip inline `{ type X, ...}` entries (type-only inside a value re-export).
-  for (const m of content.matchAll(/^export\s+(type\s+)?\{([^}]+)\}\s+from\s+["'][^"']+["']/gm)) {
-    if (m[1]) continue;
-    for (const raw of m[2].split(",")) {
-      const entry = raw.trim();
-      if (entry === "" || entry.startsWith("type ")) continue;
-      const name = entry.split(/\s+as\s+/).pop();
-      if (name) out.push({ kind: "re-export", name });
-    }
+  // export { X } from "..."：轉出的值一樣會變成代理；型別編譯後就消失，不算。
+  for (const [, type, names] of content.matchAll(
+    /^export\s+(type\s+)?\{([^}]+)\}\s+from\s+["'][^"']+["']/gm,
+  )) {
+    if (type) continue;
+    const values = names
+      .split(",")
+      .map((n) => n.trim())
+      .filter((n) => n && !n.startsWith("type "));
+    out.push(...values.map((n) => `re-export ${n}`));
   }
-
   return out;
 }
 
-describe("use-client module boundary discipline", () => {
-  const files = walkSourceFiles(SRC);
+it('"use client" 檔案只匯出 hook、元件與型別', () => {
+  const clientFiles = readdirSync(SRC, { recursive: true, encoding: "utf8" })
+    .filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".d.ts") && !f.includes("__tests__"))
+    .map((file) => ({ file, content: readFileSync(join(SRC, file), "utf8") }))
+    .filter(({ content }) => hasUseClientDirective(content));
+  expect(clientFiles.length).toBeGreaterThan(0);
+  const violations = clientFiles.flatMap(({ file, content }) =>
+    findValueExports(content).map((v) => `${file}: ${v}`),
+  );
+  expect(violations).toEqual([]);
+});
 
-  const clientFiles = files.filter((f) => hasUseClientDirective(readFileSync(f, "utf8")));
-
-  it("finds at least some client modules (sanity check)", () => {
-    expect(clientFiles.length).toBeGreaterThan(0);
-  });
-
-  for (const file of clientFiles) {
-    const rel = file.slice(SRC.length + 1).replaceAll("\\", "/");
-    it(`${rel} exports only hooks/components/types (no value exports)`, () => {
-      const content = readFileSync(file, "utf8");
-      const violations = findValueExports(content);
-      expect(
-        violations,
-        `"use client" file exports non-function values that become client-reference ` +
-          `proxies when imported from Server Components. Move these to a plain ` +
-          `module (e.g. src/lib/constants/). Violations: ${violations
-            .map((v) => `${v.kind} ${v.name}`)
-            .join(", ")}`,
-      ).toEqual([]);
-    });
-  }
+it("規則本身抓得到常數與轉出的值，放過函式與型別", () => {
+  const sample = [
+    "export const SIZE = 3;",
+    "export const useThing = () => 1;",
+    'export { A, type B } from "./x";',
+    'export type { C } from "./y";',
+  ].join("\n");
+  expect(findValueExports(sample)).toEqual(["const SIZE", "re-export A"]);
 });

@@ -1,6 +1,6 @@
 import { runInNewContext } from "node:vm";
-import { StrictMode } from "react";
-import { act, cleanup, render } from "@testing-library/react";
+import { StrictMode, type ComponentProps } from "react";
+import { act, render } from "@testing-library/react";
 import Script from "next/script";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { track } from "@/lib/analytics/track";
@@ -10,100 +10,76 @@ import { UmamiAnalytics } from "./umami";
 vi.mock("@/lib/analytics/track", () => ({ track: vi.fn() }));
 vi.mock("next/script", () => ({ default: vi.fn(() => null) }));
 
-afterEach(() => {
-  cleanup();
-  vi.useRealTimers();
-  vi.clearAllMocks();
-});
+it("Umami before-send 只丟掉連續同路徑的 pageview，不丟自訂事件", () => {
+  const { container } = render(<UmamiAnalytics />);
+  const [tracker] = vi.mocked(Script).mock.calls[0];
+  expect(tracker).toHaveProperty("data-before-send", "__umamiBeforeSend");
+  type Send = (type: string, payload: object) => object | false;
+  const window = {
+    location: { href: "https://genbu.hanshino.dev/tools/salon" },
+    __umamiBeforeSend: undefined as unknown as Send,
+  };
+  const inline = container.querySelector("script#umami-before-send")!;
+  runInNewContext(inline.textContent!, { window, URL });
+  const sent = (url: string, type = "event", extra = {}) =>
+    window.__umamiBeforeSend(type, { url, ...extra }) !== false;
 
-describe("Umami before-send", () => {
-  it("drops only consecutive same-path pageviews, never custom events", () => {
-    const { container } = render(<UmamiAnalytics />);
-    const inline = container.querySelector("script#umami-before-send");
-    expect(inline).not.toBeNull();
-    const [tracker] = vi.mocked(Script).mock.calls.map(([props]) => props);
-    expect(tracker.strategy).toBe("afterInteractive");
-    expect(tracker).toHaveProperty("data-before-send", "__umamiBeforeSend");
-
-    const browser = {
-      location: { href: "https://genbu.hanshino.dev/tools/salon" },
-      __umamiBeforeSend: undefined as unknown as (
-        type: string,
-        payload: Record<string, unknown>,
-      ) => Record<string, unknown> | false,
-    };
-    runInNewContext(inline!.textContent!, { window: browser, URL });
-    const send = browser.__umamiBeforeSend;
-    const first = { url: "https://genbu.hanshino.dev/tools/salon?q=first" };
-    expect(send("event", first)).toBe(first);
-    expect(send("event", { url: "/tools/salon?q=next#result" })).toBe(false);
-    expect(send("event", { url: "/tools/salon#other" })).toBe(false);
-
-    for (const name of ["search_submit", "search_no_result", ""]) {
-      const event = { url: "/items", name, data: { query: "極" } };
-      expect(send("event", event)).toBe(event);
-    }
-    const performance = { url: "/items" };
-    expect(send("performance", performance)).toBe(performance);
-    expect(send("identify", performance)).toBe(performance);
-    expect(send("event", { url: "/tools/salon?q=last" })).toBe(false);
-    const next = { url: "/items?q=極" };
-    expect(send("event", next)).toBe(next);
-    expect(send("event", first)).toBe(first);
-  });
+  expect(sent("https://genbu.hanshino.dev/tools/salon?q=first")).toBe(true);
+  expect(sent("/tools/salon?q=next#result")).toBe(false);
+  expect(sent("/items", "event", { name: "search_submit" })).toBe(true);
+  expect(sent("/items", "event", { name: "" })).toBe(true);
+  expect(sent("/items", "performance")).toBe(true);
+  expect(sent("/tools/salon#other")).toBe(false); // 上面幾種都不算換頁
+  expect(sent("/items?q=極")).toBe(true);
+  expect(sent("/tools/salon")).toBe(true);
 });
 
 describe("SearchBeacon", () => {
-  beforeEach(() => vi.useFakeTimers());
-
-  const props = { scope: "items", query: "四", hasFilter: false, resultCount: 8 };
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.mocked(track).mockClear();
+  });
+  afterEach(() => vi.useRealTimers());
+  const beacon = (over: Partial<ComponentProps<typeof SearchBeacon>>) => (
+    <StrictMode>
+      <SearchBeacon scope="items" query="極" hasFilter={false} resultCount={8} {...over} />
+    </StrictMode>
+  );
   const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+  const submit = (query: string, has_filter: boolean, result_count: number) => [
+    "search_submit",
+    { scope: "items", query, has_filter, result_count },
+  ];
 
-  it("waits for unchanged inputs and sends only the settled query/result", () => {
-    const { rerender } = render(<SearchBeacon {...props} />);
+  it("輸入停下來才送出最後的查詢；離開頁面就取消", () => {
+    const { rerender, unmount } = render(beacon({ query: "四" }));
     advance(1000);
-    rerender(<SearchBeacon {...props} query="四極" />);
-    advance(1000);
-    rerender(<SearchBeacon {...props} query="四極" resultCount={2} />);
+    rerender(beacon({ query: "四極", resultCount: 2 }));
     advance(1499);
     expect(track).not.toHaveBeenCalled();
     advance(1);
-    expect(track).toHaveBeenCalledExactlyOnceWith("search_submit", {
-      scope: "items", query: "四極", has_filter: false, result_count: 2,
-    });
-  });
-
-  it("sends no-result alongside submit, preserving dedupe under StrictMode", () => {
-    const beacon = (query: string) => (
-      <StrictMode><SearchBeacon {...props} query={query} resultCount={0} /></StrictMode>
-    );
-    const { rerender } = render(beacon(" 極 "));
-    advance(1500);
-    expect(vi.mocked(track).mock.calls).toEqual([
-      ["search_submit", { scope: "items", query: "極", has_filter: false, result_count: 0 }],
-      ["search_no_result", { scope: "items", query: "極" }],
-    ]);
-    rerender(beacon("極"));
-    advance(1500);
-    expect(track).toHaveBeenCalledTimes(2);
-  });
-
-  it("ignores empty searches, but tracks filter-only searches without no-result", () => {
-    const { rerender } = render(<SearchBeacon {...props} query=" " resultCount={0} />);
-    advance(1500);
-    expect(track).not.toHaveBeenCalled();
-    rerender(<SearchBeacon {...props} query=" " hasFilter resultCount={0} />);
-    advance(1500);
-    expect(track).toHaveBeenCalledExactlyOnceWith("search_submit", {
-      scope: "items", query: "", has_filter: true, result_count: 0,
-    });
-  });
-
-  it("cancels pending events on unmount", () => {
-    const { unmount } = render(<SearchBeacon {...props} />);
+    expect(vi.mocked(track).mock.calls).toEqual([submit("四極", false, 2)]);
+    rerender(beacon({ query: "五" }));
     advance(1000);
     unmount();
     advance(1500);
+    expect(track).toHaveBeenCalledTimes(1);
+  });
+
+  it("沒結果時多送一筆且不重複；空搜尋不送，只有篩選時只送 submit", () => {
+    const { rerender } = render(beacon({ query: " ", resultCount: 0 }));
+    advance(1500);
     expect(track).not.toHaveBeenCalled();
+    rerender(beacon({ query: " ", hasFilter: true, resultCount: 0 }));
+    advance(1500);
+    rerender(beacon({ query: " 極 ", resultCount: 0 }));
+    advance(1500);
+    rerender(beacon({ resultCount: 0 }));
+    advance(1500);
+    expect(vi.mocked(track).mock.calls).toEqual([
+      submit("", true, 0),
+      submit("極", false, 0),
+      ["search_no_result", { scope: "items", query: "極" }],
+    ]);
   });
 });

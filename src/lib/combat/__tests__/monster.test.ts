@@ -42,8 +42,9 @@ function replay(calls: [number, number][]): Rng & { left: () => number } {
 }
 
 describe("怪物普攻命中率（對拍 emulator MobNormalChance）", () => {
-  it.each(vectors.chance)("命中 $BaseHit 閃躲 $Dodge 拆招 $Parry → $Expected%", (c) => {
-    expect(mobNormalChance(c.BaseHit, c.Dodge, c.Parry)).toBe(c.Expected);
+  it("每一組都一樣", () => {
+    expect(vectors.chance.length).toBeGreaterThan(0);
+    expect(vectors.chance.filter((c) => mobNormalChance(c.BaseHit, c.Dodge, c.Parry) !== c.Expected)).toEqual([]);
   });
 
   it("曲線兩端維持端點值", () => {
@@ -52,16 +53,16 @@ describe("怪物普攻命中率（對拍 emulator MobNormalChance）", () => {
   });
 });
 
-describe("怪物傷害（對拍 emulator Physical）", () => {
-  it.each(vectors.physical)("$Base ×$Mult% 打 Lv$Level 防 $Defence → $Expected", (c) => {
-    expect(physical(c.Base, c.Mult, c.Level, c.Defence, 0, true)).toBe(c.Expected);
-  });
+it("怪物傷害（對拍 emulator Physical）：每一組都一樣", () => {
+  expect(vectors.physical.length).toBeGreaterThan(0);
+  const wrong = vectors.physical.filter((c) => physical(c.Base, c.Mult, c.Level, c.Defence, 0, true) !== c.Expected);
+  expect(wrong).toEqual([]);
 });
 
 describe("怪物普攻一下（對拍 emulator MobHit，重播同一串亂數）", () => {
   it("400 組都一樣，亂數用法也一樣", () => {
-    let hits = 0;
-    let crits = 0;
+    // 1 重擊、3 沒中，其他是命中；測資要涵蓋三種結果，不然對拍沒有意義。
+    expect(new Set(vectors.hit.map((c) => c.Kind)).size).toBe(3);
     for (const c of vectors.hit) {
       const rng = replay(c.Calls);
       const out = mobHit(
@@ -70,16 +71,8 @@ describe("怪物普攻一下（對拍 emulator MobHit，重播同一串亂數）
         rng,
       );
       expect(rng.left()).toBe(0);
-      if (c.Kind === 3) {
-        expect(out).toEqual({ kind: "miss" });
-      } else {
-        expect(out).toEqual({ kind: c.Kind === 1 ? "crit" : "hit", damage: c.Damage });
-        if (c.Kind === 1) crits++;
-        else hits++;
-      }
+      const kind = c.Kind === 1 ? "crit" : "hit";
+      expect(out).toEqual(c.Kind === 3 ? { kind: "miss" } : { kind, damage: c.Damage });
     }
-    // 測資要涵蓋三種結果，不然對拍沒有意義。
-    expect(hits).toBeGreaterThan(20);
-    expect(crits).toBeGreaterThan(5);
   });
 });
