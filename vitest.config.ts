@@ -8,6 +8,8 @@ export default defineConfig({
     globals: true,
     // 整庫掃描的測試在電腦忙的時候會超過預設的 5 秒。
     testTimeout: 20_000,
+    // Node 25 起內建的 localStorage 會蓋掉 jsdom 的（沒給檔案時是 undefined）。
+    execArgv: ["--no-experimental-webstorage"],
     env: {
       // session-token.ts throws at module load without this; other test
       // files never import it so this is a no-op for them.
