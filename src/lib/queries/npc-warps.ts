@@ -79,7 +79,7 @@ function conditionText(
   return UNKNOWN;
 }
 
-/** 去掉重複：等級下限取最高的，同一個任務已經寫了狀態就不再寫「看進度」，看不懂的放最後一次。 */
+/** 去掉重複：等級下限取最高的，同一個任務寫了「進行中」就不再寫「還沒完成」或「看進度」，看不懂的放最後一次。 */
 export function tidyConditions(texts: string[]): string[] {
   const minLevel = Math.max(...texts.map((t) => Number(/^Lv (\d+) 以上$/.exec(t)?.[1] ?? 0)));
   const kept = [...new Set(texts)].filter((t) => {
@@ -87,7 +87,9 @@ export function tidyConditions(texts: string[]): string[] {
     const level = /^Lv (\d+) 以上$/.exec(t);
     if (level) return Number(level[1]) === minLevel;
     const progress = /^看任務(「.+」)的進度$/.exec(t);
-    return !progress || !texts.some((o) => o !== t && o.includes(`任務${progress[1]}`));
+    if (progress) return !texts.some((o) => o !== t && o.includes(`任務${progress[1]}`));
+    const unfinished = /^還沒完成(任務「.+」)$/.exec(t);
+    return !unfinished || !texts.includes(`${unfinished[1]}進行中`);
   });
   return texts.includes(UNKNOWN) ? [...kept, UNKNOWN] : kept;
 }

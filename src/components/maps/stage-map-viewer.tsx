@@ -675,7 +675,7 @@ export function StageMapViewer({
         {monstersE.some((e) => e.monster?.highHp) &&
           "標「菁英」的怪，HP 是本圖其他怪物中位數的 10 倍以上，只是數字比較，不是遊戲裡的首領設定。"}
         預設入口與登出點是遊戲設定的預設落點，不是完整的傳送路線。
-        {portalsE.length > 0 && "傳點是踩上去就觸發的地圖傳送；透過 NPC 對話的傳送不在其中。"}
+        {portalsE.length > 0 && "傳點是踩上去就觸發的地圖傳送；跟 NPC 對話的傳送另外列。"}
       </span>
     </p>
   );
