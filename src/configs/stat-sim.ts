@@ -81,6 +81,12 @@ export const LEVEL_POINT_SEGMENTS = [
   { from: 1, slope: 2, offset: 4 },
 ] as const;
 
+/**
+ * 不含裝備的單項屬性上限：140 級以下 99，141 級起 ⌊等級 × 0.8⌋。
+ * 0.8 倍由玩家數據驗證（158 級 126、160 級 128、175 級 140）；99 與 141 這個分界是玩家整理的。
+ */
+export const attributeCap = (level: number): number => (level <= 140 ? 99 : Math.floor((level * 4) / 5));
+
 /** 索引 = 轉生等級 − 100，依 §9 逐筆列出，不以近似公式取代。 */
 export const REBIRTH_REWARDS = [
   10, 11, 11, 12, 12, 13, 14, 14, 15, 15, 16,

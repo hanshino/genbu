@@ -3,7 +3,7 @@
  * 傷害與命中公式都在 src/lib/combat/damage.ts，這裡只負責把面板接過去。
  */
 import { attributeTier, floorStat, innerAttack, meleeAttack, SECTS } from "@/configs/stat-sim";
-import { expectedDamage, hpCost, type Attacker, type SkillLike, type TargetLike } from "@/lib/combat/damage";
+import { expectedDamage, floorDiv, hpCost, landChance, type Attacker, type SkillLike, type TargetLike } from "@/lib/combat/damage";
 import type { SectId } from "@/lib/types/stat-sim";
 
 // ---------------------------------------------------------------------------
@@ -127,6 +127,38 @@ export interface ScoreSkill extends SkillLike {
 /** 主力招一次施放的期望傷害（含命中；武器 roll 視為均勻分布，取高低兩端的平均）。 */
 export function expectedSkillDamage(a: Attacker, t: TargetLike, skill: ScoreSkill, panel: Panel): number {
   return expectedDamage({ ...a, spent: hpCost(skill, panel.hpMax) }, t, skill);
+}
+
+/** 影分身的狀態參數（status.param1..3）。 */
+export interface ShadowClone {
+  /** 第一段傷害的 %。 */
+  pct: number;
+  /** 乘上身法基數的固定傷害。 */
+  mult: number;
+  /** 觸發機率 %。 */
+  chance: number;
+}
+
+/**
+ * 影分身的身法基數。由官方服身法 148–186 的實測擬合（148／150 → 45、154–161 → 46、171 → 47、186 → 48），
+ * 範圍外是照同一條線推的。
+ */
+export function shadowBase(agi: number): number {
+  return floorDiv(agi + 11, 15) + 35;
+}
+
+/**
+ * 影分身打的那一下：⌊pct % × 第一段⌋ + mult × 身法基數，不再扣防禦。第一段是普攻或重擊都一樣算。
+ * 實測（身法 186、參數 2 = 150）：0.9017 × 第一段 + 7192.5。
+ */
+export function shadowDamage(first: number, shadow: ShadowClone, agi: number): number {
+  return floorDiv(shadow.pct * first, 100) + shadow.mult * shadowBase(agi);
+}
+
+/** 影分身每次揮擊平均多打的傷害：打中（含重擊）才會觸發。 */
+export function expectedShadowDamage(a: Attacker, t: TargetLike, shadow: ShadowClone): number {
+  const fixed = (landChance(a, t) / 100) * shadow.mult * shadowBase(a.agi);
+  return (shadow.chance / 100) * ((shadow.pct / 100) * expectedDamage(a, t, null) + fixed);
 }
 
 /** 普攻一下的期望傷害：先擲重擊（必中、2 倍），沒重擊才擲命中曲線。 */

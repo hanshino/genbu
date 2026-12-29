@@ -1,7 +1,7 @@
 import { getDb } from "@/lib/db";
 import { isPlaceholderItemName } from "@/lib/placeholder-data";
 import { RANKING_ITEM_COLUMNS, type RankingItem } from "@/lib/ranking-payload";
-import type { ScoreSkillDef } from "@/lib/combat-score/builds";
+import type { ScoreSkillDef, ShadowCloneDef } from "@/lib/combat-score/builds";
 import type { MonsterStats } from "@/lib/combat-score/reference";
 import { itemColumnExpr } from "./items";
 import { SURE_HIT_SQL } from "./stat-sim";
@@ -58,6 +58,17 @@ export function getScoreSkills(): ScoreSkillDef[] {
     if (reqs.length === 1) skills.get(id)!.upgradesFrom = reqs[0];
   }
   return [...skills.values()];
+}
+
+/** 影分身（271）與它的進階幻影分身（801）每一級的狀態參數；有學習等級的才列。 */
+export function getShadowClones(): ShadowCloneDef[] {
+  const rows = getDb().prepare(`
+    SELECT m.name, m.level, l.char_level AS learnLevel, s.param1 AS pct, s.param2 AS mult, s.param3 AS chance
+    FROM magic m JOIN status s ON s.id = m.extra_status
+    JOIN magic_learn l ON l.magic_id = m.id AND l.level = m.level AND l.char_level IS NOT NULL
+    WHERE m.id IN (271, 801) ORDER BY l.char_level
+  `).all() as Array<{ name: string; level: number; learnLevel: number; pct: number; mult: number; chance: number }>;
+  return rows.map(({ pct, mult, chance, ...row }) => ({ ...row, shadow: { pct, mult, chance } }));
 }
 
 /** 怪物（npc.is_monster = 1）的等級、防禦、護勁、閃躲。 */

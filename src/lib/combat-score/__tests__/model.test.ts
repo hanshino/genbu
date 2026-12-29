@@ -3,8 +3,11 @@ import type { TargetLike } from "@/lib/combat/damage";
 import {
   attackerOf,
   expectedNormalDamage,
+  expectedShadowDamage,
   expectedSkillDamage,
   panelOf,
+  shadowBase,
+  shadowDamage,
   type Attributes,
   type ScoreSkill,
 } from "../model";
@@ -51,4 +54,25 @@ it("面板：命中、重擊公式；手甲的物攻看技巧不看外功", () =
   const bow = (str: number) => panelOf(4096, 200, alloc({ str, dex: 100 }), {}, "BOW").atk;
   expect(bow(100)).toBe(bow(0));
   expect(bow(0)).toBeGreaterThan(0);
+});
+
+describe("影分身", () => {
+  const lv5 = { pct: 90, mult: 150, chance: 85 }; // 幻影分身 Lv5
+
+  it("官方服實測：身法基數與每一下的傷害（身法 186 擬合為 0.9017 × 第一段 + 7192.5，殘差 ≤ 0.5）", () => {
+    expect([148, 150, 154, 160, 161, 171, 186].map(shadowBase)).toEqual([45, 45, 46, 46, 46, 47, 48]);
+    expect(shadowDamage(3999, lv5, 186)).toBe(10799);
+    expect(shadowDamage(1842, lv5, 150)).toBe(8407);
+    for (const first of [3900, 4300, 4700]) {
+      expect(Math.abs(shadowDamage(first, lv5, 186) - (0.9017 * first + 7192.5))).toBeLessThan(1.5);
+    }
+  });
+
+  it("期望值：打中（含重擊）才觸發，身法和傷害都會放大", () => {
+    const t: TargetLike = { level: 200, extraDef: 0, magicDef: 0, baseDodge: 1000 };
+    const a = { ...attackerOf(panelOf(8, 200, alloc({ agi: 186 }), {}, "GREAT_SWORD"), { type: "GREAT_SWORD", min: 0, max: 0, pmin: 0, pmax: 0 }), atk: 4000, crit: 50 };
+    // 命中 = 閃躲：打中 50 + 50 × 84% = 92%；第一段期望 0.5 × 8000 + 0.42 × 4000 = 5680
+    expect(expectedShadowDamage({ ...a, hit: 1000 }, t, lv5)).toBeCloseTo(0.85 * (0.9 * 5680 + 0.92 * 7200));
+    expect(expectedShadowDamage({ ...a, hit: 1000, agi: 201 }, t, lv5)).toBeGreaterThan(expectedShadowDamage({ ...a, hit: 1000 }, t, lv5));
+  });
 });

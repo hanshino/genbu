@@ -25,10 +25,10 @@ import {
   type Loadout,
   type ScoreContext,
 } from "./reference";
-import { getEquipment, getMonsterStats, getScoreSkills } from "@/lib/queries/combat-score";
+import { getEquipment, getMonsterStats, getScoreSkills, getShadowClones } from "@/lib/queries/combat-score";
 import { getItemRandsByIds, getTopUpOrnamentIds } from "@/lib/queries/items";
 import { groupRandsByItemId } from "@/lib/scoring/pool";
-import type { ScoreSkillDef } from "./builds";
+import type { ScoreSkillDef, ShadowCloneDef } from "./builds";
 import type { MonsterStats } from "./reference";
 
 export * from "./ranking-shared";
@@ -52,7 +52,7 @@ interface Prepared {
   targetBand: { minLevel: number; maxLevel: number; baseDodge: number };
 }
 
-let shared: { skills: ScoreSkillDef[]; monsters: MonsterStats[] } | null = null;
+let shared: { skills: ScoreSkillDef[]; shadows: ShadowCloneDef[]; monsters: MonsterStats[] } | null = null;
 const prepared = new Map<string, Prepared>();
 const MAX_PREPARED = 80;
 
@@ -60,10 +60,10 @@ function prepare(build: BuildDef, level: number): Prepared {
   const key = `${build.id}:${level}`;
   const hit = prepared.get(key);
   if (hit) return hit;
-  shared ??= { skills: getScoreSkills(), monsters: getMonsterStats() };
+  shared ??= { skills: getScoreSkills(), shadows: getShadowClones(), monsters: getMonsterStats() };
   const target = referenceTarget(shared.monsters, level);
-  // 預設假設打得中（閃躲當 0）：命中超過閃躲沒用，所以命中不給分；代表怪的閃躲只拿來算「需要多少命中」。
-  const ctx = makeContext(build, level, { ...target, baseDodge: 0 }, shared.skills);
+  // 假設命中剛好夠：命中超過需求沒用，所以不給分；代表怪的閃躲只拿來算「需要多少命中」。
+  const ctx = makeContext(build, level, target, shared.skills, { enoughHit: true, shadows: shared.shadows });
   const candidates: Record<string, GearItem[]> = {};
   for (const spec of slotsFor(build.weaponType)) {
     const items = getEquipment(spec.type, spec.slots, level);
@@ -146,6 +146,8 @@ export function computeCombatRanking(build: BuildDef, level: number, slotKey: Co
     },
     reference: {
       skill: ref.skill,
+      shadow: ctx.shadow ? `${ctx.shadow.name} Lv${ctx.shadow.level}` : null,
+      alloc: ctx.alloc,
       damage: ref.damage,
       panel: summary(ctx, reference),
       hitNeed,

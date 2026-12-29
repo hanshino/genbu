@@ -6,7 +6,7 @@
  * 讀 genbu 根目錄的 tthol.sqlite（唯讀）。另外寫一份同名 .json 給後續分析。
  */
 import { writeFileSync } from "node:fs";
-import { BUILD_CATEGORIES, BUILDS, CATEGORY_DEFAULT_BUILD, candidateSkills, type BuildDef } from "@/lib/combat-score/builds";
+import { allocAt, BUILD_CATEGORIES, BUILDS, CATEGORY_DEFAULT_BUILD, candidateSkills, type BuildDef } from "@/lib/combat-score/builds";
 import {
   makeContext,
   referenceLoadout,
@@ -18,7 +18,7 @@ import {
   type GearItem,
 } from "@/lib/combat-score/reference";
 import { scoreSlot } from "@/lib/combat-score/score";
-import { getEquipment, getMonsterStats, getScoreSkills } from "@/lib/queries/combat-score";
+import { getEquipment, getMonsterStats, getScoreSkills, getShadowClones } from "@/lib/queries/combat-score";
 import { getItemRandsByIds } from "@/lib/queries/items";
 import { groupRandsByItemId } from "@/lib/scoring/pool";
 import { getPresetById } from "@/lib/scoring/presets";
@@ -59,13 +59,10 @@ const TOP = 30;
 const skills = getScoreSkills();
 const target = referenceTarget(getMonsterStats(), level);
 /**
- * 預設假設打得中目標（閃躲當 0）：命中超過閃躲沒有用，所以預設不給命中分數。
- * 不這樣做的話，沒有被動的參考角色有好幾個流派命中到不了代表怪的門檻，傷害整個是 0，排名沒有意義。
- * 代表怪的閃躲只拿來列「需要多少命中」；介面的目標怪選項選了真的怪才把命中曲線算進去。
+ * 假設命中剛好夠打代表怪（ScoreContext.enoughHit）：不然沒有被動的參考角色有好幾個流派打不中代表怪，傷害整個是 0。
+ * 被動都不算（使用者 2026-12-05）：經脈練滿會讓重擊封頂、命中遠超門檻，不是一般 Lv200 玩家的樣子。
  */
-const scoringTarget = { ...target, baseDodge: 0 };
-/** 被動都不算（使用者 2026-12-05）：經脈練滿會讓重擊封頂、命中遠超門檻，不是一般 Lv200 玩家的樣子。 */
-const passive = {};
+const shadows = getShadowClones();
 
 const rawCache = new Map<string, { items: RankingItem[]; rands: Map<number, ItemRand[]> }>();
 function raw(type: string, slots: readonly string[]) {
@@ -105,7 +102,7 @@ interface BuildResult {
 
 const results: BuildResult[] = [];
 for (const build of BUILDS) {
-  const ctx = makeContext(build, level, scoringTarget, skills, passive);
+  const ctx = makeContext(build, level, target, skills, { enoughHit: true, shadows });
   const candidates = candidatesFor(build);
   const reference = referenceLoadout(ctx, candidates);
   const ref = evaluate(ctx, reference);
@@ -186,7 +183,7 @@ th{background:#f4f4f4}.num{text-align:right;font-variant-numeric:tabular-nums}.n
 html.push(`<h1>戰鬥評分差異表（參考等級 Lv${level}）</h1>`);
 html.push(`<p>代表怪（Lv${level - 9}～${level} 中位數）：防禦 ${target.extraDef}、護勁 ${target.magicDef}、閃躲 ${target.baseDodge}。
 分數 = 參考角色該部位穿這件比空著，每下期望傷害的提升，佔整套參考裝備傷害的比例。
-預設假設打得中（命中超過閃躲沒有用，所以命中不給分）；「打代表怪需要的命中」一欄列出差多少。
+假設命中剛好夠（再高沒有用，所以命中不給分）；「打代表怪需要的命中」一欄列出差多少。
 「舊排名」是同一類對照的舊配方在同一裝備池的名次；底色標出新前 ${TOP} 名裡、舊配方不在前 ${TOP} 名的。</p>`);
 
 // 流派總覽
@@ -194,7 +191,7 @@ html.push(`<p>參考角色只算配點加裝備，收藏、經脈、成就等被
 html.push(`<h2>流派總覽</h2><table><tr><th>類型</th><th>流派</th><th>參考配點</th><th>候選主力招</th><th>參考裝備下的主力招</th><th class="num">每下期望傷害</th><th class="num">物攻</th><th class="num">內勁</th><th class="num">命中</th><th class="num">打代表怪需要的命中</th><th class="num">重擊</th><th class="num">體力</th></tr>`);
 for (const r of results) {
   const cat = BUILD_CATEGORIES.find((c) => c.id === r.build.category)!.label;
-  const alloc = Object.entries(r.build.alloc).filter(([, v]) => v > 1).map(([k, v]) => `${{ str: "外", pow: "內", vit: "根", agi: "身", dex: "技", wis: "玄" }[k]}${v}`).join(" ");
+  const alloc = Object.entries(allocAt(r.build, level)).filter(([, v]) => v > 1).map(([k, v]) => `${{ str: "外", pow: "內", vit: "根", agi: "身", dex: "技", wis: "玄" }[k]}${v}`).join(" ");
   html.push(`<tr><td>${cat}</td><td>${esc(r.build.label)}</td><td>${alloc}</td><td>${esc(r.skills.join("、") || "普攻")}</td><td>${esc(r.mainSkill ?? "普攻")}</td><td class="num">${Math.round(r.referenceDamage).toLocaleString()}</td>${(["atk", "matk", "hit"] as const).map((k) => `<td class="num">${Math.floor(r.panel[k]).toLocaleString()}</td>`).join("")}<td class="num">${r.hitNeed.toLocaleString()}</td>${(["crit", "hpMax"] as const).map((k) => `<td class="num">${Math.floor(r.panel[k]).toLocaleString()}</td>`).join("")}</tr>`);
 }
 html.push(`</table>`);

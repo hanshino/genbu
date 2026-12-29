@@ -6,8 +6,10 @@
  * 參考配點來自 emulator 線上 Lv200 角色的中位數（2026-12-05 唯讀查詢），單屬上限 ⌊0.8·Lv⌋ = 160。
  * 收攏成 8 類（純外、玄外、純內、玄內、爆刀、身法拳刃、手甲、根骨），依傷害吃哪些屬性分。
  */
+import { attributeCap, REBIRTH_REWARDS } from "@/configs/stat-sim";
+import { levelPoints, nextCost } from "@/lib/stat-sim";
 import type { SectId } from "@/lib/types/stat-sim";
-import type { Attributes, ScoreSkill } from "./model";
+import { ATTRIBUTE_KEYS, type Attributes, type ScoreSkill, type ShadowClone } from "./model";
 
 export const BUILD_CATEGORIES = [
   { id: "str", label: "純外" },
@@ -51,6 +53,7 @@ export interface BuildDef {
   /** 不分門派的流派（棍法、拳刃、手甲、天師拂塵）。 */
   anySect?: boolean;
   weaponType: string;
+  /** Lv200 的配點；其他等級用 allocAt 縮放。 */
   alloc: Attributes;
   /** null = 普攻流。 */
   skills: SkillSelector | null;
@@ -127,6 +130,56 @@ export const CATEGORY_DEFAULT_BUILD: Record<BuildCategory, string> = {
 
 export function getBuild(id: string): BuildDef | undefined {
   return BUILDS.find((b) => b.id === id);
+}
+
+/** 參考角色的轉生點數：Lv140 以下當沒轉生，Lv141 起當四轉都在 140 級轉（4 × 35）。 */
+export function assumedRebirthPoints(level: number): number {
+  return level <= 140 ? 0 : 4 * REBIRTH_REWARDS[REBIRTH_REWARDS.length - 1];
+}
+
+const costOf = (v: number): number => {
+  let sum = 0;
+  for (let x = 1; x < v; x++) sum += nextCost(x);
+  return sum;
+};
+
+/**
+ * 流派在角色等級 level 的配點：可用點數（升級 + 假設的轉生）照 Lv200 配點的花費比例一點一點分，
+ * 每項不超過該等級的上限，到頂後多的點數給其他有配的屬性。點數足夠時就是 Lv200 那組。
+ */
+export function allocAt(build: Pick<BuildDef, "alloc">, level: number): Attributes {
+  const cap = attributeCap(level);
+  const share = Object.fromEntries(ATTRIBUTE_KEYS.map((k) => [k, costOf(build.alloc[k])])) as unknown as Attributes;
+  const total = ATTRIBUTE_KEYS.reduce((sum, k) => sum + share[k], 0);
+  let left = Math.min(total, levelPoints(level) + assumedRebirthPoints(level));
+  const out = a({});
+  const spent = a({ str: 0, pow: 0, vit: 0, agi: 0, dex: 0, wis: 0 });
+  for (;;) {
+    let pick: keyof Attributes | null = null;
+    for (const k of ATTRIBUTE_KEYS) {
+      if (share[k] === 0 || out[k] >= cap || nextCost(out[k]) > left) continue;
+      if (pick === null || spent[k] / share[k] < spent[pick] / share[pick]) pick = k;
+    }
+    if (pick === null) return out;
+    const cost = nextCost(out[pick]);
+    out[pick] += 1;
+    spent[pick] += cost;
+    left -= cost;
+  }
+}
+
+/** 影分身系列（影分身、幻影分身）的一級：爆刀流的增益，普攻打中時有機率多打一下。 */
+export interface ShadowCloneDef {
+  name: string;
+  level: number;
+  learnLevel: number;
+  shadow: ShadowClone;
+}
+
+/** 角色等級 level 學得到的最高一級影分身（高階的招蓋過低階）；學不到為 null。 */
+export function shadowCloneAt(defs: readonly ShadowCloneDef[], level: number): ShadowCloneDef | null {
+  const usable = defs.filter((d) => d.learnLevel <= level);
+  return usable.reduce<ShadowCloneDef | null>((best, d) => (!best || d.learnLevel > best.learnLevel ? d : best), null);
 }
 
 /** 角色等級 level 學得到的最高等級；學不到為 0。 */

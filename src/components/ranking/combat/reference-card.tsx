@@ -86,11 +86,14 @@ export function ReferenceCard({ ranking, build, iconMap, className, showTitle = 
       <div className="mt-4 border-t border-border/60 pt-3">
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="text-xs text-muted-foreground">穿上這套</h3>
-          <span className="text-right text-xs text-muted-foreground">{allocText(build.alloc)}</span>
+          <span className="text-right text-xs text-muted-foreground">{allocText(reference.alloc)}</span>
         </div>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+          配點是 Lv{ranking.level} 點得到的：{ranking.level <= 140 ? "當作還沒轉生" : "當作四轉，多 140 點"}。
+        </p>
         <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
           <dt className="text-muted-foreground">主力</dt>
-          <dd className="text-right">{reference.skill ?? "普攻"}</dd>
+          <dd className="text-right">{reference.skill ?? (reference.shadow ? `普攻＋${reference.shadow}` : "普攻")}</dd>
           <dt className="text-muted-foreground">物攻</dt>
           <dd className="text-right font-mono tabular-nums">{fmt(panel.atk)}</dd>
           <dt className="text-muted-foreground">內勁</dt>

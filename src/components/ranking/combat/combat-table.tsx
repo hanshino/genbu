@@ -315,7 +315,7 @@ function WhyPanel({
   const notes: string[] = [];
   if ((row.stats.hit ?? 0) > 0) {
     notes.push(
-      `命中不加分：預設打得中。${custom ? `用${base!.name}時` : "建議配置"}命中 ${fmt(hitPanel.hit)}，打這級怪要 ${fmt(ranking.reference.hitNeed)}。`,
+      `命中不加分：假設剛好夠打這級怪。${custom ? `用${base!.name}時` : "建議配置"}命中 ${fmt(hitPanel.hit)}，打這級怪要 ${fmt(ranking.reference.hitNeed)}。`,
     );
   }
   if ((row.stats.critical ?? 0) > 0 && build.skills) notes.push("重擊只影響普攻，技能流不加分。");
