@@ -34,6 +34,8 @@ const STATIC_ROUTES: Array<{
   { path: "/training-spots", changeFrequency: "weekly", priority: 0.6, data: true },
   { path: "/guides", changeFrequency: "weekly", priority: 0.7 },
   { path: "/guides/dungeons", changeFrequency: "weekly", priority: 0.7 },
+  { path: "/daily", changeFrequency: "weekly", priority: 0.7, data: true },
+  { path: "/quiz", changeFrequency: "monthly", priority: 0.7 },
   { path: "/tools", changeFrequency: "monthly", priority: 0.6 },
   { path: "/tools/stat-sim", changeFrequency: "monthly", priority: 0.6 },
   { path: "/tools/meridian", changeFrequency: "monthly", priority: 0.6 },

@@ -166,6 +166,7 @@ components:
 **Character:** 宋體標題帶書卷氣但字重夠（500/700），黑體負責所有可掃讀的資料，等寬數字讓屬性欄位上下對齊。
 
 ### Hierarchy
+- **Day**（700，5.5rem，手機 3.75rem）：只用在「每日與活動」的星期大字，一頁一個。
 - **Display**（700，1.875rem，`text-3xl`）：頁面 h1，例如道具名、頁標題。
 - **Headline**（700，1.5rem → md 1.875rem）：區塊大標。
 - **Title**（600，1rem）：卡片標題、側欄小標，仍用宋體。
@@ -243,6 +244,7 @@ components:
 - **Do** 用 shadcn 元件（`src/components/ui/`）與 lucide-react 圖示組 UI，hand-roll 時沿用 `rounded-md`/`rounded-lg`、`border-border/60`、`bg-card`、`text-muted-foreground`、`hover:bg-muted/50`。
 - **Do** 每個新表面同時檢查亮色「宣紙」與暗色「玄」兩個主題。
 - **Do** 對要比較的數字使用 `tabular-nums`。
+- **Do** 場景圖用遊戲地圖裁出的真實畫面（`public/events/`），暗色主題降到 82% 亮度。
 - **Do** 圖表配色依序取 `chart-1`～`chart-5`。
 
 ### Don't:

@@ -50,6 +50,8 @@ npm run typecheck # tsc --noEmit
 - 禮盒推出年份：`src/data/box-years.json`，也由 `npm run sync:boxes` 產生（來源是官方公告日期）；查不到就不顯示，不要用編號推估
 - 排行榜的取得標籤（商城、成就商店、兌換、掉落…）由 `src/lib/queries/obtain.ts` 從客戶端資料推出來：兌換、合成要連材料都拿得到才算。客戶端沒記、但實際拿得到的來源寫在該檔的 `KNOWN_*`
 - 有煉化次數（`compound_number > 0`）的中飾是儲值活動名次獎勵：排行預設不列（`topup=1` 才列），建議配置也不挑。左飾、右飾不適用
+- 活動時間、每日副本清單是人工整理的：`src/lib/event-schedule.ts`（改了要更新 `SCHEDULE_CHECKED_ON`）、`src/lib/daily-dungeons.ts`；`/daily` 的場景圖由 `scripts/event-scenes/build.mjs` 產生
+- 猜謎題庫 `src/data/quiz-bank.json`：有 `o`（其他選項）的才是官方服近期實際出過、確認過答案的題目
 - 市集擺攤掃描資料（tthol-headless 的 `market.db`）的結構與讀法見 `docs/market-db.md`
 - Key tables: items (13k), magic (6k), item_rand (5k), npc (5k), strong_formula (4k), monsters (3k), hero (84), hero_connect (75)
 

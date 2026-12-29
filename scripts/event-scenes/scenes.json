@@ -1,0 +1,95 @@
+[
+  { "name": "18901", "stage": ["stage", 191], "npc": 5631 },
+  { "name": "18902", "stage": ["stage", 25], "npc": 5071 },
+  { "name": "18903", "stage": ["stage", 109], "npc": 5282 },
+  { "name": "18904", "stage": ["stage", 146], "npc": 5880 },
+  { "name": "18906", "stage": ["stage", 42], "npc": 5563 },
+  { "name": "18905", "stage": ["stage", 307], "npc": 8154 },
+  { "name": "18909", "stage": ["stage", 317], "npc": 8192 },
+  { "name": "18907", "stage": ["stage", 250], "npc": 5978 },
+  { "name": "18908", "stage": ["stage", 345], "npc": 8327 },
+  { "name": "18910", "stage": ["sestage", 1702], "npc": 8676 },
+  { "name": "18911", "stage": ["sestage", 1701], "npc": 8666 },
+  { "name": "18912", "stage": ["sestage", 1703], "npc": 8786 },
+  { "name": "18926", "stage": ["sestage", 1933], "npc": 11066 },
+  { "name": "18927", "stage": ["stage", 275], "npc": 10024 },
+  { "name": "18928", "stage": ["sestage", 1934], "npc": 11189 },
+  { "name": "18929", "stage": ["sestage", 1721], "npc": 11217 },
+  { "name": "18935", "stage": ["sestage", 1725], "npc": 11352 },
+  { "name": "18936", "stage": ["sestage", 1727], "npc": 11384 },
+  { "name": "18932", "stage": ["sestage", 1723], "npc": 11303 },
+  { "name": "18933", "stage": ["sestage", 1724], "npc": 11333, "crop": 290 },
+  { "name": "18938", "stage": ["sestage", 1728], "npc": 11404 },
+  { "name": "18939", "stage": ["sestage", 1730], "npc": 11433 },
+  { "name": "18940", "stage": ["sestage", 1732], "npc": 11451 },
+  { "name": "18941", "stage": ["sestage", 1733], "npc": 11464 },
+  {
+    "name": "barbarian",
+    "stage": ["stage", 337],
+    "npc": 8342,
+    "at": [2255, 1182],
+    "size": [1200, 640],
+    "x": 0.6,
+    "crop": 480
+  },
+  {
+    "name": "demon",
+    "stage": ["stage", 348],
+    "npc": 8401,
+    "size": [1200, 640],
+    "x": 0.6,
+    "crop": 520
+  },
+  {
+    "name": "quiz",
+    "stage": ["stage", 318],
+    "npc": 7168,
+    "size": [1200, 640],
+    "x": 0.6,
+    "crop": 480
+  },
+  {
+    "name": "guild",
+    "stage": ["stage", 30],
+    "npc": 7918,
+    "size": [1200, 640],
+    "x": 0.62,
+    "crop": 420
+  },
+  {
+    "name": "band",
+    "stage": ["stage", 132],
+    "npc": 7085,
+    "at": [2118, 1103],
+    "size": [1200, 640],
+    "x": 0.6,
+    "crop": 440
+  },
+  {
+    "name": "t-barbarian",
+    "stage": ["stage", 337],
+    "npc": 8342,
+    "at": [2255, 1182],
+    "size": [400, 250],
+    "crop": 250
+  },
+  { "name": "t-demon", "stage": ["stage", 348], "npc": 8401, "size": [400, 250], "crop": 380 },
+  { "name": "t-quiz", "stage": ["stage", 318], "npc": 7168, "size": [400, 250], "crop": 125 },
+  {
+    "name": "t-band",
+    "stage": ["stage", 132],
+    "npc": 7085,
+    "at": [2118, 1103],
+    "size": [400, 250],
+    "crop": 165
+  },
+  {
+    "name": "tower",
+    "stage": ["sestage", 1704],
+    "npc": 8820,
+    "at": [4600, 2680],
+    "size": [1200, 640],
+    "x": 0.62,
+    "crop": 320
+  }
+]

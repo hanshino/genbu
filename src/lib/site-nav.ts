@@ -201,6 +201,18 @@ export const NAV_SECTIONS: NavSection[] = [
         description: "各迷宮的走法整理，搭配 160／175／180 解謎工具",
         keywords: ["迷宮", "副本"],
       },
+      {
+        href: "/daily",
+        label: "每日與活動",
+        description: "今天有哪些活動、幾點開，依等級列出每日副本與委託",
+        keywords: ["每日", "活動", "時間表", "蠻族", "魔族巢穴", "樂隊", "副本", "委託", "家族"],
+      },
+      {
+        href: "/quiz",
+        label: "猜謎題庫",
+        description: "打題目裡的兩三個字，馬上找到答案",
+        keywords: ["猜謎", "題庫", "答案", "題目"],
+      },
     ],
   },
 ];
