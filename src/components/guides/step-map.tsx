@@ -1649,8 +1649,14 @@ export function StepTargets() {
                     >
                       {r.dodge == null ? "—" : `＞${fmt(r.dodge)}`}
                     </TableCell>
-                    <TableCell className="pr-3">
-                      {formatStatusResistance(r.weakenRes)}／{formatStatusResistance(r.bleedRes)}
+                    {/* 欄寬不夠時只在「／」後面換行 */}
+                    <TableCell className="pr-3 whitespace-normal">
+                      <span className="inline-block whitespace-nowrap">
+                        {formatStatusResistance(r.weakenRes)}／
+                      </span>
+                      <span className="inline-block whitespace-nowrap">
+                        {formatStatusResistance(r.bleedRes)}
+                      </span>
                     </TableCell>
                   </TableRow>,
                   extra && (

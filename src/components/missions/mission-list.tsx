@@ -47,7 +47,7 @@ function MissionMeta({ m }: { m: MissionListItem }) {
   const parts: ReactNode[] = [];
   if (m.acceptNpcs) {
     parts.push(
-      <span key="npc" className="inline-flex min-w-0 items-center gap-1">
+      <span key="npc" className="inline-flex min-w-0 max-w-full items-center gap-1">
         <LogInIcon className="size-3 shrink-0" aria-hidden />
         <span className="sr-only">接取 NPC：</span>
         <span className="truncate">{m.acceptNpcs.join("、")}</span>
@@ -80,7 +80,7 @@ function MissionMeta({ m }: { m: MissionListItem }) {
   }
   if (parts.length === 0) return null;
   return (
-    <span className="flex basis-full flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+    <span className="flex min-w-0 basis-full flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
       {parts}
     </span>
   );
