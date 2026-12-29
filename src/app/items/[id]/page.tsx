@@ -71,6 +71,8 @@ import { ItemSectionGroup, summarizeSourceRoutes } from "@/components/items/item
 import { MarketPriceSection } from "@/components/items/market-price-section";
 import { ItemMarketListings } from "@/components/market/item-market-listings";
 import { buttonVariants } from "@/components/ui/button";
+import { itemRestrictions } from "@/lib/item-restrictions";
+import { Badge } from "@/components/ui/badge";
 import { ItemTags } from "@/components/items/item-tags";
 import { PresetPercentile } from "@/components/items/preset-percentile";
 import { imageOfItem } from "@/lib/equipment-images";
@@ -135,6 +137,7 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
   const mysteryContents = getMysteryContents(item.id);
   const mysterySources = getMysterySources(item.id);
   const salePrice = getSalePrice(item.id);
+  const restrictions = itemRestrictions(item);
   // 已列在「任務獎勵」的任務，不再出現在用途區的 mission_refs 清單
   const rewardMissionIds = missionRewards.map((m) => m.missionId);
   const awakeningPath = getAwakeningPath(item.id);
@@ -197,6 +200,16 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
 
       <ItemTags item={item} rands={rands} />
 
+      {restrictions.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5" aria-label="交易與存放限制">
+          {restrictions.map((label) => (
+            <Badge key={label} variant="secondary">
+              {label}
+            </Badge>
+          ))}
+        </div>
+      )}
+
       {rankingPool && (
         <div className="flex flex-wrap items-center gap-2">
           <Link
@@ -239,13 +252,16 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
           入手途徑之前。資料由 client 自己打 API，不影響這頁的伺服器渲染。 */}
       {/* 補充狀態要問什麼，看這件裝備動得了什麼手腳：有沒有煉化次數、能覺醒到幾階；
           兩者皆無的消耗品整塊不出現。 */}
-      <MarketPriceSection
-        itemId={item.id}
-        itemName={item.name}
-        user={user && { nickname: user.nickname, tag: user.tag }}
-        canEnhance={enhancements.length > 0}
-        awakenMax={awakeningPath?.stages.at(-1)?.stage ?? 0}
-      />
+      {/* 不可交易的道具沒有市價可報（API 也會擋）。 */}
+      {!item.no_trade && (
+        <MarketPriceSection
+          itemId={item.id}
+          itemName={item.name}
+          user={user && { nickname: user.nickname, tag: user.tag }}
+          canEnhance={enhancements.length > 0}
+          awakenMax={awakeningPath?.stages.at(-1)?.stage ?? 0}
+        />
+      )}
 
       <ItemSectionGroup
         id="how-to-get"
