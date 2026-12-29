@@ -148,11 +148,17 @@ export interface DamageSkillLevel {
   p2: number;
   p3: number;
   p4: number;
-  /** spend_mp，施放一次的真氣。 */
+  /** func_hit_p1：命中先乘這個 %，0 = 沒有。 */
+  funcHitP1: number;
+  /** 用毒：必中。 */
+  sureHit: boolean;
+  /** spend_mp、spend_hp；spendFlag 1 時是上限的 %。 */
   mp: number;
+  spendHp: number;
+  spendFlag: number;
   /** magic_learn.char_level；缺少學習資料為 -1。 */
   learnLevel: number;
-  /** 出手間隔 ms：max(stun「間隔時間」, recharge_time「施放時間」)；兩欄都沒有為 0。 */
+  /** 施放時間 + 間隔時間（recharge_time + stun）ms；兩欄都沒有為 0。 */
   interval: number;
 }
 
@@ -184,6 +190,7 @@ export interface DamageMonster {
   hp: number;
   extraDef: number;
   magicDef: number;
+  baseDodge: number;
 }
 
 export interface EnhancementPath {

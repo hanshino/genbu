@@ -1,8 +1,8 @@
 import type { SectId } from "@/lib/types/stat-sim";
 
 /**
- * 傷害試算規則，全部來自 tthol_data `scripts/damage_capture_investigation.md` 的封包實測。
- * 計畫與每一項的驗證來源見 docs/plans/2026-10-03-stat-sim-damage.md。
+ * 傷害試算的範圍與武器規則。公式在 src/lib/combat/damage.ts（移植自 tthol-core），這裡只決定
+ * 哪些武器、招式能算，以及出手時間。
  */
 
 export type DamageSupport = "verified" | "presumed" | "unsupported";
@@ -24,7 +24,7 @@ const PHYSICAL = { attack: "atk", defense: "extraDef", damageField: "damage" } a
 /**
  * 劍（移花宮）、刀（羅煞刀）、倭刀（天外天普攻）、拳套（惡人谷，搗藥君 extra_def 96 / magic_def 126 分得出來）已實測。
  * 匕首、棍、雙劍只有 damage 欄，照劍算是合理推定，未實測。
- * 拂塵、杖、扇、拳刃部分兩欄都有值，不知道用哪一欄、打哪種防禦，不列在這裡。
+ * 拂塵、杖、扇、拳刃兩欄都有值：普攻用 damage、打防禦（只有 pdamage 的武器才是內勁普攻），內勁招式另外吃 pdamage。
  */
 export const WEAPON_RULES: Record<string, WeaponRule> = {
   SWORD: { support: "verified", ...PHYSICAL },
@@ -34,13 +34,30 @@ export const WEAPON_RULES: Record<string, WeaponRule> = {
   STING: { support: "presumed", ...PHYSICAL },
   ROD: { support: "presumed", ...PHYSICAL },
   HAMMER: { support: "presumed", ...PHYSICAL },
+  STAFF: { support: "presumed", ...PHYSICAL },
+  CLAW: { support: "presumed", ...PHYSICAL },
+  WHISK: { support: "presumed", ...PHYSICAL },
+  BOXING: { support: "presumed", ...PHYSICAL },
 };
 
 /** 空手普攻用物攻、沒有亂數（吹箭客 134 / 283 精確吻合）。 */
 export const UNARMED_RULE: WeaponRule = { support: "verified", ...PHYSICAL };
 
-/** 實測過的 func_dmg；其他類型（17、50、51…）完全沒有觀察。 */
-export const VERIFIED_FUNC_DMG: readonly number[] = [3, 4, 6, 7, 8];
+/**
+ * 能算的 func_dmg。verified：實測點或官方封包的命中全部落在算出來的範圍內；presumed：擬合或推測的式子。
+ * 不在表上的：11 是補血，12、13 只知道是物理招，沒有自己的實測。
+ */
+export const FUNC_DMG_SUPPORT: Readonly<Record<number, Exclude<DamageSupport, "unsupported">>> = {
+  3: "verified", 4: "verified", 6: "verified", 7: "verified", 8: "verified", 10: "verified", 48: "verified",
+  14: "presumed", 15: "presumed", 16: "presumed", 17: "presumed", 18: "presumed", 19: "presumed",
+  50: "presumed", 51: "presumed",
+};
+
+/**
+ * 連放一招的間隔 = recharge_time + stun + 約 0.2 秒，最短約 0.45 秒（官方服實測，從上一招起算）。單位 ms。
+ */
+export const CAST_OVERHEAD_MS = 200;
+export const MIN_CAST_MS = 450;
 
 /**
  * skill_type → 右手要拿的武器（null 是空手）；不在表上的類型（毒、醫、機關、身法、符陣）不限武器。
@@ -64,16 +81,6 @@ export const SKILL_TYPE_WEAPONS: Record<number, { right: readonly (string | null
   20: { right: ["HAMMER"] },
 };
 
-/** 詐招配拳套、劍法配劍實測過；刀、刺、倭刀、棍是物理武器招式，照普攻的 B / D 推定。 */
-export const SKILL_TYPE_SUPPORT: Record<number, Exclude<DamageSupport, "unsupported">> = {
-  2: "verified",
-  3: "verified",
-  1: "presumed",
-  7: "presumed",
-  10: "presumed",
-  12: "presumed",
-};
-
 /** docs/game-setting-codes.md §4；18–20 是推斷名稱。 */
 export const SKILL_TYPE_LABELS: Record<number, string> = {
   1: "刀法", 2: "詐招", 3: "劍法", 4: "掌法", 5: "毒術", 6: "醫療", 7: "刺", 8: "機關術",
@@ -94,7 +101,3 @@ export const SECT_SKILL_CLANS: Record<SectId, readonly string[]> = {
 
 /** K = 5 × 怪物等級 + 500，Lv22..101 擬合。 */
 export const monsterK = (level: number): number => 5 * level + 500;
-
-/** 實測過的怪最高 Lv101、防禦最高 308；超過就註記。 */
-export const VERIFIED_MAX_MONSTER_LEVEL = 101;
-export const VERIFIED_MAX_MONSTER_DEF = 310;

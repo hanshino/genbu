@@ -386,6 +386,13 @@ export function getStatSimData(): GameData {
   };
 }
 
+/**
+ * 用毒（必中）：天外天 skill_type 5，或狀態屬於中毒群組 19（遊戲伺服器端模擬用同一條件）。
+ * 查詢要把 magic 取名 m、LEFT JOIN status s ON s.id = m.extra_status。
+ */
+export const SURE_HIT_SQL =
+  `((m.clan = 'CLASS_SKY' AND IFNULL(m.skill_type, 0) = 5) OR IFNULL(s."group", 0) = 19)`;
+
 /** 傷害試算用的主動技能（func_dmg > 0）與怪物清單。 */
 export function getDamageData(): DamageData {
   return { skills: getDamageSkills(), monsters: getDamageMonsters() };
@@ -399,14 +406,17 @@ function getDamageSkills(): DamageSkillDef[] {
   const icons = new Map((db.prepare("SELECT magic_id, url FROM magic_images ORDER BY magic_id, level")
     .all() as Array<{ magic_id: number; url: string }>).map((row) => [row.magic_id, row.url]));
   const rows = db.prepare(`
-    SELECT id, level, name, NULLIF(clan, '') AS clan, skill_type AS skillType, func_dmg AS funcDmg,
-           func_dmg_p1 AS p1, func_dmg_p2 AS p2, func_dmg_p3 AS p3, func_dmg_p4 AS p4, spend_mp AS mp,
-           MAX(IFNULL(stun, 0), IFNULL(recharge_time, 0)) AS interval
-    FROM magic WHERE func_dmg > 0 ORDER BY id, level
+    SELECT m.id, m.level, m.name, NULLIF(m.clan, '') AS clan, m.skill_type AS skillType, m.func_dmg AS funcDmg,
+           m.func_dmg_p1 AS p1, m.func_dmg_p2 AS p2, m.func_dmg_p3 AS p3, m.func_dmg_p4 AS p4, m.spend_mp AS mp,
+           IFNULL(m.func_hit_p1, 0) AS funcHitP1, IFNULL(m.spend_hp, 0) AS spendHp,
+           IFNULL(m.spend_flag, 0) AS spendFlag, ${SURE_HIT_SQL} AS sureHit,
+           IFNULL(m.stun, 0) + IFNULL(m.recharge_time, 0) AS interval
+    FROM magic m LEFT JOIN status s ON s.id = m.extra_status
+    WHERE m.func_dmg > 0 ORDER BY m.id, m.level
   `).all() as Array<{
     id: number; level: number; name: string; clan: string | null; skillType: number | null; funcDmg: number;
     p1: number | null; p2: number | null; p3: number | null; p4: number | null; mp: number | null;
-    interval: number;
+    funcHitP1: number; spendHp: number; spendFlag: number; sureHit: number; interval: number;
   }>;
   const skills = new Map<number, DamageSkillDef>();
   for (const row of rows) {
@@ -418,6 +428,7 @@ function getDamageSkills(): DamageSkillDef[] {
     Object.assign(skill, { name: row.name, clan: row.clan, skillType: row.skillType, funcDmg: row.funcDmg });
     skill.levels[row.level] = {
       p1: row.p1 ?? 0, p2: row.p2 ?? 0, p3: row.p3 ?? 0, p4: row.p4 ?? 0, mp: row.mp ?? 0,
+      funcHitP1: row.funcHitP1, sureHit: row.sureHit === 1, spendHp: row.spendHp, spendFlag: row.spendFlag,
       learnLevel: learns.get(`${row.id}:${row.level}`) ?? -1, interval: row.interval,
     };
     skills.set(row.id, skill);
@@ -442,7 +453,7 @@ function getDamageSkills(): DamageSkillDef[] {
 /** 傷害試算的怪物清單；名稱前的 ▲ ● 保留，搜尋時用 includes 就能命中。 */
 function getDamageMonsters(): DamageMonster[] {
   return getDb().prepare(`
-    SELECT id, name, level, hp, extra_def AS extraDef, magic_def AS magicDef
+    SELECT id, name, level, hp, extra_def AS extraDef, magic_def AS magicDef, IFNULL(base_dodge, 0) AS baseDodge
     FROM npc WHERE is_monster = 1 AND name IS NOT NULL AND name != ''
     ORDER BY level, id
   `).all() as DamageMonster[];

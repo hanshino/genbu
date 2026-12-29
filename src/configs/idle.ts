@@ -33,6 +33,11 @@ export const EXP_LEVEL_GAP = 15;
  */
 export const IDLE_DODGE_PCT = 88;
 
+/** 能玩的預設角色武器（null = 空手）；杖、扇、拂塵、拳刃的門派招式與演出還沒接上。 */
+export const IDLE_WEAPON_TYPES: readonly (string | null)[] = [
+  null, "SWORD", "BLADE", "GREAT_SWORD", "PUNCHER", "STING", "ROD", "HAMMER",
+];
+
 /** MVP 固定地圖：雷島南˙淺灘。 */
 export const IDLE_STAGE_ID = 147;
 

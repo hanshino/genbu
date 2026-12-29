@@ -41,6 +41,7 @@ import {
   computeDamage,
   computeMarginal,
   DEFAULT_TIMING,
+  expectedNormal,
   expectedPerCast,
   groupFamilies,
   isPlayerSkill,
@@ -52,6 +53,7 @@ import {
   type DamageRange,
   type NormalMode,
   type SkillDamage,
+  type MarginalRow,
   type Timing,
 } from "@/lib/stat-sim-damage";
 import type {
@@ -100,6 +102,7 @@ interface SavedCombo {
   timing: Timing;
 }
 type RankMode = "cast" | "second";
+const hasGain = (m: MarginalRow) => (m.perSecond ?? m.combo ?? 0) !== 0;
 const EMPTY_COMBO: SavedCombo = {
   counts: {},
   order: [],
@@ -109,7 +112,7 @@ const EMPTY_COMBO: SavedCombo = {
   rankMode: "second",
   timing: DEFAULT_TIMING,
 };
-const validMs = (value: unknown, fallback: number) =>
+const validMs = <T extends number | null>(value: unknown, fallback: T): number | T =>
   typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : fallback;
 
 /** 連段跟著角色存在這台瀏覽器；讀不到（無痕、封鎖）就從空的開始。 */
@@ -128,7 +131,11 @@ function readCombo(characterId: string): SavedCombo {
       picked: Array.isArray(parsed.picked) ? parsed.picked.filter(Number.isInteger) : [],
       rankMode: parsed.rankMode === "cast" ? "cast" : "second",
       timing: {
-        normalInterval: validMs(parsed.timing?.normalInterval, DEFAULT_TIMING.normalInterval),
+        // 700 是舊版的固定預設值，不是玩家填的。
+        normalInterval:
+          parsed.timing?.normalInterval === 700
+            ? null
+            : validMs(parsed.timing?.normalInterval, DEFAULT_TIMING.normalInterval),
         extraDelay: validMs(parsed.timing?.extraDelay, DEFAULT_TIMING.extraDelay),
       },
     };
@@ -457,11 +464,13 @@ const seconds = (n: number) => `${n < 100 ? n.toFixed(1) : fmt(Math.round(n))} �
 
 function skillSummary(row: SkillDamage): string {
   const v = row.variants;
+  const miss = row.hitPct < 100 ? `，命中 ${row.hitPct}%` : "";
   if (v.length > 1) {
-    return `期望 ${round(expectedPerCast(row)!)}（${v[0].chance}% 觸發）`;
+    return `期望 ${round(expectedPerCast(row)!)}（${v[0].chance}% 觸發${miss}）`;
   }
   const perHit = (v[0].perHit.min + v[0].perHit.max) / 2;
-  return row.hits > 1 ? `${round(perHit)} × ${row.hits} 段` : round(perHit);
+  const text = row.hits > 1 ? `${round(perHit)} × ${row.hits} 段` : round(perHit);
+  return miss ? `${text}（${miss.slice(1)}）` : text;
 }
 
 /** 算不出數字的招式，收起來列出名稱與原因。 */
@@ -694,8 +703,8 @@ export function DamageTab({
     [result, combo.counts, combo.normalMode, combo.timing],
   );
   const marginal = useMemo(
-    () => (input ? computeMarginal(input, combo.counts, combo.normalMode) : null),
-    [input, combo.counts, combo.normalMode],
+    () => (input ? computeMarginal(input, combo.counts, combo.normalMode, combo.timing) : null),
+    [input, combo.counts, combo.normalMode, combo.timing],
   );
 
   const pickMonster = (m: DamageMonster) => {
@@ -735,8 +744,8 @@ export function DamageTab({
   const ranked = top
     .filter((s) => s.variants.length > 0)
     .sort((a, b) => (rankValue(b) ?? -1) - (rankValue(a) ?? -1));
-  const normalMid = result?.normal ? (result.normal.min + result.normal.max) / 2 : null;
-  const normalEvery = normalSeconds(timing);
+  const normalMid = result ? expectedNormal(result) : null;
+  const normalEvery = result ? normalSeconds(result, timing) : null;
   const normalValue =
     normalMid == null
       ? null
@@ -751,7 +760,7 @@ export function DamageTab({
     updateCombo((prev) => ({ ...prev, timing: { ...prev.timing, ...patch } }), false);
   const castSub = (s: SkillDamage) => {
     const every = castSeconds(s, timing);
-    if (rankMode === "cast") return `Lv${s.level}`;
+    if (rankMode === "cast") return `Lv${s.level}・命中 ${s.hitPct}%`;
     return every == null
       ? `Lv${s.level}・間隔未知`
       : `${compact(expectedPerCast(s)!)} ÷ ${every.toFixed(2)} 秒`;
@@ -771,7 +780,7 @@ export function DamageTab({
           <MonsterPicker monsters={damageData.monsters} value={monster} onChange={pickMonster} />
           {monster && (
             <p className="text-xs text-muted-foreground">
-              Lv{monster.level}・防禦 {fmt(monster.extraDef)}・護勁 {fmt(monster.magicDef)}・血量{" "}
+              Lv{monster.level}・閃躲 {fmt(monster.baseDodge)}・防禦 {fmt(monster.extraDef)}・護勁 {fmt(monster.magicDef)}・血量{" "}
               <span className="font-mono text-foreground">{fmt(monster.hp)}</span>
             </p>
           )}
@@ -809,13 +818,14 @@ export function DamageTab({
               </p>
               {result.weapon.rule && result.weapon.attack != null && (
                 <p className="text-xs text-muted-foreground">
-                  {result.weapon.rule.attack === "atk" ? "物攻" : "內勁"}{" "}
+                  普攻：{result.weapon.rule.attack === "atk" ? "物攻" : "內勁"}{" "}
                   {fmt(result.weapon.attack)}
                   {result.weapon.weaponDamage && result.weapon.weaponDamage.max > 0 && (
                     <> ＋ 武器 {range(result.weapon.weaponDamage)}</>
                   )}
                   ，打{result.weapon.rule.defense === "extraDef" ? "防禦" : "護勁"}{" "}
-                  {fmt(result.defense)}
+                  {fmt(result.defense)}，重擊 {result.normalCrit}%、沒重擊時命中{" "}
+                  {result.normalHit}%
                 </p>
               )}
               {[...result.weapon.reasons, ...result.caveats].map((text) => (
@@ -828,9 +838,15 @@ export function DamageTab({
                 <ClockIcon className="size-3.5 text-muted-foreground" aria-hidden />
                 <SecondsInput
                   label="普攻間隔"
-                  ms={timing.normalInterval}
+                  ms={timing.normalInterval ?? result.normalInterval}
                   unit="秒"
-                  onChange={(ms) => setTiming({ normalInterval: ms })}
+                  // 填回攻速換算的值 = 恢復跟著攻速走。
+                  onChange={(ms) =>
+                    setTiming({
+                      normalInterval:
+                        Math.abs(ms - result.normalInterval) < 10 ? null : ms,
+                    })
+                  }
                 />
                 <SecondsInput
                   label="每次出手多等"
@@ -838,7 +854,6 @@ export function DamageTab({
                   unit="毫秒"
                   onChange={(ms) => setTiming({ extraDelay: ms })}
                 />
-                <SupportBadge support="presumed" />
               </div>
             </div>
             <ul>
@@ -880,7 +895,7 @@ export function DamageTab({
             {rankMode === "second" && (
               <p className="flex items-start gap-1.5 border-t border-border/60 px-4 py-2.5 text-xs leading-relaxed text-muted-foreground">
                 <InfoIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                間隔取遊戲標示的「間隔時間」，實際連放可能更慢（動作、網路延遲），還沒實測。延遲大時把「每次出手多等」調高，間隔短的招優勢會變小。
+                招式間隔 = 施放時間 + 間隔時間 + 0.2 秒，最短 0.45 秒，是官方服連放量到的。普攻間隔由攻速換算。延遲大時把「每次出手多等」調高，間隔短的招優勢會變小。
               </p>
             )}
             {result.weapon.support === "unsupported" && (
@@ -1009,13 +1024,13 @@ export function DamageTab({
                               }
                             >
                               <ToggleGroupItem value="normal" size="sm">
-                                不計重擊
+                                照重擊率
                               </ToggleGroupItem>
                               <ToggleGroupItem value="critical" size="sm">
                                 全重擊
                               </ToggleGroupItem>
                             </ToggleGroup>
-                            <span className="text-xs text-muted-foreground">只有普攻會重擊</span>
+                            <span className="text-xs text-muted-foreground">只有普攻會重擊，重擊必中</span>
                           </div>
                         )}
                       </li>
@@ -1027,7 +1042,6 @@ export function DamageTab({
                   <div className="space-y-3 border-t border-border bg-muted/20 px-4 py-3.5">
                     <div className="flex items-baseline gap-2">
                       <span className="font-semibold">每秒輸出</span>
-                      <SupportBadge support="presumed" />
                       <span className="ml-auto font-mono text-xl font-medium">
                         {comboResult.perSecond == null ? "—" : round(comboResult.perSecond)}
                       </span>
@@ -1036,7 +1050,7 @@ export function DamageTab({
                       {comboResult.seconds == null
                         ? "有招式的間隔資料不明，算不出秒數"
                         : `一輪 ${seconds(comboResult.seconds)}`}
-                      ・期望 {round(comboResult.total.expected)}（{fmt(comboResult.total.min)}～
+                      ・期望 {round(comboResult.total.expected)}（全打中時 {fmt(comboResult.total.min)}～
                       <wbr />
                       {fmt(comboResult.total.max)}）
                     </p>
@@ -1095,15 +1109,9 @@ export function DamageTab({
                       再加 1 點，{comboResult?.seconds ? "每秒多打" : "這一輪多"}
                     </div>
                     {marginal
-                      .filter((m) => m.key === attack || (m.combo ?? 0) !== 0)
+                      .filter((m) => m.key === attack || hasGain(m))
                       .map((m) => {
-                        // 加點不改變出手間隔，所以每秒多打 = 一輪多打 ÷ 一輪秒數。
-                        const gain =
-                          m.combo == null
-                            ? null
-                            : comboResult?.seconds
-                              ? m.combo / comboResult.seconds
-                              : m.combo;
+                        const gain = m.perSecond ?? m.combo;
                         const base = comboResult?.seconds
                           ? comboResult.perSecond
                           : comboResult?.total.expected;
@@ -1133,11 +1141,10 @@ export function DamageTab({
                     <p className="flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
                       <InfoIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden />
                       {marginal
-                        .filter((m) => m.key !== attack && (m.combo ?? 0) === 0)
-                        .filter((m) => m.key !== "dex" && m.key !== "wis" && m.key !== "agi")
+                        .filter((m) => m.key !== attack && !hasGain(m))
                         .map((m) => STAT_LABELS[m.key])
                         .join("、")}
-                      ：0。技巧、玄學只影響普攻的重擊率（技能不會重擊），身法影響攻速，都還沒算進來。
+                      ：0。命中、重擊率、攻速都要累積幾點才跳一階，剛好沒跳到就是 0。
                     </p>
                   </div>
                 )}
@@ -1148,7 +1155,7 @@ export function DamageTab({
           <p className="text-xs leading-relaxed text-muted-foreground">
             公式來自封包逐下實測：傷害 ≈ 倍率 × (攻擊 + 武器) × K ÷ (K + 防禦) − 防禦 ÷ 2，K = 5 ×
             怪物等級 +
-            500。機率觸發的招式取期望值。每秒輸出用技能的「間隔時間」推算，還沒實測。同一種怪的不同隻之間會差幾點。武器真解對技能的影響還沒測過。
+            500。期望值已算進命中、普攻的重擊率與招式的觸發機率。同一種怪的不同隻之間會差幾點。武器真解對技能的影響還沒測過。
           </p>
         </>
       )}

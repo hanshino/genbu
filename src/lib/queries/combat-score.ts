@@ -4,11 +4,11 @@ import { RANKING_ITEM_COLUMNS, type RankingItem } from "@/lib/ranking-payload";
 import type { ScoreSkillDef } from "@/lib/combat-score/builds";
 import type { MonsterStats } from "@/lib/combat-score/reference";
 import { itemColumnExpr } from "./items";
+import { SURE_HIT_SQL } from "./stat-sim";
 
 /**
  * 評分用的傷害技能：magic 每一級的參數加上學習等級、進階鏈、用毒旗標。
  * 進階鏈的規則同 queries/stat-sim.ts getDamageSkills（Lv1 前置裡只有一招傷害技能時，這招就是它的進階）。
- * 用毒（必中）：天外天 skill_type 5，或狀態屬於中毒群組 19（tthol-emulator gamedata/magic.go 同一條件）。
  */
 export function getScoreSkills(): ScoreSkillDef[] {
   const db = getDb();
@@ -22,7 +22,7 @@ export function getScoreSkills(): ScoreSkillDef[] {
            IFNULL(m.func_dmg_p1, 0) AS p1, IFNULL(m.func_dmg_p2, 0) AS p2, IFNULL(m.func_dmg_p3, 0) AS p3,
            IFNULL(m.func_dmg_p4, 0) AS p4, IFNULL(m.func_hit_p1, 0) AS funcHitP1,
            IFNULL(m.spend_hp, 0) AS spendHp, IFNULL(m.spend_flag, 0) AS spendFlag,
-           (m.clan = 'CLASS_SKY' AND IFNULL(m.skill_type, 0) = 5) OR IFNULL(s."group", 0) = 19 AS poison
+           ${SURE_HIT_SQL} AS poison
     FROM magic m LEFT JOIN status s ON s.id = m.extra_status
     WHERE m.func_dmg > 0 AND m.func_dmg != 11
     ORDER BY m.id, m.level
