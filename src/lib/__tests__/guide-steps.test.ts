@@ -214,7 +214,7 @@ describe("buildStepData — grouping / merge / elite sub-rows", () => {
 describe("formatStatusResistance", () => {
   it.each([
     [100, "不可"],
-    [95, "可"],
+    [95, "剩 5%"],
     [0, "可"],
     [null, "待確認"],
     [101, "待確認"],

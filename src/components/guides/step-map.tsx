@@ -1679,7 +1679,7 @@ export function StepTargets() {
       <p className="text-muted-foreground mt-2 flex items-center gap-1.5 text-[12.5px]">
         <InfoIcon className="size-3.5 shrink-0" aria-hidden />
         <span>
-          要求命中＝玩家命中需大於怪物閃躲。「卸冑／中毒」依序是能不能卸冑（百針滲血、千瘡百孔）、能不能中毒（百八蟲毒）。依怪物抗性推算，待實機驗證。
+          要求命中＝玩家命中需大於怪物閃躲。「卸冑／中毒」依序是能不能卸冑（百針滲血、千瘡百孔）、能不能中毒（百八蟲毒），依怪物抗性推算；「剩 40%」是招式原本的機率再打四折。
         </span>
       </p>
     </div>

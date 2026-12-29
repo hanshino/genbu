@@ -12,10 +12,14 @@ export interface Point {
   y: number;
 }
 
-/** 抗性對應為推論；缺值或超出已知規則時不宣稱可施加。 */
+/**
+ * 抗性 0 照招式機率、100 免疫，中間的機率打折：招式機率 ×（100 − 抗性）%。
+ * 缺值或超出已知規則時不宣稱可施加。
+ */
 export function formatStatusResistance(value: number | null): string {
   if (value == null || !Number.isFinite(value) || value > 100) return "待確認";
-  return value === 100 ? "不可" : "可";
+  if (value === 100) return "不可";
+  return value <= 0 ? "可" : `剩 ${100 - value}%`;
 }
 
 export interface StepGroupInput {
