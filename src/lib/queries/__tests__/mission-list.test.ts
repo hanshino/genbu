@@ -1,16 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { getAllMissionListItems } from "../missions";
+import { getAllMissionGroupStats, getAllMissionIds, getAllMissionListItems } from "../missions";
 import { getDb } from "@/lib/db";
 
 describe("getAllMissionListItems", () => {
   const all = getAllMissionListItems();
   const byId = new Map(all.map((m) => [m.id, m]));
 
-  it("全部任務都在（沒有客戶端資料的也要出現）", () => {
+  it("除了測試、保留等佔位任務，全部都在（沒有客戶端資料的也要出現）", () => {
     // 筆數隨資料更新變動，不寫死：LEFT JOIN 後應與 missions 表一列對一列
-    const { c } = getDb().prepare(`SELECT COUNT(*) AS c FROM missions`).get() as { c: number };
-    expect(all.length).toBe(c);
-    expect(new Set(all.map((m) => m.id)).size).toBe(c);
+    const rows = getDb().prepare(`SELECT id, name FROM missions`).all() as {
+      id: number;
+      name: string | null;
+    }[];
+    const real = rows.filter(
+      (m) => m.name && !/^\d*$/.test(m.name.trim()) && !/測試|^保留|^敬請期待/.test(m.name),
+    );
+    expect(real.length).toBeLessThan(rows.length);
+    expect(all.map((m) => m.id).sort((a, b) => a - b)).toEqual(
+      real.map((m) => m.id).sort((a, b) => a - b),
+    );
+    expect(getAllMissionIds().length).toBe(all.length);
+    expect(getAllMissionGroupStats().reduce((sum, g) => sum + g.count, 0)).toBe(all.length);
     expect(all.filter((m) => m.acceptNpcs == null).length).toBeGreaterThan(0);
   });
 

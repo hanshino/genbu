@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/db";
+import { PLACEHOLDER_MISSION_SQL } from "@/lib/placeholder-data";
 import type {
   MissionDetail,
   MissionGroupStats,
@@ -19,7 +20,8 @@ export function getAllMissionGroupStats(): MissionGroupStats[] {
       `SELECT group_id   AS groupId,
               COUNT(*)   AS count,
               SUM(CASE WHEN cycle_time IS NOT NULL THEN 1 ELSE 0 END) AS cycleCount
-       FROM missions
+       FROM missions m
+       WHERE NOT ${PLACEHOLDER_MISSION_SQL}
        GROUP BY group_id
        ORDER BY (group_id IS NULL), group_id`,
     )
@@ -37,7 +39,7 @@ type MissionListRow = Omit<MissionListItem, "acceptNpcs" | "minLevel" | "faction
 
 /**
  * 列表頁：一條 SQL，客戶端邏輯表都先 GROUP BY 成每任務一列再 LEFT JOIN（不做 N+1）。
- * 一律只看 is_gm = 0 AND is_mission = 1。
+ * 一律只看 is_gm = 0 AND is_mission = 1。測試、保留等佔位任務不列。
  */
 export function getAllMissionListItems(): MissionListItem[] {
   const db = getDb();
@@ -79,7 +81,8 @@ export function getAllMissionListItems(): MissionListItem[] {
                       substr(summary, instr(summary, ', ') + 2,
                              length(summary) - instr(summary, ', ') - 2) AS name
                FROM mission_requirements
-               WHERE op = 2 AND negated = 0 AND is_gm = 0 AND is_mission = 1
+               -- a0 = 5 是「不是這個門派」，不能當成門派限定
+               WHERE op = 2 AND a0 = 0 AND negated = 0 AND is_gm = 0 AND is_mission = 1
                  AND summary LIKE '門派(%, %)')
          GROUP BY mission_id
        ),
@@ -112,6 +115,7 @@ export function getAllMissionListItems(): MissionListItem[] {
        LEFT JOIN faction ON faction.mission_id = m.id
        LEFT JOIN reward  ON reward.mission_id = m.id
        LEFT JOIN timer   ON timer.mission_id = m.id
+       WHERE NOT ${PLACEHOLDER_MISSION_SQL}
        ORDER BY (m.group_id IS NULL), m.group_id, m.id`,
     )
     .all() as MissionListRow[];
@@ -130,7 +134,11 @@ export function getAllMissionListItems(): MissionListItem[] {
 /** 全部任務 id（sitemap 用的輕量查詢）。 */
 export function getAllMissionIds(): number[] {
   const db = getDb();
-  return (db.prepare(`SELECT id FROM missions`).all() as { id: number }[]).map((r) => r.id);
+  return (
+    db.prepare(`SELECT id FROM missions m WHERE NOT ${PLACEHOLDER_MISSION_SQL}`).all() as {
+      id: number;
+    }[]
+  ).map((r) => r.id);
 }
 
 export function getMissionDetail(id: number): MissionDetail | null {

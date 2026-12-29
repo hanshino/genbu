@@ -18,6 +18,7 @@ import {
   MissionRewardSection,
 } from "@/components/missions/mission-logic";
 import { getMissionLogic } from "@/lib/queries/mission-logic";
+import { missionCycleLabel, missionGroupLabel } from "@/lib/constants/mission";
 import type { MissionItemRef, MissionMapRef } from "@/lib/types/mission";
 import type { MissionFlowStep } from "@/lib/types/mission-logic";
 import { CircleCheckIcon, MessageSquareIcon } from "lucide-react";
@@ -37,10 +38,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: (mission.help ?? `${mission.name} 的步驟與所需物品`).replace(/\\n/g, " "),
     alternates: { canonical: `/missions/${mission.id}` },
   };
-}
-
-function groupLabel(groupId: number | null): string {
-  return groupId == null ? "未分類" : `分組 #${groupId}`;
 }
 
 interface MapBucketEntry {
@@ -261,21 +258,11 @@ export default async function MissionDetailPage({ params }: PageProps) {
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <Badge variant="outline" className="font-normal">
-            {groupLabel(mission.groupId)}
+            {missionGroupLabel(mission.groupId)}
           </Badge>
           {mission.cycleTime != null && (
             <Badge variant="outline" className="font-normal">
-              可重複（CycleTime={mission.cycleTime}）
-            </Badge>
-          )}
-          {mission.hidMissionGroup != null && (
-            <Badge variant="outline" className="font-normal">
-              隱藏分組 #{mission.hidMissionGroup}
-            </Badge>
-          )}
-          {mission.steps.length === 0 && (
-            <Badge variant="outline" className="font-normal text-muted-foreground">
-              已停用
+              {missionCycleLabel(mission.cycleTime)}
             </Badge>
           )}
         </div>

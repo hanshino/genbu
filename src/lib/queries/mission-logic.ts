@@ -119,6 +119,21 @@ function getRejectTexts(rejectMsgIds: number[]): Map<number, string> {
   return result;
 }
 
+/** 上游 summary 寫得不清楚或寫錯、但意思已確定的條件；其他回 null，沿用 summary。 */
+function knownConditionText(r: RequirementRow): string | null {
+  if (r.op === 2) {
+    // summary 形如「門派(0, 移花宮)」
+    const clan = /^(?:非\[)?門派\(\d+, (.+?)\)/.exec(r.summary)?.[1];
+    if (!clan) return null;
+    if (r.a0 === 0) return `門派是${clan}`;
+    if (r.a0 === 5) return `門派不是${clan}`;
+    return null;
+  }
+  if (r.op === 3 && (r.a1 === 0 || r.a1 === 1)) return r.a1 === 1 ? "男性角色" : "女性角色";
+  if (r.op === 72 && r.a0 === 4) return `出戰寵物等級 ≥ ${r.a1}`;
+  return null;
+}
+
 function buildRequirementGroups(missionId: number): MissionRequirementGroup[] {
   const rows = getRequirementRows(missionId);
   if (rows.length === 0) return [];
@@ -150,10 +165,11 @@ function buildRequirementGroups(missionId: number): MissionRequirementGroup[] {
 
     const kind = conditionKind(r.op, r.a1);
     const summaryEndsWithDegree = r.summary.endsWith("°") || r.summary.endsWith("°]");
-    const summary = summaryEndsWithDegree
-      ? r.summary.replace(/°(\])?$/, "$1")
-      : r.summary;
-    const likely = summaryEndsWithDegree || opConfidence.get(r.op) !== "confirmed";
+    const known = knownConditionText(r);
+    const summary =
+      known ?? (summaryEndsWithDegree ? r.summary.replace(/°(\])?$/, "$1") : r.summary);
+    const likely =
+      known === null && (summaryEndsWithDegree || opConfidence.get(r.op) !== "confirmed");
 
     let item: MissionCondition["item"] = null;
     if (kind === "item" && r.a0 != null && r.a1 != null) {
@@ -305,11 +321,28 @@ export function getMissionLogic(missionId: number): MissionLogic {
     else rewards.push(reward);
   }
 
+  // 同一個 (對話, 觸發) 的獎勵才是一起給的；內容完全相同的組只留一組。
+  const grants = new Map<string, Map<string, Reward>>();
+  for (const row of rewardRows) {
+    const type = row.rewardType as RewardType;
+    if (DELIVERY_TYPES.has(type)) continue;
+    const grantKey = `${row.fileNo}:${row.msgId}:${row.triggerIdx}`;
+    let grant = grants.get(grantKey);
+    if (!grant) grants.set(grantKey, (grant = new Map()));
+    const key = `${type}:${row.refId}:${row.qty}:${row.durationMin}`;
+    if (!grant.has(key)) grant.set(key, resolveReward(type, row.refId, row.qty, row.durationMin));
+  }
+  const rewardGroups = [
+    ...new Map(
+      [...grants.values()].map((g) => [[...g.keys()].sort().join("|"), [...g.values()]]),
+    ).values(),
+  ];
+
   const npcImages = Object.fromEntries(
     getNpcImagesByName([...acceptNpcs, ...completeNpcs, ...flow.flatMap((f) => f.npcs)]),
   );
 
-  return { acceptNpcs, completeNpcs, timers, requirementGroups, flow, rewards, deliveries, npcImages };
+  return { acceptNpcs, completeNpcs, timers, requirementGroups, flow, rewards, rewardGroups, deliveries, npcImages };
 }
 
 /**
@@ -350,6 +383,9 @@ function getMessageTexts(msgIds: number[]): Map<string, string> {
 }
 
 interface RewardRow {
+  fileNo: number;
+  msgId: number;
+  triggerIdx: number;
   rewardType: string;
   refId: number | null;
   qty: number | null;
@@ -360,7 +396,8 @@ function getMissionRewardRows(missionId: number): RewardRow[] {
   const db = getDb();
   return db
     .prepare(
-      `SELECT reward_type AS rewardType, ref_id AS refId, qty, duration_min AS durationMin
+      `SELECT file_no AS fileNo, msg_id AS msgId, trigger_idx AS triggerIdx,
+              reward_type AS rewardType, ref_id AS refId, qty, duration_min AS durationMin
        FROM mission_rewards
        WHERE mission_id = ? AND is_mission = 1 AND is_gm = 0`,
     )

@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { missionCycleLabel, missionGroupLabel } from "@/lib/constants/mission";
 import { useUrlFilters } from "@/lib/hooks/use-url-filters";
 import type { MissionGroupStats, MissionListItem } from "@/lib/types/mission";
 
@@ -35,10 +36,6 @@ const FACTION_ALL = "__all__";
 // URL query keys；空值 = 預設，不出現在 URL
 const URL_KEYS = ["q", "faction", "min", "max", "reward", "timed"] as const;
 const LEVEL_RE = /^-?\d+$/;
-
-function groupLabel(groupId: number | null): string {
-  return groupId == null ? "未分類" : `分組 #${groupId}`;
-}
 
 /** 空字串 / 非數字 → null。 */
 function parseLevel(s: string): number | null {
@@ -162,7 +159,7 @@ export function MissionList({ missions, groups }: Props) {
   const clearFilters = () => update({ faction: "", min: "", max: "", reward: "", timed: "" });
 
   const chipBase =
-    "rounded-md border border-border/60 bg-card px-2.5 py-1 font-mono text-xs";
+    "rounded-md border border-border/60 bg-card px-2.5 py-1 text-xs";
 
   return (
     <div className="space-y-4">
@@ -170,7 +167,7 @@ export function MissionList({ missions, groups }: Props) {
         <div className="-mx-1 flex flex-wrap gap-1.5 px-1">
           {groups.map((g) => {
             const key = g.groupId ?? "uncat";
-            const label = g.groupId == null ? "未分類" : `#${g.groupId}`;
+            const label = missionGroupLabel(g.groupId);
             if (!visibleGroupIds.has(g.groupId)) {
               return (
                 <span
@@ -294,7 +291,7 @@ export function MissionList({ missions, groups }: Props) {
               checked={timedOnly}
               onCheckedChange={(checked) => update({ timed: checked === true ? "1" : "" })}
             />
-            <span>限時任務</span>
+            <span>有計時</span>
           </label>
         </div>
       </div>
@@ -314,7 +311,7 @@ export function MissionList({ missions, groups }: Props) {
           >
             {/* Sticky 分組標題：搜尋列之下（top = navbar 14 + search ~12 = ~6.5rem） */}
             <div className="sticky top-[6.5rem] z-20 -mx-4 flex items-baseline gap-2 border-b border-border/60 bg-background/95 px-4 py-1.5 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-              <h2 className="text-sm font-medium">{groupLabel(groupId)}</h2>
+              <h2 className="text-sm font-medium">{missionGroupLabel(groupId)}</h2>
             </div>
             <ul className="divide-y divide-border/60 rounded-lg border border-border/60 bg-card">
               {items.map((m) => (
@@ -335,17 +332,17 @@ export function MissionList({ missions, groups }: Props) {
                     </span>
                     {m.cycleTime != null && (
                       <Badge variant="outline" className="font-normal">
-                        可重複
+                        {missionCycleLabel(m.cycleTime)}
                       </Badge>
                     )}
                     {m.timed && (
                       <Badge variant="outline" className="font-normal">
                         <HourglassIcon aria-hidden />
-                        限時
+                        計時
                       </Badge>
                     )}
                     {m.stepCount === 0 ? (
-                      <span className="ml-auto text-xs text-muted-foreground">已停用</span>
+                      <span className="ml-auto text-xs text-muted-foreground">沒有步驟說明</span>
                     ) : (
                       <span className="ml-auto font-mono text-xs text-muted-foreground">
                         {m.stepCount} 步驟

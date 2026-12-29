@@ -97,7 +97,7 @@ describe("MissionList 篩選 ↔ URL", () => {
 
   it("勾選立即寫入；取消勾選 = 預設值，從 URL 移除", () => {
     renderList();
-    const timed = screen.getByRole("checkbox", { name: "限時任務" });
+    const timed = screen.getByRole("checkbox", { name: "有計時" });
     fireEvent.click(timed);
     expect(lastUrl()).toBe("/missions?timed=1");
     fireEvent.click(timed);

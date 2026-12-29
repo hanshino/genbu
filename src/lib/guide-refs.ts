@@ -5,6 +5,7 @@ import { getSkillById } from "@/lib/queries/magic";
 import { getMissionDetail } from "@/lib/queries/missions";
 import { getItemIcon, getNpcImage } from "@/lib/queries/images";
 import { getGroupForType, ITEM_TYPE_LABELS } from "@/lib/constants/item-types";
+import { missionCycleLabel, missionGroupLabel } from "@/lib/constants/mission";
 import { monsterTypeLabel } from "@/lib/constants/monster-type";
 import { magicClanListLabel } from "@/lib/constants/magic-clan";
 
@@ -101,8 +102,9 @@ function getMissionRef(id: number): GuideRef | null {
   const mission = getMissionDetail(id);
   if (!mission || !mission.name) return null;
   const facts: string[] = [];
-  facts.push(mission.groupId != null ? `任務分組 #${mission.groupId}` : "未分類任務");
-  if (mission.cycleTime != null) facts.push(`每 ${mission.cycleTime} 秒可重複`);
+  facts.push(`${missionGroupLabel(mission.groupId)}任務`);
+  const cycle = missionCycleLabel(mission.cycleTime);
+  if (cycle) facts.push(cycle);
   return {
     kind: "mission",
     id,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getItemBoxRewards, getMissionLogic } from "../mission-logic";
 import { gameTextPlain } from "@/lib/format/game-text";
+import { getDb } from "@/lib/db";
 
 describe("getMissionLogic", () => {
   it("任務 801「如假似真」：明若蘭完成、魂回禮盒獎勵、熱水交付、流程 step 0–8", () => {
@@ -59,6 +60,32 @@ describe("getMissionLogic", () => {
     expect(byName.get("朱雀珠")).toBe(20);
     expect(byName.get("白虎珠")).toBe(20);
     expect(byName.get("家族徽玉")).toBe(2);
+  });
+
+  it("任務 10011「清官難斷家務事」：兩種結局的獎勵分成兩組，不併成全拿", () => {
+    const { rewardGroups } = getMissionLogic(10011);
+    const exp = rewardGroups.map((g) => g.find((r) => r.type === "exp")?.qty);
+    expect(exp.sort()).toEqual([4500, 4800]);
+  });
+
+  it("a0 = 5 的門派條件是「不是」，不當成門派限定；性別、寵物等級寫成白話", () => {
+    const texts = (op: number) => {
+      const rows = getDb()
+        .prepare(
+          `SELECT DISTINCT mission_id AS id FROM mission_requirements
+           WHERE op = ? AND is_gm = 0 AND is_mission = 1`,
+        )
+        .all(op) as { id: number }[];
+      return rows.flatMap(({ id }) =>
+        getMissionLogic(id).requirementGroups.flatMap((g) =>
+          g.conditions.filter((c) => c.op === op).map((c) => c.summary),
+        ),
+      );
+    };
+    expect(texts(2)).toContain("門派不是移花宮");
+    expect(texts(2)).toContain("門派是天外天");
+    expect(new Set(texts(3))).toEqual(new Set(["男性角色", "女性角色"]));
+    expect(texts(72)).toContain("出戰寵物等級 ≥ 140");
   });
 
   it("任務 18901「雲夢湖底」：迷宮調查使者完成，獎勵雲夢湖底寶箱×1 與 exp 18000", () => {

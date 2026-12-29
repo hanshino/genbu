@@ -2,12 +2,9 @@ import { Badge } from "@/components/ui/badge";
 import { LinkListRow } from "@/components/common/link-list";
 import { ShowMoreList } from "@/components/common/capped-list";
 import { ItemSubSection } from "@/components/items/item-section-group";
+import { missionCycleLabel, missionGroupLabel } from "@/lib/constants/mission";
 import type { MissionUseOfItem } from "@/lib/types/mission";
 import type { MissionTakingItem } from "@/lib/types/mission-logic";
-
-function groupLabel(groupId: number | null): string {
-  return groupId == null ? "未分類" : `分組 #${groupId}`;
-}
 
 /** 同一任務可能多處收走（不同對話分支），合併成一列、數量取最大。 */
 function mergeTakes(takes: MissionTakingItem[]): MissionTakingItem[] {
@@ -75,11 +72,11 @@ export function MissionUsesSection({
                 <span className="font-mono text-xs text-muted-foreground">#{u.missionId}</span>
                 <span className="font-medium">{u.missionName ?? `任務 ${u.missionId}`}</span>
                 <Badge variant="outline" className="font-normal">
-                  {groupLabel(u.groupId)}
+                  {missionGroupLabel(u.groupId)}
                 </Badge>
                 {u.cycleTime != null && (
                   <Badge variant="outline" className="font-normal">
-                    可重複
+                    {missionCycleLabel(u.cycleTime)}
                   </Badge>
                 )}
                 {u.qty != null && (

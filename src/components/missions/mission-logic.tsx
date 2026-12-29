@@ -72,7 +72,7 @@ export function MissionAcceptSection({ logic }: { logic: MissionLogic }) {
         <InfoCell icon={FlagIcon} label="交付 NPC">
           {join(logic.completeNpcs)}
         </InfoCell>
-        <InfoCell icon={HourglassIcon} label="限時">
+        <InfoCell icon={HourglassIcon} label="計時">
           {logic.timers.length > 0 ? (
             <span className="flex flex-col gap-0.5">
               {logic.timers.map((t) => (
@@ -280,22 +280,35 @@ export function MissionRequirementSection({ groups: raw }: { groups: MissionRequ
 // 完成獎勵 / 需交付
 // =========================================================================
 
-function RewardBlock({ title, rewards }: { title: string; rewards: Reward[] }) {
+/** groups 多於一組時各自成一個框，並說明不是全部拿到。 */
+function RewardBlock({ title, groups }: { title: string; groups: Reward[][] }) {
   return (
     <div className="space-y-2">
-      <h2 className="text-lg font-medium">{title}</h2>
-      {rewards.length === 0 ? (
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h2 className="text-lg font-medium">{title}</h2>
+        {groups.length > 1 && (
+          <span className="text-xs text-muted-foreground">
+            共 {groups.length} 組，依步驟和條件分開給，不是一次全拿
+          </span>
+        )}
+      </div>
+      {groups.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border/60 px-3 py-2.5">
           <Missing />
         </p>
       ) : (
-        <ul className="divide-y divide-border/60 rounded-lg border border-border/60 bg-card">
-          {rewards.map((r, i) => (
-            <li key={i} className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 text-sm">
-              <RewardLine reward={r} />
-            </li>
-          ))}
-        </ul>
+        groups.map((rewards, g) => (
+          <ul
+            key={g}
+            className="divide-y divide-border/60 rounded-lg border border-border/60 bg-card"
+          >
+            {rewards.map((r, i) => (
+              <li key={i} className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 text-sm">
+                <RewardLine reward={r} />
+              </li>
+            ))}
+          </ul>
+        ))
       )}
     </div>
   );
@@ -304,8 +317,8 @@ function RewardBlock({ title, rewards }: { title: string; rewards: Reward[] }) {
 export function MissionRewardSection({ logic }: { logic: MissionLogic }) {
   return (
     <section className="grid gap-4 md:grid-cols-2">
-      <RewardBlock title="完成獎勵" rewards={logic.rewards} />
-      <RewardBlock title="需交付" rewards={logic.deliveries} />
+      <RewardBlock title="任務獎勵" groups={logic.rewardGroups} />
+      <RewardBlock title="需交付" groups={logic.deliveries.length > 0 ? [logic.deliveries] : []} />
     </section>
   );
 }

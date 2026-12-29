@@ -106,6 +106,9 @@ export function MissionCard({ id, steps = 2 }: { id: number | string; steps?: nu
                 </li>
               ))}
             </ul>
+            {logic.rewardGroups.length > 1 && (
+              <p className="text-muted-foreground mt-1.5 text-[12px]">依步驟和條件分開給，不是一次全拿。</p>
+            )}
           </Row>
         )}
       </dl>

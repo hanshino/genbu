@@ -16,6 +16,12 @@ export function isPlaceholderItemName(name: string | null): boolean {
   return !name?.trim() || PLACEHOLDER_ITEM_NAME.test(name);
 }
 
+/** 佔位任務（SQL 條件，m = missions）：沒有名字、名字只有數字，或是測試／保留／敬請期待。 */
+export const PLACEHOLDER_MISSION_SQL = `(
+  TRIM(COALESCE(m.name, '')) NOT GLOB '*[^0-9]*'
+  OR m.name LIKE '%測試%' OR m.name LIKE '保留%' OR m.name LIKE '敬請期待%'
+)`;
+
 /**
  * 佔位怪物（SQL 條件，n = npc、m = monsters）：
  * 沒有任何出沒地點也沒有掉落，或名稱就是測試／預留用。

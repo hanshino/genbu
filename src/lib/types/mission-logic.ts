@@ -133,7 +133,10 @@ export interface MissionLogic {
   timers: MissionTimer[];
   requirementGroups: MissionRequirementGroup[];
   flow: MissionFlowStep[];
+  /** 全部可能拿到的獎勵（去重）。 */
   rewards: Reward[];
+  /** 依「一次一起給」分組；多於一組代表看步驟或條件，不是全部拿到。 */
+  rewardGroups: Reward[][];
   deliveries: Reward[];
   /** 上面出現的所有 NPC 名 → 立繪（依名字對 npc；查無為 null）。 */
   npcImages: Record<string, EntityImage | null>;
