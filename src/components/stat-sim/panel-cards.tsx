@@ -133,7 +133,7 @@ export function CostBandCard({ character, panel }: { character: CharacterV1; pan
               {STAT_LABELS[key]}成本 <b className="font-mono font-medium text-foreground">{cost}</b>{" "}
               → 不含裝{" "}
               <b className="font-mono font-medium text-foreground">
-                {band.min}–{band.max}
+                {band.max == null ? `${band.min} 以上` : `${band.min}–${band.max}`}
               </b>
               （目前 {character.attributes[key]}）
             </span>

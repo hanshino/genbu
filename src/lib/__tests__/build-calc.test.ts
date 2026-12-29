@@ -51,11 +51,9 @@ it("玄學 +1 正好多 p2，成本照自己點的算，附帶真氣、護勁與
   expect(calculate(base).wisExtras.huanjia).toBeNull();
 });
 
-it("裝備外功多時選外功，自己放激攻時選玄學；點到 146 起標成估計值", () => {
+it("裝備外功多時選外功，自己放激攻時選玄學", () => {
   expect(calculate({ ...base, gearStr: 60 }).pick).toBe("str");
   expect(calculate({ ...base, strBase: 40, wisBase: 67, jigong: JIGONG }).pick).toBe("wis");
-  expect(calculate({ ...base, strBase: 144 }).str.estimated).toBe(false);
-  expect(calculate({ ...base, strBase: 145 }).str.estimated).toBe(true);
 });
 
 it("marginalCurve：每點一筆，值是接下來 n 點的總傷害差除以總成本", () => {

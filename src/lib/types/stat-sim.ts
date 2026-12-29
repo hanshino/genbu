@@ -297,7 +297,6 @@ export interface RebirthInference {
   total: number | null;
   status: "ok" | "check" | "incomplete";
   reasons: string[];
-  estimated: boolean;
 }
 
 /** 遊戲 UI 視窗（ui_windows + ui_controls），座標為底圖原始 px。 */

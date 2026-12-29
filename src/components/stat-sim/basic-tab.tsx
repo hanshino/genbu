@@ -322,7 +322,6 @@ function Rebirth({ character, update }: { character: CharacterV1; update: Update
               <Badge variant={guess.status === "ok" ? "secondary" : "destructive"}>
                 {guess.status === "ok" ? "合理" : guess.status === "check" ? "需檢查" : "資料不足"}
               </Badge>
-              {guess.estimated && <Badge variant="outline">估計</Badge>}
             </div>
             {guess.total != null && (
               <p className="mt-1 font-mono text-xs text-muted-foreground">

@@ -62,12 +62,13 @@ export const SECTS: Record<SectId, SectFormula> = {
   },
 };
 
-export const ESTIMATED_POINT_FROM = 146;
+/** 加點成本的上限；131 起都是這個值。 */
+export const MAX_POINT_COST = 10;
 
-/** 從 v−1 加到 v 的單點成本，不是從 1 加到 v 的累積成本。 */
+/** 從 v−1 加到 v 的單點成本，不是從 1 加到 v 的累積成本。公式與上限取自客戶端「+」鈕的判斷。 */
 export function pointCost(v: number): number {
   if (!Number.isSafeInteger(v) || v < 1) throw new RangeError("屬性目標值必須是正整數");
-  return v <= 10 ? 1 : 2 + Math.floor((v - 11) / 15);
+  return v <= 10 ? 1 : Math.min(MAX_POINT_COST, 2 + Math.floor((v - 11) / 15));
 }
 
 /** 累積點數 = slope × 等級 + offset；依起始等級由高到低排列。 */

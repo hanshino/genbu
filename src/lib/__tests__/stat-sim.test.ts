@@ -132,12 +132,12 @@ describe("配點與轉生", () => {
     const { points } = panelOf(character({ sectId, level, attributes, rebirthPoints: expected[1] }));
     expect([points.levelPoints, points.rebirthPoints, points.totalCost, points.remaining]).toEqual(expected);
     expect(inferRebirthPoints({ level, attributes, remaining: expected[3] })).toEqual({
-      total: expected[1], status: "ok", reasons: [], estimated: false,
+      total: expected[1], status: "ok", reasons: [],
     });
   });
 
   it("單點成本、等級點數與轉生獎勵在各分段交界的值", () => {
-    expect([10, 11, 25, 26, 130, 131, 145, 146].map(pointCost)).toEqual([1, 2, 2, 3, 9, 10, 10, 11]);
+    expect([10, 11, 25, 26, 130, 131, 145, 146, 160, 200].map(pointCost)).toEqual([1, 2, 2, 3, 9, 10, 10, 10, 10, 10]);
     expect(nextCost(10)).toBe(2);
     expect([1, 25, 26, 50, 51, 75, 76, 100, 101, 125, 126, 198].map(levelPoints))
       .toEqual([6, 54, 57, 129, 133, 229, 234, 354, 360, 504, 511, 1015]);
@@ -145,9 +145,10 @@ describe("配點與轉生", () => {
   });
 
   it("由下一點成本反推裸六圍區間；含裝值扣掉加成就是裸值", () => {
-    expect([1, 2, 7].map(costBandForNextCost)).toEqual([
-      { min: 1, max: 9 }, { min: 10, max: 24 }, { min: 85, max: 99 },
+    expect([1, 2, 7, 10].map(costBandForNextCost)).toEqual([
+      { min: 1, max: 9 }, { min: 10, max: 24 }, { min: 85, max: 99 }, { min: 130, max: null },
     ]);
+    expect(() => costBandForNextCost(11)).toThrow(RangeError);
     expect(bareFromEquipped(154, 55)).toBe(99);
     expect(bareFromEquipped(4, 10)).toBe(-6);
   });
@@ -167,13 +168,14 @@ describe("配點與轉生", () => {
     expect([0, 39, 40, 140].map((total) => infer(141, total).status)).toEqual(["check", "check", "ok", "ok"]);
   });
 
-  it("146 點起成本是估計值；145 時下一點已需提示", () => {
-    for (const [str, code] of [[145, "estimated-next-cost"], [146, "estimated-point-cost"]] as const) {
+  it("高屬性的總成本等於逐點相加：131 起每點都是 10", () => {
+    for (const str of [130, 131, 145, 146, 160, 200]) {
       const c = character({ level: 200, rebirthPoints: 140 }); c.attributes.str = str;
-      const result = panelOf(c);
-      const inference = inferRebirthPoints({ level: c.level, attributes: c.attributes, remaining: result.points.remaining });
-      expect(inference).toMatchObject({ total: 140, estimated: str === 146 });
-      expect(issueCodes(result)).toContain(code);
+      const { points } = panelOf(c);
+      const sum = Array.from({ length: str - 1 }, (_, i) => pointCost(i + 2)).reduce((a, b) => a + b, 0);
+      expect(points.costs.str, `${str}`).toBe(sum);
+      const { total, status } = inferRebirthPoints({ level: c.level, attributes: c.attributes, remaining: Math.max(0, points.remaining) });
+      if (points.remaining >= 0) expect([total, status]).toEqual([140, "ok"]);
     }
   });
 
