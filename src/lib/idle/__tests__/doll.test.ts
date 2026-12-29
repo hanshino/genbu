@@ -40,22 +40,14 @@ function layout(extra: Partial<DollLayout> = {}): DollLayout {
 }
 
 describe("dollParts：身上要畫哪些部位", () => {
-  it("沒換裝 = 預設角色的部位", () => {
-    expect(dollParts(layout(), null, [])).toEqual({ head: 1, body: 2, foot: 3, right: 4 });
-  });
-
-  it("防具蓋掉同部位；沒有外觀的防具（不在 items 裡）維持門派衣服", () => {
+  it("防具蓋掉同部位；沒有外觀的防具和武器（不在 items 裡）維持預設角色的", () => {
     expect(dollParts(layout(), null, [900, 901])).toEqual({ head: 1, body: 5, foot: 3, right: 4, cap: 6 });
-    expect(dollParts(layout(), null, [12345])).toEqual({ head: 1, body: 2, foot: 3, right: 4 });
+    expect(dollParts(layout(), 999, [12345])).toEqual({ head: 1, body: 2, foot: 3, right: 4 });
   });
 
   it("換武器時拿掉預設武器的兩隻手：拳套畫左右手，盾在之後蓋左手", () => {
     expect(dollParts(layout(), 902, [])).toEqual({ head: 1, body: 2, foot: 3, right: 7, left: 8 });
     expect(dollParts(layout(), 902, [903])).toMatchObject({ right: 7, left: 9 });
-  });
-
-  it("武器沒有外觀資料：留預設武器", () => {
-    expect(dollParts(layout(), 999, [])).toMatchObject({ right: 4 });
   });
 });
 

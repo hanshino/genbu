@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GlobalSearch } from "../global-search";
 import type { SearchResult } from "@/lib/search-types";
 
@@ -12,10 +12,7 @@ const RESULT: SearchResult = {
       type: "item",
       label: "道具",
       total: 12,
-      hits: [
-        { type: "item", id: "1", name: "大還丹", href: "/items/1", meta: "恢復類" },
-        { type: "item", id: "2", name: "大還丹(綁)", href: "/items/2", meta: "恢復類" },
-      ],
+      hits: [{ type: "item", id: "1", name: "大還丹", href: "/items/1", meta: "恢復類" }],
     },
     {
       type: "mission",
@@ -25,98 +22,56 @@ const RESULT: SearchResult = {
     },
   ],
 };
-
 const fetchMock = vi.fn();
+const respond = (body: SearchResult) =>
+  fetchMock.mockReset().mockResolvedValue({ ok: true, json: async () => body });
+const pastDebounce = () => new Promise((r) => setTimeout(r, 350));
+const input = () => screen.getByRole("combobox");
 
-async function typeInto(input: HTMLElement, value: string) {
+beforeEach(() => {
+  respond(RESULT);
+  vi.stubGlobal("fetch", fetchMock);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+it("debounce 後才查詢，依類型分組；方向鍵可移到最後的「全部結果」", async () => {
+  render(<GlobalSearch />);
   // 要用 user-event：Autocomplete 只在有 inputType 的輸入事件才展開，fireEvent.change 不帶。
   const user = userEvent.setup({ delay: null });
-  await user.type(input, value);
-}
+  await user.type(input(), "大還");
+  expect(fetchMock).not.toHaveBeenCalled();
+  expect(await screen.findByText("道具")).toBeInTheDocument();
+  expect(fetchMock.mock.calls.map(([url]) => decodeURIComponent(url))).toEqual([
+    "/api/search?q=大還&limit=3",
+  ]);
+  const options = screen.getAllByRole("option");
+  expect(options.map((o) => decodeURIComponent(o.getAttribute("href")!))).toEqual([
+    "/items/1",
+    "/missions/9",
+    "/search?q=大還",
+  ]);
+  await user.keyboard("{ArrowDown}");
+  expect(options[0]).toHaveAttribute("data-highlighted");
+  await user.keyboard("{ArrowDown}{ArrowDown}");
+  expect(options[2]).toHaveAttribute("data-highlighted");
+});
 
-describe("GlobalSearch", () => {
-  beforeEach(() => {
-    fetchMock.mockReset();
-    fetchMock.mockResolvedValue({ ok: true, json: async () => RESULT });
-    vi.stubGlobal("fetch", fetchMock);
-  });
+it("帶 defaultValue 進來與組字期間都不查詢；無 JS 也能送出表單", async () => {
+  render(<GlobalSearch defaultValue="大還" />);
+  expect(input()).toHaveValue("大還");
+  expect(input()).toHaveAttribute("name", "q");
+  expect(input().closest("form")).toHaveAttribute("action", "/search");
+  await pastDebounce();
+  fireEvent.compositionStart(input());
+  fireEvent.change(input(), { target: { value: "ㄉ" } });
+  await pastDebounce();
+  expect(fetchMock).not.toHaveBeenCalled();
+});
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it("無 JS 也能送出：form action 與 input name", () => {
-    render(<GlobalSearch />);
-    const input = screen.getByRole("combobox");
-    expect(input).toHaveAttribute("name", "q");
-    expect(input.closest("form")).toHaveAttribute("action", "/search");
-  });
-
-  it("debounce 後才查詢，並依類型分組顯示結果與全部結果連結", async () => {
-    render(<GlobalSearch />);
-    const input = screen.getByRole("combobox");
-
-    await typeInto(input, "大還");
-    expect(fetchMock).not.toHaveBeenCalled();
-
-    await screen.findByText("道具");
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0][0]).toBe("/api/search?q=%E5%A4%A7%E9%82%84&limit=3");
-    expect(await screen.findByText("道具")).toBeInTheDocument();
-    expect(screen.getByText("任務")).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: /大還丹的秘密/ })).toHaveAttribute(
-      "href",
-      "/missions/9",
-    );
-    expect(screen.getByRole("option", { name: /全部 23 筆結果/ })).toHaveAttribute(
-      "href",
-      "/search?q=%E5%A4%A7%E9%82%84",
-    );
-  });
-
-  it("組字期間不查詢", async () => {
-    render(<GlobalSearch />);
-    const input = screen.getByRole("combobox");
-
-    fireEvent.compositionStart(input);
-    fireEvent.change(input, { target: { value: "ㄉ" } });
-    await new Promise((r) => setTimeout(r, 300));
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it("帶 defaultValue 進來時不自動查詢", async () => {
-    render(<GlobalSearch defaultValue="大還" />);
-    await new Promise((r) => setTimeout(r, 400));
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(screen.getByRole("combobox")).toHaveValue("大還");
-  });
-
-  it("沒有結果時顯示提示且沒有選項", async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      json: async () => ({ query: "zzz", total: 0, groups: [] }),
-    });
-    render(<GlobalSearch />);
-    await typeInto(screen.getByRole("combobox"), "zzz");
-    expect(await screen.findByText("找不到「zzz」相關結果")).toBeInTheDocument();
-    expect(screen.queryAllByRole("option")).toHaveLength(0);
-  });
-
-  it("方向鍵可在建議間移動，包含最後的查看全部列", async () => {
-    render(<GlobalSearch />);
-    const input = screen.getByRole("combobox");
-    await typeInto(input, "大還");
-    await screen.findByText("道具");
-
-    const user = userEvent.setup({ delay: null });
-    await user.keyboard("{ArrowDown}");
-    expect(screen.getByRole("option", { name: /^大還丹\s*恢復類$/ })).toHaveAttribute(
-      "data-highlighted",
-    );
-
-    await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}");
-    expect(screen.getByRole("option", { name: /全部 23 筆結果/ })).toHaveAttribute(
-      "data-highlighted",
-    );
-  });
+it("沒有結果時顯示提示且沒有選項", async () => {
+  respond({ query: "zzz", total: 0, groups: [] });
+  render(<GlobalSearch />);
+  await userEvent.type(input(), "zzz");
+  expect(await screen.findByText("找不到「zzz」相關結果")).toBeInTheDocument();
+  expect(screen.queryAllByRole("option")).toHaveLength(0);
 });

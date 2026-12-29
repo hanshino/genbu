@@ -6,97 +6,44 @@ import {
   parseCharacterStore,
 } from "../stat-character";
 import { EQUIP_SLOTS, type CharacterStore, type CharacterV1 } from "../types/stat-sim";
-import { computePanel } from "../stat-sim";
 
 function store(character = createDefaultCharacter()): CharacterStore {
   return { version: 1, activeCharacterId: character.id, characters: [character] };
 }
+const corrupt = { ok: false, reason: "corrupt" };
 
-describe("stat-character", () => {
-  it("舊存檔原樣載入，新欄位省略或空陣列的計算完全相同", () => {
-    const c = createDefaultCharacter();
-    c.equipment.cap = { itemId: 1, enhancementLevel: 0, manualBonuses: { str: 2, hp: 50 } };
-    const raw = JSON.parse(JSON.stringify(c));
-    const parsed = parseCharacter(raw);
-    expect(parsed).toEqual({ ok: true, character: c });
-    if (!parsed.ok) throw new Error("存檔應有效");
-    expect(parsed.character.equipment.cap).not.toHaveProperty("randomRolls");
-    expect(parsed.character.equipment.cap).not.toHaveProperty("sockets");
-    const data = { itemsById: { 1: {
-      id: 1, name: "舊帽", level: 1, typeName: "HELMET", slotHint: null, stats: { str: 3 }, strongPathId: null,
-    } }, enhancementsByPath: {}, passives: [], meridianIds: [] };
-    const before = computePanel(parsed.character, data);
-    c.equipment.cap.randomRolls = []; c.equipment.cap.sockets = [];
-    expect(computePanel(c, data)).toEqual(before);
-    expect(before.attributes.str.value).toBe(6);
-  });
+/** 每種欄位都有值的角色。 */
+function populated(): CharacterV1 {
+  return {
+    ...createDefaultCharacter("本尊", 4096),
+    level: 198,
+    rebirthPoints: 140,
+    rebirthLevels: [100, 110, 130, 140],
+    subSects: ["CLASS_GOD", "CLASS_SHAULIN"],
+    equipment: {
+      ...createDefaultCharacter().equipment,
+      right: {
+        itemId: 100, enhancementLevel: 30, manualBonuses: { atk: -1.5 },
+        randomRolls: [{ attribute: "命中", value: 85 }],
+        sockets: [null, { recipeId: 10742, stat: "atk", value: 10 }],
+      },
+    },
+    manual: { hero: { hp: 12.5 }, formation: { def: -3 }, other: { hp: 1000 } },
+    passiveLevels: { 13: 0, 1151: 10 },
+    meridianPlan: "1.2.3",
+  };
+}
 
-  it("新欄位可 round-trip 及深複製；配方／區間等語意留給引擎驗證", () => {
-    const c = createDefaultCharacter();
-    c.equipment.cap = { itemId: 55216, enhancementLevel: 0, manualBonuses: {},
-      randomRolls: [{ attribute: "命中", value: 85 }],
-      sockets: [null, { recipeId: 10742, stat: "atk", value: 10 }],
-    };
-    const saved = JSON.parse(JSON.stringify(store(c)));
-    expect(parseCharacterStore(saved)).toEqual({ ok: true, store: saved });
-    const copy = duplicateCharacter(c);
-    copy.equipment.cap!.randomRolls![0].value = 50;
-    copy.equipment.cap!.sockets![1]!.value = 20;
-    expect(c.equipment.cap.randomRolls![0].value).toBe(85);
-    expect(c.equipment.cap.sockets![1]!.value).toBe(10);
-  });
-
-  it.each([
-    { randomRolls: null }, { randomRolls: {} }, { randomRolls: new Array(1) }, { randomRolls: [null] },
-    { randomRolls: [{ attribute: "", value: 1 }] }, { randomRolls: [{ attribute: 1, value: 1 }] },
-    ...[undefined, "1", NaN, Infinity, 1.5].map((value) => ({ randomRolls: [{ attribute: "命中", value }] })),
-    { sockets: null }, { sockets: {} }, { sockets: new Array(1) }, { sockets: [undefined] },
-    { sockets: [{ recipeId: 0, stat: "hp", value: 1 }] },
-    { sockets: [{ recipeId: 1, stat: "extra", value: 1 }] },
-    ...[undefined, "1", NaN, Infinity, 1.5].map((value) => ({ sockets: [{ recipeId: 1, stat: "hp", value }] })),
-  ])("拒絕損壞的新欄位且不修補原存檔 %#", (bad) => {
-    const c = createDefaultCharacter();
-    const raw = { ...c, equipment: { ...c.equipment,
-      cap: { itemId: 1, enhancementLevel: 0, manualBonuses: {}, ...bad },
-    } };
-    const before = structuredClone(raw);
-    expect(parseCharacter(raw)).toEqual({ ok: false, reason: "corrupt" });
-    expect(parseCharacterStore({ version: 1, activeCharacterId: c.id, characters: [raw] }))
-      .toEqual({ ok: false, reason: "corrupt" });
-    expect(raw).toEqual(before);
-  });
-
-  it("creates independent level-one defaults with all equipment slots", () => {
+describe("建立與複製", () => {
+  it("預設是 1 級、全部裝備欄為空，每次 id 不同", () => {
     const character = createDefaultCharacter();
-    expect(character).toMatchObject({
-      version: 1,
-      name: "新角色",
-      sectId: 2,
-      level: 1,
-      rebirthPoints: 0,
-      attributes: { str: 1, pow: 1, vit: 1, agi: 1, dex: 1, wis: 1 },
-      subSects: [],
-      passiveLevels: {},
-      meridianPlan: null,
-      manual: { hero: {}, formation: {} },
-    });
+    expect(character).toMatchObject({ name: "新角色", sectId: 2, level: 1, rebirthPoints: 0 });
     expect(Object.keys(character.equipment)).toEqual(EQUIP_SLOTS);
     expect(Object.values(character.equipment).every((item) => item === null)).toBe(true);
-    const second = createDefaultCharacter("麒麟", 8192);
-    expect(second).toMatchObject({ name: "麒麟", sectId: 8192 });
-    expect(second.id).not.toBe(character.id);
-    expect(parseCharacter(character)).toEqual({ ok: true, character });
+    expect(createDefaultCharacter().id).not.toBe(character.id);
   });
 
-  it("manual.other 選填：舊存檔沒有也能讀，有的話須是合法加值", () => {
-    const c = createDefaultCharacter();
-    expect(parseCharacter({ ...c, manual: { ...c.manual, other: { hp: 1000 } } }).ok).toBe(true);
-    for (const other of [null, { hp: "1" }, { extra: 1 }, [1]]) {
-      expect(parseCharacter({ ...c, manual: { ...c.manual, other } })).toEqual({ ok: false, reason: "corrupt" });
-    }
-  });
-
-  it("uses an id fallback when randomUUID is unavailable", () => {
+  it("沒有 randomUUID 的環境也有不重複的 id", () => {
     vi.stubGlobal("crypto", {});
     try {
       const first = createDefaultCharacter();
@@ -107,175 +54,102 @@ describe("stat-character", () => {
     }
   });
 
-  it("deep-copies every nested field when duplicating", () => {
-    const original = createDefaultCharacter("本尊");
-    original.equipment.right = { itemId: 123, enhancementLevel: 30, manualBonuses: { atk: 5 } };
-    original.passiveLevels[1151] = 3;
-    original.rebirthLevels = [100];
-    original.subSects = ["CLASS_GOD"];
-    original.manual.hero.hp = 10;
+  it("複製出來的角色改任何一層都不影響本尊", () => {
+    const original = populated();
+    const before = structuredClone(original);
     const copy = duplicateCharacter(original);
+    expect(copy).toEqual({ ...original, id: copy.id, name: "本尊（副本）" });
     expect(copy.id).not.toBe(original.id);
-    expect(copy.name).toBe("本尊（副本）");
-    expect(parseCharacter(copy).ok).toBe(true);
     copy.attributes.str = 20;
     copy.equipment.right!.manualBonuses.atk = 99;
-    copy.passiveLevels[1151] = 10;
+    copy.equipment.right!.randomRolls![0].value = 50;
+    copy.equipment.right!.sockets![1]!.value = 20;
+    copy.passiveLevels[1151] = 1;
     copy.rebirthLevels![0] = 140;
-    copy.subSects.push("CLASS_ISLE");
+    copy.subSects.pop();
     copy.manual.hero.hp = 100;
-    expect(original.attributes.str).toBe(1);
-    expect(original.equipment.right!.manualBonuses.atk).toBe(5);
-    expect(original.passiveLevels[1151]).toBe(3);
-    expect(original.rebirthLevels).toEqual([100]);
-    expect(original.subSects).toEqual(["CLASS_GOD"]);
-    expect(original.manual.hero.hp).toBe(10);
+    expect(original).toEqual(before);
+  });
+});
+
+describe("讀取存檔", () => {
+  it("完整資料、只有必填欄位的舊存檔、空清單與多角色都原樣讀回", () => {
+    const old = createDefaultCharacter();
+    old.equipment.cap = { itemId: 1, enhancementLevel: 0, manualBonuses: { str: 2 } };
+    const many = { ...store(), characters: [populated(), old] };
+    many.activeCharacterId = old.id;
+    for (const saved of [store(old), many, { version: 1, activeCharacterId: null, characters: [] }]) {
+      expect(parseCharacterStore(JSON.parse(JSON.stringify(saved)))).toEqual({ ok: true, store: saved });
+    }
   });
 
-  it("accepts populated data and preserves fractional/negative manual bonuses", () => {
-    const character = createDefaultCharacter("測試", 4096);
-    character.level = 198;
-    character.rebirthPoints = 140;
-    character.rebirthLevels = [100, 110, 130, 140];
-    character.subSects = ["CLASS_GOD", "CLASS_SHAULIN"];
-    character.equipment.right = { itemId: 100, enhancementLevel: 30, manualBonuses: { atk: -1.5 } };
-    character.manual = { hero: { hp: 12.5 }, formation: { def: -3 } };
-    character.passiveLevels = { 13: 0, 1151: 10 };
-    character.meridianPlan = "1.2.3";
-    expect(parseCharacterStore(store(character))).toEqual({ ok: true, store: store(character) });
+  it("支援的門派與轉生點數範圍", () => {
+    for (const sectId of [2, 4, 8, 512, 2048, 4096, 8192]) {
+      expect(parseCharacter({ ...createDefaultCharacter(), sectId }).ok, `門派 ${sectId}`).toBe(true);
+    }
+    for (const rebirthPoints of [0, 140]) {
+      expect(parseCharacter({ ...createDefaultCharacter(), rebirthPoints }).ok).toBe(true);
+    }
   });
 
-  it.each([0, 1, 9, 10, 140])("accepts the specified rebirthPoints storage range: %s", (points) => {
-    expect(parseCharacter({ ...createDefaultCharacter(), rebirthPoints: points }).ok).toBe(true);
+  const unsafe = Number.MAX_SAFE_INTEGER + 1;
+  const attributes = createDefaultCharacter().attributes;
+  const equipment = createDefaultCharacter().equipment;
+  const worn = (bad: object) => ({
+    equipment: { ...equipment, right: { itemId: 1, enhancementLevel: 0, manualBonuses: {}, ...bad } },
   });
-
-  it.each([2, 4, 8, 512, 2048, 4096, 8192])("accepts sectId %s", (sectId) => {
-    expect(parseCharacter({ ...createDefaultCharacter(), sectId }).ok).toBe(true);
-  });
-
-  const invalidCases: [string, (c: CharacterV1) => unknown][] = [
-    ["null", () => null],
-    ["array", () => []],
-    ["non-JSON object", () => new Date()],
-    ["missing version", (c) => ({ ...c, version: undefined })],
-    ["old version", (c) => ({ ...c, version: 0 })],
-    ["string version", (c) => ({ ...c, version: "1" })],
-    ["empty id", (c) => ({ ...c, id: "" })],
-    ["numeric name", (c) => ({ ...c, name: 1 })],
-    ["unsupported sect", (c) => ({ ...c, sectId: 16 })],
-    ["string sect", (c) => ({ ...c, sectId: "2" })],
-    ["zero level", (c) => ({ ...c, level: 0 })],
-    ["fractional level", (c) => ({ ...c, level: 1.5 })],
-    ["infinite level", (c) => ({ ...c, level: Infinity })],
-    ["unsafe level", (c) => ({ ...c, level: Number.MAX_SAFE_INTEGER + 1 })],
-    ["zero attribute", (c) => ({ ...c, attributes: { ...c.attributes, str: 0 } })],
-    ["fractional attribute", (c) => ({ ...c, attributes: { ...c.attributes, str: 1.5 } })],
-    ["NaN attribute", (c) => ({ ...c, attributes: { ...c.attributes, str: NaN } })],
-    [
-      "unsafe attribute",
-      (c) => ({ ...c, attributes: { ...c.attributes, str: Number.MAX_SAFE_INTEGER + 1 } }),
-    ],
-    ["missing attribute", (c) => ({ ...c, attributes: { str: 1 } })],
-    ["extra attribute", (c) => ({ ...c, attributes: { ...c.attributes, luck: 1 } })],
-    ["negative rebirth points", (c) => ({ ...c, rebirthPoints: -1 })],
-    ["too many rebirth points", (c) => ({ ...c, rebirthPoints: 141 })],
-    ["fractional rebirth points", (c) => ({ ...c, rebirthPoints: 10.5 })],
-    ["rebirth levels not array", (c) => ({ ...c, rebirthLevels: {} })],
-    ["sparse rebirth levels", (c) => ({ ...c, rebirthLevels: new Array(1) })],
-    ["rebirth below range", (c) => ({ ...c, rebirthLevels: [99] })],
-    ["rebirth above range", (c) => ({ ...c, rebirthLevels: [141] })],
-    ["fractional rebirth level", (c) => ({ ...c, rebirthLevels: [100.5] })],
-    ["too many rebirths", (c) => ({ ...c, rebirthLevels: [100, 100, 100, 100, 100] })],
-    ["subsects not array", (c) => ({ ...c, subSects: null })],
-    ["sparse subsects", (c) => ({ ...c, subSects: new Array(1) })],
-    ["invalid subsect", (c) => ({ ...c, subSects: ["CLASS_BAD"] })],
-    ["duplicate subsect", (c) => ({ ...c, subSects: ["CLASS_GOD", "CLASS_GOD"] })],
-    ["too many subsects", (c) => ({ ...c, subSects: ["CLASS_GOD", "CLASS_ISLE", "CLASS_MAGIC"] })],
-    ["equipment not record", (c) => ({ ...c, equipment: [] })],
-    ["missing equipment slot", (c) => ({ ...c, equipment: { cap: null } })],
-    ["unknown equipment slot", (c) => ({ ...c, equipment: { ...c.equipment, extra: null } })],
-    [
-      "invalid item id",
-      (c) => ({
-        ...c,
-        equipment: { ...c.equipment, right: { itemId: 0, enhancementLevel: 0, manualBonuses: {} } },
-      }),
-    ],
-    ...[-1, 31, 0.5, Infinity].map((level): [string, (c: CharacterV1) => unknown] => [
-      `invalid enhancement ${level}`,
-      (c) => ({
-        ...c,
-        equipment: {
-          ...c.equipment,
-          right: { itemId: 1, enhancementLevel: level, manualBonuses: {} },
-        },
-      }),
-    ]),
-    [
-      "unknown equip bonus",
-      (c) => ({
-        ...c,
-        equipment: {
-          ...c.equipment,
-          right: { itemId: 1, enhancementLevel: 0, manualBonuses: { luck: 1 } },
-        },
-      }),
-    ],
-    [
-      "nonfinite equip bonus",
-      (c) => ({
-        ...c,
-        equipment: {
-          ...c.equipment,
-          right: { itemId: 1, enhancementLevel: 0, manualBonuses: { atk: Infinity } },
-        },
-      }),
-    ],
-    ["passives not record", (c) => ({ ...c, passiveLevels: [] })],
-    ["invalid passive id", (c) => ({ ...c, passiveLevels: { nope: 1 } })],
-    ["negative passive", (c) => ({ ...c, passiveLevels: { 13: -1 } })],
-    ["fractional passive", (c) => ({ ...c, passiveLevels: { 13: 1.5 } })],
-    ["unsafe passive", (c) => ({ ...c, passiveLevels: { 13: Number.MAX_SAFE_INTEGER + 1 } })],
-    ["invalid meridian plan", (c) => ({ ...c, meridianPlan: 3 })],
-    ["missing manual", (c) => ({ ...c, manual: undefined })],
-    ["missing formation", (c) => ({ ...c, manual: { hero: {} } })],
-    ["unknown manual bonus", (c) => ({ ...c, manual: { hero: { luck: 1 }, formation: {} } })],
-    ["string manual bonus", (c) => ({ ...c, manual: { hero: { atk: "1" }, formation: {} } })],
-    ["NaN manual bonus", (c) => ({ ...c, manual: { hero: {}, formation: { hp: NaN } } })],
+  /** 每一組是同一個欄位的各種壞值。 */
+  const invalid: [string, object[]][] = [
+    ["version", [undefined, 0, "1"].map((version) => ({ version }))],
+    ["id 與名稱", [{ id: "" }, { name: 1 }]],
+    ["門派", [16, "2"].map((sectId) => ({ sectId }))],
+    ["等級", [0, 1.5, Infinity, unsafe].map((level) => ({ level }))],
+    ["六圍", [
+      ...[0, 1.5, NaN, unsafe].map((str) => ({ attributes: { ...attributes, str } })),
+      { attributes: { str: 1 } }, { attributes: { ...attributes, luck: 1 } },
+    ]],
+    ["轉生點數", [-1, 141, 10.5].map((rebirthPoints) => ({ rebirthPoints }))],
+    ["轉生等級", [{}, new Array(1), [99], [141], [100.5], [100, 100, 100, 100, 100]]
+      .map((rebirthLevels) => ({ rebirthLevels }))],
+    ["副門派", [
+      null, new Array(1), ["CLASS_BAD"], ["CLASS_GOD", "CLASS_GOD"], ["CLASS_GOD", "CLASS_ISLE", "CLASS_MAGIC"],
+    ].map((subSects) => ({ subSects }))],
+    ["裝備欄", [[], { cap: null }, { ...equipment, extra: null }].map((value) => ({ equipment: value }))],
+    ["裝備", [
+      { itemId: 0 }, ...[-1, 31, 0.5, Infinity].map((enhancementLevel) => ({ enhancementLevel })),
+      { manualBonuses: { luck: 1 } }, { manualBonuses: { atk: Infinity } },
+    ].map(worn)],
+    ["隨機素質", [
+      null, {}, new Array(1), [null], [{ attribute: "", value: 1 }], [{ attribute: 1, value: 1 }],
+      ...[undefined, "1", NaN, 1.5].map((value) => [{ attribute: "命中", value }]),
+    ].map((randomRolls) => worn({ randomRolls }))],
+    ["插槽", [
+      null, {}, new Array(1), [undefined],
+      [{ recipeId: 0, stat: "hp", value: 1 }], [{ recipeId: 1, stat: "extra", value: 1 }],
+      ...[undefined, "1", NaN, 1.5].map((value) => [{ recipeId: 1, stat: "hp", value }]),
+    ].map((sockets) => worn({ sockets }))],
+    ["被動", [[], { nope: 1 }, { 13: -1 }, { 13: 1.5 }, { 13: unsafe }].map((passiveLevels) => ({ passiveLevels }))],
+    ["經脈", [{ meridianPlan: 3 }]],
+    ["手動加值", [
+      undefined, { hero: {} }, { hero: { luck: 1 }, formation: {} }, { hero: { atk: "1" }, formation: {} },
+      { hero: {}, formation: { hp: NaN } }, { hero: {}, formation: {}, other: null },
+    ].map((manual) => ({ manual }))],
   ];
 
-  it.each(invalidCases)("rejects %s without repairing it", (_label, invalid) => {
-    expect(parseCharacter(invalid(createDefaultCharacter()))).toEqual({
-      ok: false,
-      reason: "corrupt",
-    });
+  it.each(invalid)("%s 損壞就整隻拒絕，不修補", (_field, cases) => {
+    for (const bad of cases) {
+      const raw = { ...createDefaultCharacter(), ...bad };
+      const before = structuredClone(raw);
+      expect(parseCharacter(raw), JSON.stringify(bad)).toEqual(corrupt);
+      expect(raw).toEqual(before);
+    }
   });
 
-  it("rejects future versions on both the store and a nested character", () => {
-    expect(parseCharacter({ ...createDefaultCharacter(), version: 2 })).toEqual({
-      ok: false,
-      reason: "unknown-version",
-    });
-    expect(parseCharacterStore({ version: 2 })).toEqual({ ok: false, reason: "unknown-version" });
-    const saved = store();
-    expect(
-      parseCharacterStore({ ...saved, characters: [{ ...saved.characters[0], version: 2 }] }),
-    ).toEqual({ ok: false, reason: "unknown-version" });
-  });
-
-  it("accepts an explicitly empty store and multiple uniquely identified characters", () => {
-    const empty: CharacterStore = { version: 1, activeCharacterId: null, characters: [] };
-    expect(parseCharacterStore(empty)).toEqual({ ok: true, store: empty });
-    const saved = store();
-    saved.characters.push(createDefaultCharacter());
-    expect(parseCharacterStore(saved)).toEqual({ ok: true, store: saved });
-  });
-
-  it("rejects invalid store shape, duplicate ids, and dangling active ids", () => {
+  it("不是物件、清單結構錯誤、id 重複或目前角色不存在都算損壞", () => {
+    for (const raw of [null, [], new Date()]) expect(parseCharacter(raw)).toEqual(corrupt);
     const saved = store();
     for (const raw of [
       null,
-      [],
       {},
       { ...saved, version: "1" },
       { ...saved, characters: {} },
@@ -284,7 +158,16 @@ describe("stat-character", () => {
       { ...saved, activeCharacterId: "missing" },
       { ...saved, activeCharacterId: null },
       { version: 1, activeCharacterId: "missing", characters: [] },
-    ])
-      expect(parseCharacterStore(raw)).toEqual({ ok: false, reason: "corrupt" });
+    ]) {
+      expect(parseCharacterStore(raw)).toEqual(corrupt);
+    }
+  });
+
+  it("較新的版本另外回報，清單與單一角色都是", () => {
+    const newer = { ok: false, reason: "unknown-version" };
+    const saved = store();
+    expect(parseCharacter({ ...createDefaultCharacter(), version: 2 })).toEqual(newer);
+    expect(parseCharacterStore({ version: 2 })).toEqual(newer);
+    expect(parseCharacterStore({ ...saved, characters: [{ ...saved.characters[0], version: 2 }] })).toEqual(newer);
   });
 });

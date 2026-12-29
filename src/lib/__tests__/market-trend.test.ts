@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 import {
   changeOf,
   cleanLow,
@@ -11,105 +11,66 @@ import {
   smooth,
   stepPath,
   weekRatio,
-  type TrendDay,
 } from "@/lib/market-trend";
 
 const at = (iso: string) => Date.parse(iso) / 1000;
-const d = (day: number, price: number): TrendDay => ({
-  day,
-  price,
-  low: price,
-  high: price,
-  stalls: 1,
+/** [日序, 價格] 轉成走勢資料。 */
+const trend = (...days: [number, number][]) =>
+  smooth(days.map(([day, price]) => ({ day, price, low: price, high: price, stalls: 1 })));
+
+it("日序用台灣時間，午夜前後分屬兩天；跨年才寫年份", () => {
+  const before = dayNumber(at("2026-12-15T23:59:59+08:00"));
+  expect(dayNumber(at("2026-12-16T00:00:00+08:00"))).toBe(before + 1);
+  expect(dayStart(before + 1)).toBe(at("2026-12-16T00:00:00+08:00"));
+  expect(dayLabel(before)).toBe("12/15");
+  expect(dayLabel(before, before + 30)).toBe("2026/12/15");
+  expect(dayLabel(before, before - 5)).toBe("12/15");
 });
 
-describe("日序用台灣時間", () => {
-  it("台灣午夜前後分屬兩天", () => {
-    const before = dayNumber(at("2026-12-15T23:59:59+08:00"));
-    expect(dayNumber(at("2026-12-16T00:00:00+08:00"))).toBe(before + 1);
-    expect(dayStart(before + 1)).toBe(at("2026-12-16T00:00:00+08:00"));
-    expect(dayLabel(before)).toBe("12/15");
-  });
-
-  it("跨年才寫年份", () => {
-    const day = dayNumber(at("2026-12-31T12:00:00+08:00"));
-    expect(dayLabel(day, day + 5)).toBe("2026/12/31");
-    expect(dayLabel(day, day - 5)).toBe("12/31");
-  });
+it("平滑取最近 3 個日曆日的中位數：蓋掉一天的跳價，不跨過斷貨拿舊價", () => {
+  const points = trend([1, 100], [2, 100], [3, 900], [4, 100], [5, 100]);
+  expect(points.map((p) => p.value)).toEqual([100, 100, 100, 100, 100]);
+  expect(trend([1, 100], [2, 100], [10, 500]).at(-1)?.value).toBe(500);
+  expect(medianLow([300, 100])).toBe(100); // 偶數筆取較低的，不算出沒人開過的價
 });
 
-describe("smooth", () => {
-  it("一天的跳價被 3 天中位數蓋掉", () => {
-    const points = smooth([d(1, 100), d(2, 100), d(3, 900), d(4, 100), d(5, 100)]);
-    expect(points.map((p) => p.value)).toEqual([100, 100, 100, 100, 100]);
-  });
-
-  it("只看最近 3 個日曆日，不跨過斷貨去拿很久以前的價", () => {
-    expect(smooth([d(1, 100), d(2, 100), d(10, 500)]).at(-1)?.value).toBe(500);
-  });
-
-  it("偶數筆取較低的那個，不會算出沒人開過的價", () => {
-    expect(medianLow([300, 100])).toBe(100);
-  });
+it("和 7 天前比，沒資料最多再往前找 3 天；沒人賣時沒有漲跌", () => {
+  for (const day of [93, 90]) expect(weekRatio(trend([day, 200]), 100, 100)).toBe(0.5);
+  expect(weekRatio(trend([89, 200]), 100, 100)).toBeNull();
+  expect(weekRatio(trend([93, 200]), null, 100)).toBeNull();
 });
 
-describe("weekRatio / changeOf", () => {
-  it("和 7 天前比；沒人賣時沒有漲跌", () => {
-    const points = smooth([d(3, 200), d(10, 100)]);
-    expect(weekRatio(points, 100, 10)).toBe(0.5);
-    expect(weekRatio(points, null, 10)).toBeNull();
-  });
+it.each([
+  [null, null],
+  [1.001, { direction: "flat", text: "持平" }],
+  [1.11, { direction: "up", text: "+11%" }],
+  [0.4, { direction: "down", text: "−60%" }],
+  [15.56, { direction: "up", text: "15.6 倍" }],
+])("漲跌文字：%s → %o", (ratio, expected) => expect(changeOf(ratio)).toEqual(expected));
 
-  it("7 天前沒資料最多往前找 3 天，再早就不比", () => {
-    expect(weekRatio(smooth([d(90, 200)]), 100, 100)).toBe(0.5);
-    expect(weekRatio(smooth([d(89, 200)]), 100, 100)).toBeNull();
-  });
-
-  it.each([
-    [null, null],
-    [1.001, { direction: "flat", text: "持平" }],
-    [1.11, { direction: "up", text: "+11%" }],
-    [0.4, { direction: "down", text: "−60%" }],
-    [15.56, { direction: "up", text: "15.6 倍" }],
-  ])("%s → %o", (ratio, expected) => expect(changeOf(ratio)).toEqual(expected));
-});
-
-describe("畫圖", () => {
-  it("缺一天就斷線，不補值", () => {
-    const path = stepPath(
-      smooth([d(0, 10), d(1, 10), d(3, 10)]),
-      (day) => day,
-      (v) => v,
-    );
-    expect(path.match(/M/g)).toHaveLength(2);
-  });
-
-  it("價格沒變也有高度，不會除以零", () => {
-    const [min, max] = priceDomain([100, 100]);
-    expect(min).toBeLessThan(100);
-    expect(max).toBeGreaterThan(100);
-  });
-
-  it.each([[[1, 2]], [[0, 99_000_000]], [[180, 220]], [[999_999, 1_000_001]]] as [
-    [number, number],
-  ][])("刻度落在範圍內：%o", (domain) => {
-    const ticks = priceTicks(domain);
-    expect(ticks.length).toBeGreaterThanOrEqual(1);
-    expect(ticks.length).toBeLessThanOrEqual(4);
-    for (const t of ticks) {
-      expect(t).toBeGreaterThanOrEqual(domain[0]);
-      expect(t).toBeLessThanOrEqual(domain[1]);
-    }
-  });
+it("畫圖：缺一天就斷線；價格沒變也有高度；刻度 1 到 4 個且落在範圍內", () => {
+  const identity = (v: number) => v;
+  const path = stepPath(trend([0, 10], [1, 10], [3, 10]), identity, identity);
+  expect(path.match(/M/g)).toHaveLength(2);
+  const [min, max] = priceDomain([100, 100]);
+  expect(min).toBeLessThan(100);
+  expect(max).toBeGreaterThan(100);
+  for (const [lo, hi] of [
+    [1, 2],
+    [0, 99_000_000],
+    [180, 220],
+    [999_999, 1_000_001],
+  ]) {
+    const ticks = priceTicks([lo, hi]);
+    expect([1, 2, 3, 4]).toContain(ticks.length);
+    expect(ticks.filter((t) => t < lo || t > hi)).toEqual([]);
+  }
 });
 
 it("cleanLow 跳過強化過、鑲過的", () => {
+  const clean = { price: 3, strengthen: 0, stones: [] };
   expect(
-    cleanLow([
-      { price: 1, strengthen: 5, stones: [] },
-      { price: 2, strengthen: 0, stones: [9] },
-      { price: 3, strengthen: 0, stones: [] },
-    ]),
+    cleanLow([{ ...clean, price: 1, strengthen: 5 }, { ...clean, price: 2, stones: [9] }, clean]),
   ).toBe(3);
   expect(cleanLow([])).toBeNull();
 });

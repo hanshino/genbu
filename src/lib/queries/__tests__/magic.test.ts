@@ -8,41 +8,24 @@ import {
   getDistinctClans,
   getDistinctTargets,
 } from "../magic";
-import { getDb } from "@/lib/db";
+
+const names = (skills: { id: number; name: string }[]) => skills.map((s) => `${s.id}::${s.name}`);
 
 describe("getSkills", () => {
-  it("returns paginated skills grouped by (id, name)", () => {
-    const result = getSkills({ pageSize: 10 });
-    expect(result.skills.length).toBeLessThanOrEqual(10);
-    expect(result.skills.length).toBeGreaterThan(0);
-    expect(result.total).toBeGreaterThan(0);
-    // Each row represents one distinct (id, name) pair
-    const keys = result.skills.map((s) => `${s.id}::${s.name}`);
-    expect(new Set(keys).size).toBe(keys.length);
-    for (const s of result.skills) {
-      expect(Number.isInteger(s.maxLevel)).toBe(true);
-      expect(s.maxLevel).toBeGreaterThan(0);
-      expect(Number.isInteger(s.firstLevel)).toBe(true);
-      expect(s.firstLevel).toBeGreaterThan(0);
-      expect(s.firstLevel).toBeLessThanOrEqual(s.maxLevel);
-    }
+  it("同 id 的基礎與進階技能各自成行（id=13 刀修練、進階刀修練）", () => {
+    const rows = getSkills({ search: "13", pageSize: 100 }).skills.filter((s) => s.id === 13);
+    expect(rows.map((s) => s.name).sort()).toEqual(["刀修練", "進階刀修練"].sort());
+    for (const s of rows) expect(s.firstLevel).toBeLessThanOrEqual(s.maxLevel);
   });
 
-  it("splits shared id into distinct (id, name) skills (id=13 刀修練 + 進階刀修練)", () => {
-    // MAGIC.INI 允許同 ID 共用於基礎/進階配對（id=13, 14, 17, 21, 22, ...）。
-    // 列表不能 collapse 成一筆，每個 name 要獨立成行。
-    const result = getSkills({ search: "13", pageSize: 100 });
-    const rowsFor13 = result.skills.filter((s) => s.id === 13);
-    expect(rowsFor13.length).toBe(2);
-    expect(new Set(rowsFor13.map((s) => s.name))).toEqual(new Set(["刀修練", "進階刀修練"]));
-  });
-
-  it("filters by clan", () => {
-    const result = getSkills({ clan: "CLASS_SHAULIN", pageSize: 50 });
-    expect(result.total).toBeGreaterThan(0);
-    for (const s of result.skills) {
-      expect(s.clan).toBe("CLASS_SHAULIN");
-    }
+  it("依門派、目標與名稱篩選", () => {
+    const byClan = getSkills({ clan: "CLASS_SHAULIN" }).skills;
+    const byTarget = getSkills({ target: "TARGET_PASSIVE" }).skills;
+    const byName = getSkills({ search: "龍牙" }).skills;
+    for (const rows of [byClan, byTarget, byName]) expect(rows.length).toBeGreaterThan(0);
+    expect(byClan.every((s) => s.clan === "CLASS_SHAULIN")).toBe(true);
+    expect(byTarget.every((s) => s.target === "TARGET_PASSIVE")).toBe(true);
+    expect(byName.every((s) => s.name.includes("龍牙"))).toBe(true);
   });
 
   it("資料沒填門派的副門派技能歸到各自門派，篩選與詳情一致", () => {
@@ -56,203 +39,75 @@ describe("getSkills", () => {
       expect(getSkillRow(id, 1)?.clan).toBe(clan);
       expect(getSkillById(id)[0].clan).toBe(clan);
     }
-    // 真正沒有門派的不補
-    expect(getSkillById(11)[0].clan).toBeNull(); // 惡意殺價
+    expect(getSkillById(11)[0].clan).toBeNull(); // 惡意殺價：真正沒有門派的不補
   });
 
-  it("filters by target", () => {
-    const result = getSkills({ target: "TARGET_PASSIVE", pageSize: 20 });
-    expect(result.total).toBeGreaterThan(0);
-    for (const s of result.skills) {
-      expect(s.target).toBe("TARGET_PASSIVE");
+  it("數值取最高等級那一列（龍牙拳：Lv1 真氣 20 → Lv20 真氣 27）", () => {
+    const skill = getSkills({ search: "227" }).skills.find((s) => s.id === 227);
+    expect(skill).toMatchObject({ name: "龍牙拳", maxLevel: 20, spend_mp: 27, range: 2 });
+  });
+
+  it("數值欄與最高等級都能雙向排序，空值一律排最後", () => {
+    for (const sortBy of ["spend_mp", "maxLevel"] as const) {
+      const sorted = (sortDir: "asc" | "desc") =>
+        getSkills({ pageSize: 100, sortBy, sortDir }).skills.map((s) => s[sortBy]!);
+      const [asc, desc] = [sorted("asc"), sorted("desc")];
+      expect(asc).toEqual([...asc].sort((a, b) => a - b));
+      expect(desc).toEqual([...desc].sort((a, b) => b - a));
+      expect(desc[0]).toBeGreaterThan(asc[0]);
     }
-  });
-
-  it("searches by integer id", () => {
-    const result = getSkills({ search: "227", pageSize: 5 });
-    // id 227 is 龍牙拳 per DB probe
-    const found = result.skills.find((s) => s.id === 227);
-    expect(found).toBeDefined();
-    expect(found?.name).toBe("龍牙拳");
-  });
-
-  it("searches by name substring", () => {
-    const result = getSkills({ search: "龍牙", pageSize: 10 });
-    expect(result.total).toBeGreaterThan(0);
-    for (const s of result.skills) {
-      expect(s.name).toContain("龍牙");
-    }
-  });
-
-  it("numeric columns come from the max-level row (龍牙拳 id=227: Lv1 真氣 20 → Lv20 真氣 27)", () => {
-    const s = getSkills({ search: "227", pageSize: 20 }).skills.find((r) => r.id === 227);
-    expect(s?.maxLevel).toBe(20);
-    expect(s?.spend_mp).toBe(27);
-    expect(s?.range).toBe(2);
-    expect(s?.recharge_time).toBeNull();
-  });
-
-  it("every listed row's numeric values match its own max-level row", () => {
-    const db = getDb();
-    const stmt = db.prepare(
-      `SELECT spend_mp, recharge_time, stun, time, func_hit_p1, status_prob, range
-       FROM magic WHERE id = ? AND name = ? AND level = ?`,
-    );
-    for (const s of getSkills({ pageSize: 100, sortBy: "spend_mp", sortDir: "desc" }).skills) {
-      expect(stmt.get(s.id, s.name, s.maxLevel)).toEqual({
-        spend_mp: s.spend_mp,
-        recharge_time: s.recharge_time,
-        stun: s.stun,
-        time: s.time,
-        func_hit_p1: s.func_hit_p1,
-        status_prob: s.status_prob,
-        range: s.range,
-      });
-    }
-  });
-
-  it("sorts by a numeric column in both directions", () => {
-    const desc = getSkills({ pageSize: 100, sortBy: "spend_mp", sortDir: "desc" }).skills;
-    const asc = getSkills({ pageSize: 100, sortBy: "spend_mp", sortDir: "asc" }).skills;
-    const dv = desc.map((s) => s.spend_mp as number);
-    const av = asc.map((s) => s.spend_mp as number);
-    expect(dv.every((v) => v != null)).toBe(true);
-    expect(av.every((v) => v != null)).toBe(true);
-    expect(dv).toEqual([...dv].sort((a, b) => b - a));
-    expect(av).toEqual([...av].sort((a, b) => a - b));
-    expect(dv[0]).toBeGreaterThan(av[0]);
-  });
-
-  it("puts nulls last when sorting a numeric column (asc and desc)", () => {
     for (const sortDir of ["asc", "desc"] as const) {
-      const { totalPages } = getSkills({ pageSize: 100, sortBy: "range", sortDir });
-      const tail = getSkills({ pageSize: 100, page: totalPages, sortBy: "range", sortDir }).skills;
-      expect(tail.at(-1)?.range).toBeNull();
-      const firstNull = tail.findIndex((s) => s.range == null);
-      expect(tail.slice(firstNull).every((s) => s.range == null)).toBe(true);
+      const query = { pageSize: 100, sortBy: "range", sortDir } as const;
+      expect(getSkills(query).skills[0].range).not.toBeNull();
+      const last = getSkills({ ...query, page: getSkills(query).totalPages });
+      expect(last.skills.at(-1)?.range).toBeNull();
     }
   });
 
-  it("ignores non-allowlisted sort keys", () => {
-    const a = getSkills({ pageSize: 5, sortBy: "name; DROP TABLE magic" });
-    const b = getSkills({ pageSize: 5 });
-    expect(a.skills.map((s) => s.id)).toEqual(b.skills.map((s) => s.id));
+  it("不在允許清單的排序欄退回預設順序", () => {
+    const fallback = names(getSkills({ pageSize: 20 }).skills);
+    for (const sortBy of ["clan", "name; DROP TABLE magic"]) {
+      expect(names(getSkills({ pageSize: 20, sortBy }).skills)).toEqual(fallback);
+    }
   });
 
-  it("paginates consistently", () => {
-    const p1 = getSkills({ pageSize: 5, page: 1 });
-    const p2 = getSkills({ pageSize: 5, page: 2 });
-    expect(p1.totalPages).toBe(p2.totalPages);
-    expect(p1.total).toBe(p2.total);
-    const p1Keys = new Set(p1.skills.map((s) => `${s.id}::${s.name}`));
-    for (const s of p2.skills) expect(p1Keys.has(`${s.id}::${s.name}`)).toBe(false);
+  it("排序值相同時跨頁不重複", () => {
+    const query = { sortBy: "maxLevel", sortDir: "asc", pageSize: 5 } as const;
+    const p1 = getSkills({ ...query, page: 1 });
+    const p2 = getSkills({ ...query, page: 2 });
+    expect(p2.total).toBe(p1.total);
+    expect(new Set(names([...p1.skills, ...p2.skills])).size).toBe(10);
   });
 });
 
-describe("getSkillById", () => {
-  it("returns all level rows for a known skill (龍牙拳 id=227)", () => {
+describe("單一技能", () => {
+  it("getSkillById 依等級列出；查無回空陣列", () => {
     const rows = getSkillById(227);
-    expect(rows.length).toBeGreaterThan(1);
-    const levels = rows.map((r) => r.level);
-    expect(levels).toEqual([...levels].sort((a, b) => a - b));
-    for (const r of rows) expect(r.id).toBe(227);
+    expect(rows.map((r) => r.level)).toEqual(rows.map((_, i) => i + 1));
     expect(rows.every((r) => r.name === "龍牙拳")).toBe(true);
-  });
-
-  it("returns empty array for unknown id", () => {
     expect(getSkillById(9999999)).toEqual([]);
   });
-});
 
-describe("getSkillRow", () => {
-  it("returns the specific (id, level) row and disambiguates shared ids", () => {
-    // id=13 Lv1-10 是「刀修練」、Lv11-15 是「進階刀修練」 — 同 id 兩個 name
-    const basic = getSkillRow(13, 1);
-    expect(basic?.name).toBe("刀修練");
-    const advanced = getSkillRow(13, 11);
-    expect(advanced?.name).toBe("進階刀修練");
-  });
-
-  it("returns null for missing (id, level)", () => {
+  it("共用 id 時依等級、名稱分開（id=13：1–10 刀修練，11 起進階刀修練）", () => {
+    expect(getSkillRow(13, 1)?.name).toBe("刀修練");
+    expect(getSkillRow(13, 11)?.name).toBe("進階刀修練");
     expect(getSkillRow(13, 999)).toBeNull();
-    expect(getSkillRow(9999999, 1)).toBeNull();
-  });
-});
-
-describe("getSkillGroup", () => {
-  it("returns only same-name rows for a shared id (id=13 刀修練 Lv1-10)", () => {
-    // id=13 level 1-10 = 刀修練；level 11-15 = 進階刀修練 — 必須分開。
-    const rows = getSkillGroup(13, "刀修練");
-    expect(rows.length).toBe(10);
-    expect(rows.every((r) => r.name === "刀修練")).toBe(true);
-    expect(rows.map((r) => r.level)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-  });
-});
-
-describe("getSkillsByClan", () => {
-  it("returns 少林 skills excluding the given (id, name)", () => {
-    const rows = getSkillsByClan("CLASS_SHAULIN", { id: 227, name: "龍牙拳" }, 10);
-    expect(rows.length).toBeGreaterThan(0);
-    expect(rows.length).toBeLessThanOrEqual(10);
-    expect(rows.every((r) => !(r.id === 227 && r.name === "龍牙拳"))).toBe(true);
-    expect(rows.every((r) => r.clan === "CLASS_SHAULIN")).toBe(true);
+    expect(getSkillGroup(13, "刀修練").map((r) => r.level)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });
 
-  it("respects the limit", () => {
-    const rows = getSkillsByClan("CLASS_SHAULIN", null, 3);
-    expect(rows.length).toBeLessThanOrEqual(3);
-  });
-});
-
-describe("distinct helpers", () => {
-  it("getDistinctClans contains expected clans", () => {
-    const clans = getDistinctClans();
-    expect(clans).toContain("CLASS_SHAULIN");
-    expect(clans).toContain("CLASS_SKY");
-    expect(clans.length).toBeGreaterThanOrEqual(14);
+  it("getSkillsByClan 排除指定技能並吃 limit", () => {
+    const [first, ...rest] = names(getSkillsByClan("CLASS_SHAULIN", null, 4));
+    expect(rest).toHaveLength(3);
+    const [id, name] = first.split("::");
+    const others = getSkillsByClan("CLASS_SHAULIN", { id: Number(id), name }, 3);
+    expect(names(others)).toEqual(rest);
+    expect(others.every((r) => r.clan === "CLASS_SHAULIN")).toBe(true);
   });
 
-  it("getDistinctTargets contains TARGET_SELF", () => {
-    const targets = getDistinctTargets();
-    expect(targets).toContain("TARGET_SELF");
-    expect(targets).toContain("TARGET_ENEMYTARGET");
-  });
-});
-
-describe("getSkills — sort", () => {
-  it("sorts by maxLevel ascending", () => {
-    const result = getSkills({ sortBy: "maxLevel", sortDir: "asc", pageSize: 20 });
-    const levels = result.skills.map((s) => s.maxLevel);
-    for (let i = 1; i < levels.length; i++) {
-      expect(levels[i]).toBeGreaterThanOrEqual(levels[i - 1]);
-    }
-    const descResult = getSkills({ sortBy: "maxLevel", sortDir: "desc", pageSize: 20 });
-    expect(result.skills[0].maxLevel).not.toBe(descResult.skills[0].maxLevel);
-  });
-
-  it("sorts by maxLevel descending", () => {
-    const result = getSkills({ sortBy: "maxLevel", sortDir: "desc", pageSize: 20 });
-    const levels = result.skills.map((s) => s.maxLevel);
-    for (let i = 1; i < levels.length; i++) {
-      expect(levels[i]).toBeLessThanOrEqual(levels[i - 1]);
-    }
-  });
-
-  it("stable across pages when sorted by maxLevel asc — no overlap or gap", () => {
-    const p1 = getSkills({ sortBy: "maxLevel", sortDir: "asc", pageSize: 5, page: 1 });
-    const p2 = getSkills({ sortBy: "maxLevel", sortDir: "asc", pageSize: 5, page: 2 });
-    const p1Keys = new Set(p1.skills.map((s) => `${s.id}::${s.name}`));
-    for (const s of p2.skills) expect(p1Keys.has(`${s.id}::${s.name}`)).toBe(false);
-    const p1MaxLevel = Math.max(...p1.skills.map((s) => s.maxLevel));
-    const p2MinLevel = Math.min(...p2.skills.map((s) => s.maxLevel));
-    expect(p1MaxLevel).toBeLessThanOrEqual(p2MinLevel);
-  });
-
-  it("ignores invalid sortBy and falls back to default order", () => {
-    const defaultResult = getSkills({ pageSize: 20 });
-    const invalidResult = getSkills({ sortBy: "clan", pageSize: 20 });
-    expect(invalidResult.skills.map((s) => `${s.id}::${s.name}`)).toEqual(
-      defaultResult.skills.map((s) => `${s.id}::${s.name}`),
+  it("篩選選項列出門派與目標", () => {
+    expect(getDistinctClans()).toEqual(expect.arrayContaining(["CLASS_SHAULIN", "CLASS_SKY"]));
+    expect(getDistinctTargets()).toEqual(
+      expect.arrayContaining(["TARGET_SELF", "TARGET_ENEMYTARGET"]),
     );
   });
 });

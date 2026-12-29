@@ -1,58 +1,30 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { ItemFilters } from "../item-filters";
 
-const { routerPush } = vi.hoisted(() => ({ routerPush: vi.fn() }));
-
+const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: routerPush }),
+  useRouter: () => ({ push }),
   useSearchParams: () => new URLSearchParams(),
 }));
+afterEach(() => vi.useRealTimers());
 
-function renderFilters() {
-  return render(<ItemFilters initialSearch="" initialType="" />);
-}
+it("輸入停下來才 push；組字期間不 push，組字結束後以完整文字補送", () => {
+  vi.useFakeTimers();
+  render(<ItemFilters initialSearch="" initialType="" />);
+  const input = screen.getByPlaceholderText("搜尋道具名稱或編號...");
+  const type = (value: string) => {
+    fireEvent.change(input, { target: { value } });
+    act(() => vi.advanceTimersByTime(301));
+  };
+  type("sword");
+  expect(push).toHaveBeenLastCalledWith("/items?search=sword");
 
-function advanceDebounce() {
-  act(() => {
-    vi.advanceTimersByTime(301);
-  });
-}
-
-describe("ItemFilters 的 IME 搜尋 debounce", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    routerPush.mockClear();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("組字期間不 push，組字結束後以完整文字補送", () => {
-    renderFilters();
-    const input = screen.getByPlaceholderText("搜尋道具名稱或編號...");
-
-    fireEvent.compositionStart(input);
-    fireEvent.change(input, { target: { value: "ㄐ" } });
-    advanceDebounce();
-    expect(routerPush).not.toHaveBeenCalled();
-
-    fireEvent.compositionEnd(input);
-    fireEvent.change(input, { target: { value: "機" } });
-    advanceDebounce();
-
-    expect(routerPush).toHaveBeenCalledTimes(1);
-    expect(routerPush).toHaveBeenCalledWith("/items?search=%E6%A9%9F");
-  });
-
-  it("一般非 IME 輸入仍會正常 push", () => {
-    renderFilters();
-    const input = screen.getByPlaceholderText("搜尋道具名稱或編號...");
-
-    fireEvent.change(input, { target: { value: "sword" } });
-    advanceDebounce();
-
-    expect(routerPush).toHaveBeenCalledWith("/items?search=sword");
-  });
+  push.mockClear();
+  fireEvent.compositionStart(input);
+  type("ㄐ");
+  expect(push).not.toHaveBeenCalled();
+  fireEvent.compositionEnd(input);
+  type("機");
+  expect(push.mock.calls).toEqual([["/items?search=%E6%A9%9F"]]);
 });

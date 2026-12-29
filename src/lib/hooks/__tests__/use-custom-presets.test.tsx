@@ -20,19 +20,11 @@ describe("useCustomPresets", () => {
     expect(result.current.presets).toEqual([]);
   });
 
-  it("gracefully handles corrupted storage", () => {
-    window.localStorage.setItem("genbu.ranking.customPresets", "not json");
-    const { result } = renderHook(() => useCustomPresets());
-    expect(result.current.presets).toEqual([]);
-  });
-
-  it("rejects presets with non-number weight values", () => {
-    // Hand-crafted corrupted data that would pass the old object-only guard
-    window.localStorage.setItem(
-      "genbu.ranking.customPresets",
-      JSON.stringify([{ id: "bad", name: "Bad", type: "座騎", weights: { str: "eleven" } }]),
-    );
-    const { result } = renderHook(() => useCustomPresets());
-    expect(result.current.presets).toEqual([]);
+  it.each([
+    ["not json", "not json"],
+    ["非數字的權重", JSON.stringify([{ id: "bad", name: "Bad", type: "座騎", weights: { str: "eleven" } }])],
+  ])("壞掉的存檔當成沒有：%s", (_label, raw) => {
+    window.localStorage.setItem("genbu.ranking.customPresets", raw);
+    expect(renderHook(() => useCustomPresets()).result.current.presets).toEqual([]);
   });
 });

@@ -1,5 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { MarketFilters } from "@/components/market/market-filters";
 
 const nav = vi.hoisted(() => ({ push: vi.fn(), search: "" }));
 vi.mock("next/navigation", () => ({
@@ -8,38 +9,24 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(nav.search),
 }));
 
-import { MarketFilters } from "@/components/market/market-filters";
-
-function ui(initialQuery: string) {
+/** 照網址畫出篩選列，和頁面的用法一致。 */
+function ui(search: string) {
+  nav.search = search;
+  const params = new URLSearchParams(search);
+  const group = params.get("group") ?? "";
+  const subs = [
+    { id: "SWORD", label: "劍", count: 13 },
+    { id: "CLAW", label: "扇", count: 24 },
+  ];
   return (
     <MarketFilters
-      initialQuery={initialQuery}
-      group=""
-      groups={[]}
-      sub=""
-      subs={[]}
-      subsTotal={0}
-      placeholder="搜尋道具名稱"
-    />
-  );
-}
-
-const groups = [
-  { id: "weapon", label: "武器" },
-  { id: "armor", label: "防具" },
-];
-const subs = [
-  { id: "SWORD", label: "劍", count: 13 },
-  { id: "CLAW", label: "扇", count: 24 },
-];
-
-function uiWithSubs(group: string, sub: string) {
-  return (
-    <MarketFilters
-      initialQuery=""
+      initialQuery={params.get("q") ?? ""}
       group={group}
-      groups={groups}
-      sub={sub}
+      groups={[
+        { id: "weapon", label: "武器" },
+        { id: "armor", label: "防具" },
+      ]}
+      sub={params.get("sub") ?? ""}
       subs={group ? subs : []}
       subsTotal={37}
       placeholder="搜尋道具名稱"
@@ -50,80 +37,47 @@ function uiWithSubs(group: string, sub: string) {
 beforeEach(() => {
   vi.useFakeTimers();
   nav.push.mockClear();
-  nav.search = "";
 });
 afterEach(() => vi.useRealTimers());
 
-describe("MarketFilters 兩層類型", () => {
-  it("沒選大類時沒有第二層", () => {
-    render(uiWithSubs("", ""));
-    expect(screen.getByRole("group", { name: "道具類型" })).toBeInTheDocument();
-    expect(screen.queryByRole("group", { name: "細分類" })).not.toBeInTheDocument();
-  });
+it("選了大類才有細分類；點細類保留大類並回第一頁，全部或換大類會清掉 sub", () => {
+  const { rerender } = render(ui(""));
+  expect(screen.queryByRole("group", { name: "細分類" })).toBeNull();
 
-  it("選了大類出現細分類，附種數，目前的細類是按下狀態", () => {
-    render(uiWithSubs("weapon", "CLAW"));
-    const subGroup = screen.getByRole("group", { name: "細分類" });
-    expect(subGroup).toHaveTextContent("全部37");
-    expect(subGroup).toHaveTextContent("劍13");
-    expect(screen.getByRole("button", { name: /^扇/ })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: /^劍/ })).toHaveAttribute("aria-pressed", "false");
-  });
+  rerender(ui("group=weapon&page=3"));
+  const subGroup = screen.getByRole("group", { name: "細分類" });
+  expect(subGroup).toHaveTextContent("全部37");
+  fireEvent.click(screen.getByRole("button", { name: /^扇/ }));
+  expect(nav.push).toHaveBeenLastCalledWith("/market?group=weapon&sub=CLAW");
 
-  it("點細類只加 sub，保留大類，並回第一頁", () => {
-    nav.search = "group=weapon&page=3";
-    render(uiWithSubs("weapon", ""));
-    fireEvent.click(screen.getByRole("button", { name: /^扇/ }));
-    expect(nav.push).toHaveBeenLastCalledWith("/market?group=weapon&sub=CLAW");
-  });
-
-  it("點「全部」清掉 sub", () => {
-    nav.search = "group=weapon&sub=CLAW";
-    render(uiWithSubs("weapon", "CLAW"));
-    fireEvent.click(within(screen.getByRole("group", { name: "細分類" })).getByText("全部"));
-    expect(nav.push).toHaveBeenLastCalledWith("/market?group=weapon");
-  });
-
-  it("換大類時 sub 一起清掉", () => {
-    nav.search = "group=weapon&sub=CLAW";
-    render(uiWithSubs("weapon", "CLAW"));
-    fireEvent.click(screen.getByRole("button", { name: "防具" }));
-    expect(nav.push).toHaveBeenLastCalledWith("/market?group=armor");
-  });
+  rerender(ui("group=weapon&sub=CLAW"));
+  expect(screen.getByRole("button", { name: /^扇/ })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: /^劍/ })).toHaveAttribute("aria-pressed", "false");
+  fireEvent.click(within(subGroup).getByText("全部"));
+  expect(nav.push).toHaveBeenLastCalledWith("/market?group=weapon");
+  fireEvent.click(screen.getByRole("button", { name: "防具" }));
+  expect(nav.push).toHaveBeenLastCalledWith("/market?group=armor");
 });
 
-describe("MarketFilters 搜尋框", () => {
-  it("網址的 q 被外部改掉（瀏覽器上一頁）時，輸入框跟著變", () => {
-    nav.search = "q=%E5%8A%8D";
-    const { rerender } = render(ui("劍"));
-    const input = screen.getByRole("searchbox");
-    expect(input).toHaveValue("劍");
+it("網址的 q 被外部改掉（瀏覽器上一頁）時，輸入框跟著變且不再推網址", () => {
+  const { rerender } = render(ui("q=劍"));
+  expect(screen.getByRole("searchbox")).toHaveValue("劍");
+  rerender(ui(""));
+  expect(screen.getByRole("searchbox")).toHaveValue("");
+  act(() => vi.advanceTimersByTime(500));
+  expect(nav.push).not.toHaveBeenCalled();
+});
 
-    nav.search = "";
-    rerender(ui(""));
-    expect(input).toHaveValue("");
-    act(() => vi.advanceTimersByTime(500));
-    expect(nav.push).not.toHaveBeenCalled();
-  });
-
-  it("自己打字推上網址後，網址落地不會把輸入框蓋回舊值", () => {
-    const { rerender } = render(ui(""));
-    const input = screen.getByRole("searchbox");
-
-    fireEvent.change(input, { target: { value: "a" } });
-    act(() => vi.advanceTimersByTime(300));
-    expect(nav.push).toHaveBeenLastCalledWith("/market?q=a");
-
-    // 網址 q=a 還沒落地時，使用者又打了一個字。
-    fireEvent.change(input, { target: { value: "ab" } });
-    nav.search = "q=a";
-    rerender(ui("a"));
-    expect(input).toHaveValue("ab");
-
-    act(() => vi.advanceTimersByTime(300));
-    expect(nav.push).toHaveBeenLastCalledWith("/market?q=ab");
-    nav.search = "q=ab";
-    rerender(ui("ab"));
-    expect(input).toHaveValue("ab");
-  });
+it("自己打字推上網址後，網址落地不會把輸入框蓋回舊值", () => {
+  const { rerender } = render(ui(""));
+  const input = screen.getByRole("searchbox");
+  fireEvent.change(input, { target: { value: "a" } });
+  act(() => vi.advanceTimersByTime(300));
+  expect(nav.push).toHaveBeenLastCalledWith("/market?q=a");
+  // 網址 q=a 還沒落地時，使用者又打了一個字。
+  fireEvent.change(input, { target: { value: "ab" } });
+  rerender(ui("q=a"));
+  expect(input).toHaveValue("ab");
+  act(() => vi.advanceTimersByTime(300));
+  expect(nav.push).toHaveBeenLastCalledWith("/market?q=ab");
 });

@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.23.4
+          node-version: 26.15.1
           cache: npm
       - run: npm ci
       - uses: actions/cache@v4
@@ -29,16 +29,20 @@ jobs:
           key: tthol-db-${{ hashFiles('db.lock.json') }}
       - run: npm run db:pull
       - run: npm test
+
+  # 只確認映像 build 得起來，跟 verify 同時跑。
+  # 不用 type=gha 快取：這個專案存取快取（35–48 秒）比重裝套件（約 33 秒）還久。
+  image:
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
-        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
       - uses: docker/build-push-action@v6
-        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
         with:
           context: .
           platforms: linux/arm64
           push: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
 
   publish:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
@@ -63,8 +67,6 @@ jobs:
           tags: |
             ghcr.io/hanshino/genbu:latest
             ghcr.io/hanshino/genbu:${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
       # Tell the EC2 host to deploy now instead of at its next 5-minute poll (deploy/host/README.md). It pulls the
       # :latest image and genbu main's db.lock.json itself; a failed call only means waiting for the poll.
       - name: Trigger deploy on the host

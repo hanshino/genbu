@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import Database from "better-sqlite3";
-import * as userDbModule from "@/lib/user-db";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import type Database from "better-sqlite3";
+import { getUserDb } from "@/lib/user-db";
 import {
   ReportNotFoundError,
   SelfVoteError,
@@ -11,296 +11,126 @@ import {
   getNetVotes,
   hasReportedRecently,
   setVote,
-  type PriceReport,
 } from "./market-prices";
 
-// in-memory sqlite，schema 與 src/lib/user-db.ts 的 CREATE TABLE 一致。
-function makeMemDb(): Database.Database {
-  const db = new Database(":memory:");
-  db.exec(`
-    CREATE TABLE users (
-      sub TEXT PRIMARY KEY,
-      nickname TEXT NOT NULL,
-      created_at INTEGER NOT NULL
-    );
-    CREATE TABLE price_reports (
-      id         INTEGER PRIMARY KEY AUTOINCREMENT,
-      item_id    INTEGER NOT NULL,
-      server     TEXT NOT NULL,
-      currency   TEXT NOT NULL,
-      amount     INTEGER NOT NULL,
-      author_sub TEXT NOT NULL,
-      created_at INTEGER NOT NULL,
-      awaken      INTEGER,
-      bind_left   INTEGER,
-      bind_expand INTEGER,
-      enhance     TEXT
-    );
-    CREATE INDEX idx_price_reports_item ON price_reports(item_id);
-    CREATE TABLE votes (
-      report_id INTEGER NOT NULL,
-      voter_sub TEXT NOT NULL,
-      value     INTEGER NOT NULL,
-      PRIMARY KEY (report_id, voter_sub)
-    );
-  `);
-  return db;
+const cache = globalThis as typeof globalThis & { _userDb?: Database.Database };
+const ITEM = 100;
+let db: Database.Database;
+
+/** awaken 預設 NULL：加這個欄位之前的舊回報就是這樣。 */
+function addReport(id: number, createdAt: number, extra: Record<string, unknown> = {}) {
+  const row = { itemId: ITEM, server: "fish", author: "U_author", awaken: null, enhance: null, ...extra };
+  db.prepare(
+    `INSERT INTO price_reports
+       (id, item_id, server, currency, amount, author_sub, created_at, awaken, enhance)
+     VALUES (@id, @itemId, @server, 'silver', 5000, @author, @createdAt, @awaken, @enhance)`,
+  ).run({ id, createdAt, ...row });
 }
 
-let mem: Database.Database;
+const count = (table: "price_reports" | "votes") =>
+  db.prepare(`SELECT COUNT(*) FROM ${table}`).pluck().get();
 
 beforeEach(() => {
-  mem = makeMemDb();
-  vi.spyOn(userDbModule, "getUserDb").mockReturnValue(mem);
+  vi.stubEnv("GENBU_USER_DB_PATH", ":memory:");
+  delete cache._userDb;
+  db = getUserDb();
+  const user = db.prepare("INSERT INTO users (sub, nickname, created_at) VALUES (?, ?, 1000)");
+  user.run("U_author", "英雄");
+  user.run("U_voter", "柳三刀");
+});
+
+afterEach(() => {
+  db.close();
+  delete cache._userDb;
+  vi.unstubAllEnvs();
 });
 
 describe("getItemReports", () => {
-  it("回傳 netVotes / myVote / 排序正確", () => {
-    mem
-      .prepare("INSERT INTO users (sub, nickname, created_at) VALUES (?, ?, ?)")
-      .run("U_author", "英雄", 1000);
-    mem
-      .prepare("INSERT INTO users (sub, nickname, created_at) VALUES (?, ?, ?)")
-      .run("U_voter", "英雄", 1000);
-
-    // report A: 較晚建立，但票數較高 → 應排第一
-    mem
-      .prepare(
-        `INSERT INTO price_reports (id, item_id, server, currency, amount, author_sub, created_at)
-         VALUES (1, 100, 'fish', 'silver', 5000, 'U_author', 2000)`,
-      )
-      .run();
-    // report B: 較早建立，票數較低 → 應排第二
-    mem
-      .prepare(
-        `INSERT INTO price_reports (id, item_id, server, currency, amount, author_sub, created_at)
-         VALUES (2, 100, 'fish', 'silver', 3000, 'U_author', 1000)`,
-      )
-      .run();
-
-    mem.prepare("INSERT INTO votes (report_id, voter_sub, value) VALUES (1, 'U_voter', 1)").run();
-    mem.prepare("INSERT INTO votes (report_id, voter_sub, value) VALUES (2, 'U_voter', -1)").run();
-
-    const reports = getItemReports(100, "U_voter");
-    expect(reports.map((r: PriceReport) => r.id)).toEqual([1, 2]);
-    expect(reports[0].netVotes).toBe(1);
-    expect(reports[0].myVote).toBe(1);
-    expect(reports[1].netVotes).toBe(-1);
-    expect(reports[1].myVote).toBe(-1);
-    expect(reports[0].nickname).toBe("英雄");
-    expect(reports[0].tag).toBe("author".slice(-5)); // U_author 末五碼 = "uthor"
-  });
-
-  it("未登入（viewerSub 為 null）myVote 一律 0", () => {
-    mem
-      .prepare("INSERT INTO users (sub, nickname, created_at) VALUES ('U_author', '英雄', 1000)")
-      .run();
-    mem
-      .prepare(
-        `INSERT INTO price_reports (id, item_id, server, currency, amount, author_sub, created_at)
-         VALUES (1, 100, 'fish', 'silver', 5000, 'U_author', 2000)`,
-      )
-      .run();
-
-    const reports = getItemReports(100, null);
-    expect(reports[0].myVote).toBe(0);
+  it("帶淨票數、自己的票與作者末五碼，票數高的在前；未登入時自己的票是 0", () => {
+    addReport(1, 1000);
+    addReport(2, 2000);
+    setVote(1, "U_voter", 1);
+    setVote(2, "U_voter", -1);
+    expect(getItemReports(ITEM, "U_voter")).toMatchObject([
+      { id: 1, netVotes: 1, myVote: 1, nickname: "英雄", tag: "uthor" },
+      { id: 2, netVotes: -1, myVote: -1 },
+    ]);
+    expect(getItemReports(ITEM, null).map((r) => r.myVote)).toEqual([0, 0]);
   });
 
   it("暱稱改變時歷史回報一起變（不存 author_name 快照）", () => {
-    mem
-      .prepare("INSERT INTO users (sub, nickname, created_at) VALUES ('U_author', '英雄', 1000)")
-      .run();
-    mem
-      .prepare(
-        `INSERT INTO price_reports (id, item_id, server, currency, amount, author_sub, created_at)
-         VALUES (1, 100, 'fish', 'silver', 5000, 'U_author', 2000)`,
-      )
-      .run();
-    mem.prepare("UPDATE users SET nickname = ? WHERE sub = ?").run("改名後", "U_author");
-
-    const reports = getItemReports(100, null);
-    expect(reports[0].nickname).toBe("改名後");
+    addReport(1, 2000);
+    db.prepare("UPDATE users SET nickname = '改名後' WHERE sub = 'U_author'").run();
+    expect(getItemReports(ITEM, null)[0].nickname).toBe("改名後");
   });
 });
 
 describe("createReport / hasReportedRecently", () => {
-  it("建立回報後可查到，且冷卻期內視為已回報", () => {
-    mem
-      .prepare("INSERT INTO users (sub, nickname, created_at) VALUES ('U_author', '英雄', 1000)")
-      .run();
-    const id = createReport({
-      itemId: 200,
-      server: "flower",
-      currency: "official",
-      amount: 10,
-      authorSub: "U_author",
-    });
-    expect(id).toBeGreaterThan(0);
-    expect(hasReportedRecently(200, "flower", "U_author", 300)).toBe(true);
-    expect(hasReportedRecently(200, "fish", "U_author", 300)).toBe(false); // 不同伺服器不算
-    expect(hasReportedRecently(999, "flower", "U_author", 300)).toBe(false); // 不同物品不算
+  const base = { itemId: ITEM, currency: "silver", amount: 10, authorSub: "U_author" } as const;
+
+  it("冷卻只看同物品、同伺服器", () => {
+    expect(createReport({ ...base, server: "flower" })).toBeGreaterThan(0);
+    expect(hasReportedRecently(ITEM, "flower", "U_author", 300)).toBe(true);
+    expect(hasReportedRecently(ITEM, "fish", "U_author", 300)).toBe(false);
+    expect(hasReportedRecently(999, "flower", "U_author", 300)).toBe(false);
   });
 
-  it("補充狀態存得進去也讀得回來", () => {
-    mem
-      .prepare("INSERT INTO users (sub, nickname, created_at) VALUES ('U_author', '英雄', 1000)")
-      .run();
-    createReport({
-      itemId: 201,
-      server: "fish",
-      currency: "silver",
-      amount: 100,
-      authorSub: "U_author",
-      awaken: 12,
-      bindLeft: 1,
-      bindExpand: 4,
-      enhance: ["matk:8", "hit:7"],
-    });
-
-    const [report] = getItemReports(201, null);
-    expect(report.awaken).toBe(12);
-    expect(report.bindLeft).toBe(1);
-    expect(report.bindExpand).toBe(4);
-    expect(report.enhance).toEqual(["matk:8", "hit:7"]);
-  });
-
-  it("沒填補充狀態的回報讀回來是乾淨裝，不是 null 撒一地", () => {
-    mem
-      .prepare("INSERT INTO users (sub, nickname, created_at) VALUES ('U_author', '英雄', 1000)")
-      .run();
-    createReport({
-      itemId: 202,
-      server: "fish",
-      currency: "silver",
-      amount: 100,
-      authorSub: "U_author",
-    });
-
-    const [report] = getItemReports(202, null);
-    expect(report.awaken).toBe(0);
-    expect(report.bindLeft).toBeNull();
-    expect(report.enhance).toEqual([]);
+  it("補充狀態存得進去也讀得回來；沒填的讀回來是乾淨裝", () => {
+    const state = { awaken: 12, bindLeft: 1, bindExpand: 4, enhance: ["matk:8", "hit:7"] };
+    createReport({ ...base, server: "fish", ...state });
+    createReport({ ...base, itemId: 101, server: "fish" });
+    expect(getItemReports(ITEM, null)).toMatchObject([state]);
+    expect(getItemReports(101, null)).toMatchObject([{ awaken: 0, bindLeft: null, enhance: [] }]);
   });
 });
 
 describe("setVote", () => {
-  beforeEach(() => {
-    mem
-      .prepare("INSERT INTO users (sub, nickname, created_at) VALUES ('U_author', '英雄', 1000)")
-      .run();
-    mem
-      .prepare("INSERT INTO users (sub, nickname, created_at) VALUES ('U_voter', '英雄', 1000)")
-      .run();
-    mem
-      .prepare(
-        `INSERT INTO price_reports (id, item_id, server, currency, amount, author_sub, created_at)
-         VALUES (1, 100, 'fish', 'silver', 5000, 'U_author', 1000)`,
-      )
-      .run();
-  });
+  beforeEach(() => addReport(1, 1000));
 
-  it("upsert：重複投票會覆蓋成新值，不會疊加", () => {
+  it("重複投票覆蓋成新值，0 刪除那一票", () => {
     setVote(1, "U_voter", 1);
-    expect(getNetVotes(1)).toBe(1);
     setVote(1, "U_voter", -1);
     expect(getNetVotes(1)).toBe(-1);
-  });
-
-  it("value 為 0 時刪除該筆 vote", () => {
-    setVote(1, "U_voter", 1);
-    expect(getNetVotes(1)).toBe(1);
     setVote(1, "U_voter", 0);
     expect(getNetVotes(1)).toBe(0);
-    const row = mem
-      .prepare("SELECT 1 FROM votes WHERE report_id = 1 AND voter_sub = 'U_voter'")
-      .get();
-    expect(row).toBeUndefined();
+    expect(count("votes")).toBe(0);
   });
 
-  it("對自己的回報投票丟 SelfVoteError", () => {
+  it("不能投自己的回報，也不能投不存在的", () => {
     expect(() => setVote(1, "U_author", 1)).toThrow(SelfVoteError);
-  });
-
-  it("report 不存在丟 ReportNotFoundError", () => {
     expect(() => setVote(999, "U_voter", 1)).toThrow(ReportNotFoundError);
+    expect(count("votes")).toBe(0);
   });
 });
 
 describe("deleteReport", () => {
-  function seed() {
-    mem
-      .prepare("INSERT INTO users (sub, nickname, created_at) VALUES (?, ?, ?)")
-      .run("U_author", "英雄", 1000);
-    mem
-      .prepare(
-        `INSERT INTO price_reports (id, item_id, server, currency, amount, author_sub, created_at)
-         VALUES (1, 24086, 'fish', 'silver', 1000000, 'U_author', 1000)`,
-      )
-      .run();
-    mem.prepare("INSERT INTO votes (report_id, voter_sub, value) VALUES (1, 'U_voter', -1)").run();
-  }
-
-  it("作者刪得掉，連同票一起清掉", () => {
-    seed();
-    expect(deleteReport(1, "U_author")).toBe(true);
-    expect(mem.prepare("SELECT COUNT(*) AS n FROM price_reports").get()).toEqual({ n: 0 });
-    expect(mem.prepare("SELECT COUNT(*) AS n FROM votes").get()).toEqual({ n: 0 });
-  });
-
-  it("不是作者就刪不掉，資料原封不動", () => {
-    seed();
-    expect(deleteReport(1, "U_someone_else")).toBe(false);
-    expect(mem.prepare("SELECT COUNT(*) AS n FROM price_reports").get()).toEqual({ n: 1 });
-    expect(mem.prepare("SELECT COUNT(*) AS n FROM votes").get()).toEqual({ n: 1 });
-  });
-
-  it("回報不存在回 false", () => {
+  it("只有作者刪得掉，連同票一起清掉", () => {
+    addReport(1, 1000);
+    setVote(1, "U_voter", -1);
+    expect(deleteReport(1, "U_voter")).toBe(false);
     expect(deleteReport(999, "U_author")).toBe(false);
+    expect([count("price_reports"), count("votes")]).toEqual([1, 1]);
+    expect(deleteReport(1, "U_author")).toBe(true);
+    expect([count("price_reports"), count("votes")]).toEqual([0, 0]);
   });
 });
 
 describe("getRecentReports", () => {
-  it("跨伺服器、依時間新到舊，帶上暱稱並吃 limit", () => {
-    mem
-      .prepare("INSERT INTO users (sub, nickname, created_at) VALUES (?, ?, ?)")
-      .run("U_a", "英雄", 1000);
-    mem
-      .prepare("INSERT INTO users (sub, nickname, created_at) VALUES (?, ?, ?)")
-      .run("U_b", "柳三刀", 1000);
-    const insert = mem.prepare(
-      `INSERT INTO price_reports (item_id, server, currency, amount, author_sub, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    );
-    insert.run(1, "fish", "silver", 100, "U_a", 1000);
-    insert.run(2, "flower", "official", 18, "U_b", 3000);
-    insert.run(3, "fish", "silver", 300, "U_a", 2000);
-
-    const recent = getRecentReports(2);
-    expect(recent.map((r) => [r.itemId, r.nickname, r.server])).toEqual([
+  it("跨伺服器依時間新到舊，帶暱稱並吃 limit；沒有回報時回空陣列", () => {
+    expect(getRecentReports(5)).toEqual([]);
+    addReport(1, 1000);
+    addReport(2, 3000, { itemId: 2, server: "flower", author: "U_voter" });
+    addReport(3, 2000, { itemId: 3 });
+    expect(getRecentReports(2).map((r) => [r.itemId, r.nickname, r.server])).toEqual([
       [2, "柳三刀", "flower"],
       [3, "英雄", "fish"],
     ]);
   });
 
   it("標出覺醒過／強化過的，首頁才不會把它當成該物品的行情", () => {
-    mem.prepare("INSERT INTO users (sub, nickname, created_at) VALUES ('U_a', '英雄', 1000)").run();
-    const insert = mem.prepare(
-      `INSERT INTO price_reports
-         (item_id, server, currency, amount, author_sub, created_at, awaken, enhance)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    );
-    insert.run(1, "fish", "silver", 100, "U_a", 3000, 0, null);
-    insert.run(2, "fish", "silver", 200, "U_a", 2000, 12, null);
-    insert.run(3, "fish", "silver", 300, "U_a", 1000, 0, "matk:8");
-
-    expect(getRecentReports(3).map((r) => [r.itemId, r.modified])).toEqual([
-      [1, false],
-      [2, true],
-      [3, true],
-    ]);
-  });
-
-  it("沒有回報時回空陣列", () => {
-    expect(getRecentReports(5)).toEqual([]);
+    addReport(1, 3000);
+    addReport(2, 2000, { awaken: 12 });
+    addReport(3, 1000, { enhance: "matk:8" });
+    expect(getRecentReports(3).map((r) => r.modified)).toEqual([false, true, true]);
   });
 });

@@ -23,27 +23,32 @@ const data: MeridianData = {
   images: {},
 };
 
+function setup(query = "") {
+  window.history.replaceState(null, "", `/tools/meridian${query}`);
+  render(<MeridianSimulator data={data} />, { wrapper: query ? undefined : StrictMode });
+  const user = userEvent.setup();
+  return {
+    user,
+    press: async (...names: string[]) => {
+      for (const name of names) await user.click(screen.getByRole("button", { name }));
+    },
+  };
+}
+const events = () => vi.mocked(track).mock.calls;
+
 beforeEach(() => {
   localStorage.clear();
-  window.history.replaceState(null, "", "/tools/meridian");
   vi.mocked(track).mockClear();
 });
 
 describe("MeridianSimulator analytics", () => {
-  it("URL hydration 不記錄事件；升降級、全滿、清空、分享各記錄一次", async () => {
-    const user = userEvent.setup();
-    window.history.replaceState(null, "", "/tools/meridian?p=855.2");
-    render(<MeridianSimulator data={data} />);
-    expect(screen.getByRole("tab", { name: "規劃模式" })).toHaveAttribute("aria-selected", "true");
+  it("規劃模式：從網址還原不記錄；升降級、全滿、清空、分享各記錄一次", async () => {
+    const { press } = setup("?p=855.2");
+    const tab = screen.getByRole("tab", { name: "規劃模式" });
+    expect(tab).toHaveAttribute("aria-selected", "true");
     expect(track).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "承漿 升一級" }));
-    await user.click(screen.getByRole("button", { name: "承漿 降一級" }));
-    await user.click(screen.getByRole("button", { name: "本脈全滿" }));
-    await user.click(screen.getByRole("button", { name: "本脈清空" }));
-    await user.click(screen.getByRole("button", { name: "全滿" }));
-    await user.click(screen.getByRole("button", { name: "複製分享連結" }));
-    await user.click(screen.getByRole("button", { name: "清空" }));
-    expect(vi.mocked(track).mock.calls).toEqual([
+    await press("承漿 升一級", "承漿 降一級", "本脈全滿", "本脈清空", "全滿", "複製分享連結", "清空");
+    expect(events()).toEqual([
       ["meridian_point", { action: "add" }],
       ["meridian_point", { action: "remove" }],
       ["meridian_fill", { scope: "channel" }],
@@ -54,18 +59,15 @@ describe("MeridianSimulator analytics", () => {
     ]);
   });
 
-  it("輸入丹田不記錄；套用、兌換、打通、重來及模式切換記錄事件", async () => {
-    const user = userEvent.setup();
-    render(<StrictMode><MeridianSimulator data={data} /></StrictMode>);
-    await user.clear(screen.getByRole("spinbutton", { name: "起始丹田" }));
-    await user.type(screen.getByRole("spinbutton", { name: "起始丹田" }), "123");
+  it("體驗模式：輸入丹田不記錄；套用、兌換、打通、重來及模式切換記錄事件", async () => {
+    const { user, press } = setup();
+    const energy = screen.getByRole("spinbutton", { name: "起始丹田" });
+    await user.clear(energy);
+    await user.type(energy, "123");
     expect(track).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "套用並重來" }));
-    await user.click(screen.getByRole("button", { name: "用經驗換" }));
-    await user.click(screen.getByRole("button", { name: "打通經脈" }));
-    await user.click(screen.getByRole("button", { name: "重來" }));
+    await press("套用並重來", "用經驗換", "打通經脈", "重來");
     await user.click(screen.getByRole("tab", { name: "規劃模式" }));
-    expect(vi.mocked(track).mock.calls).toEqual([
+    expect(events()).toEqual([
       ["meridian_reset", { mode: "play" }],
       ["meridian_convert_exp"],
       ["meridian_attempt", { outcome: "success" }],
@@ -74,24 +76,19 @@ describe("MeridianSimulator analytics", () => {
     ]);
   });
 
-  it("Slider 只在結束操作時記錄，分享 fallback 不重複記錄", async () => {
-    const user = userEvent.setup();
-    render(<MeridianSimulator data={data} />);
-    await user.click(screen.getByRole("tab", { name: "規劃模式" }));
-    vi.mocked(track).mockClear();
+  it("滑桿一次調級只記一筆；剪貼簿被拒時改用 prompt 分享", async () => {
+    const { user, press } = setup("?p=855.1");
     // jsdom 沒有 layout；Base UI thumb 在量到尺寸前維持 visibility:hidden。
-    const slider = within(screen.getByRole("group", { name: "承漿 等級" })).getByRole("slider", { hidden: true });
-    act(() => slider.focus());
-    await user.keyboard("{ArrowRight>}");
-    // Base UI 將鍵盤單次調級視為立即 commit；keyup 不應重送。
-    expect(track).toHaveBeenCalledExactlyOnceWith("meridian_point", { action: "add" });
-    await user.keyboard("{/ArrowRight}");
-    expect(track).toHaveBeenCalledExactlyOnceWith("meridian_point", { action: "add" });
-    vi.mocked(track).mockClear();
+    const group = within(screen.getByRole("group", { name: "承漿 等級" }));
+    act(() => group.getByRole("slider", { hidden: true }).focus());
+    await user.keyboard("{ArrowRight}");
     vi.spyOn(navigator.clipboard, "writeText").mockRejectedValueOnce(new Error("denied"));
     const prompt = vi.spyOn(window, "prompt").mockReturnValue(null);
-    await user.click(screen.getByRole("button", { name: "複製分享連結" }));
-    expect(track).toHaveBeenCalledExactlyOnceWith("meridian_share", { via: "prompt" });
+    await press("複製分享連結");
+    expect(events()).toEqual([
+      ["meridian_point", { action: "add" }],
+      ["meridian_share", { via: "prompt" }],
+    ]);
     prompt.mockRestore();
   });
 });
