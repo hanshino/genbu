@@ -68,6 +68,14 @@ it("帶 defaultValue 進來與組字期間都不查詢；無 JS 也能送出表�
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
+it("沒有結果但有相近名稱時，選項是用該名稱重新搜尋", async () => {
+  respond({ query: "赤焰動", total: 0, groups: [], suggestions: ["赤焰洞"] });
+  render(<GlobalSearch />);
+  await userEvent.type(input(), "赤焰動");
+  const option = await screen.findByRole("option", { name: "赤焰洞" });
+  expect(decodeURIComponent(option.getAttribute("href")!)).toBe("/search?q=赤焰洞");
+});
+
 it("沒有結果時顯示提示且沒有選項", async () => {
   respond({ query: "zzz", total: 0, groups: [] });
   render(<GlobalSearch />);

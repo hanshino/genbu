@@ -27,6 +27,7 @@ interface MonsterTableProps {
   portraitMap: Map<number, EntityImage>;
   search?: string;
   unfilteredTotal?: number;
+  suggestions?: string[];
   columns: readonly MonsterColumnKey[];
 }
 
@@ -37,6 +38,7 @@ export function MonsterTable({
   portraitMap,
   search = "",
   unfilteredTotal,
+  suggestions,
   columns,
 }: MonsterTableProps) {
   if (monsters.length === 0) {
@@ -46,6 +48,7 @@ export function MonsterTable({
         search={search}
         unfilteredTotal={unfilteredTotal}
         basePath="/monsters"
+        suggestions={suggestions}
       />
     );
   }

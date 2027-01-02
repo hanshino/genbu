@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FunnelXIcon, RotateCcwIcon } from "lucide-react";
+import { SearchSuggestions } from "@/components/search/search-suggestions";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -12,21 +13,35 @@ interface EmptyResultProps {
   unfilteredTotal?: number;
   /** 清除篩選後要回到的列表路徑，例如 "/items" */
   basePath: string;
+  /** 搜尋字查無資料時，可能要找的名稱 */
+  suggestions?: string[];
 }
 
 /**
  * 列表 0 筆的空狀態。
  *
  * 有套篩選、且清掉篩選後其實查得到東西時，改成「是篩選擋住了」的說明 + 一鍵清篩選；
- * 其他情況（含連搜尋字本身都查無資料）維持原本的一行純文字。
+ * 其他情況（含連搜尋字本身都查無資料）是一行純文字，有相近的名稱就列在下面。
  */
-export function EmptyResult({ noun, search, unfilteredTotal, basePath }: EmptyResultProps) {
+export function EmptyResult({
+  noun,
+  search,
+  unfilteredTotal,
+  basePath,
+  suggestions = [],
+}: EmptyResultProps) {
   const overFiltered = unfilteredTotal != null && unfilteredTotal > 0;
 
   if (!overFiltered) {
     return (
       <div className="rounded-lg border border-border/60 bg-card px-6 py-12 text-center text-muted-foreground">
         找不到符合條件的{noun}
+        <SearchSuggestions
+          scope={basePath.slice(1)}
+          query={search}
+          names={suggestions}
+          hrefPrefix={`${basePath}?search=`}
+        />
       </div>
     );
   }

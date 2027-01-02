@@ -15,6 +15,7 @@ import { resolveColumns } from "@/lib/columns";
 import { SkillFilters } from "@/components/skills/skill-filters";
 import { SkillTable } from "@/components/skills/skill-table";
 import { Pagination } from "@/components/common/pagination";
+import { suggestNames } from "@/lib/queries/suggest";
 import { SearchBeacon } from "@/components/analytics/search-beacon";
 
 export const dynamic = "force-dynamic";
@@ -98,6 +99,7 @@ export default async function SkillsPage({ searchParams }: PageProps) {
         sort={{ sortBy, sortDir, searchParamsStr, basePath: "/skills" }}
         search={search}
         unfilteredTotal={result.unfilteredTotal}
+        suggestions={result.total === 0 ? suggestNames(search, "skill") : undefined}
         iconMap={getMagicIconMap(result.skills.map((s) => s.id))}
         columns={columns}
       />

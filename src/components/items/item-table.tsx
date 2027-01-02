@@ -25,6 +25,7 @@ interface ItemTableProps {
   iconMap: Map<number, EntityImage>;
   search?: string;
   unfilteredTotal?: number;
+  suggestions?: string[];
   columns: readonly ItemColumnKey[];
 }
 
@@ -34,6 +35,7 @@ export function ItemTable({
   iconMap,
   search = "",
   unfilteredTotal,
+  suggestions,
   columns,
 }: ItemTableProps) {
   if (items.length === 0) {
@@ -43,6 +45,7 @@ export function ItemTable({
         search={search}
         unfilteredTotal={unfilteredTotal}
         basePath="/items"
+        suggestions={suggestions}
       />
     );
   }

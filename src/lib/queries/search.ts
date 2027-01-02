@@ -87,7 +87,7 @@ interface DbRow {
   rank: number;
 }
 
-const DB_SPECS: DbSpec[] = [
+export const DB_SPECS: DbSpec[] = [
   {
     type: "item",
     base: `SELECT id, name, name AS kname, type_name AS meta, NULL AS extra, summary AS ktext FROM items`,
