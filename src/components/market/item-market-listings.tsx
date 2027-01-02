@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ListingsCollapsible } from "@/components/market/listings-collapsible";
+import { PriceAlert } from "@/components/market/price-alert";
 import { PriceTrend } from "@/components/market/price-trend";
 import { ServerPanels } from "@/components/market/server-switch";
 import {
@@ -22,7 +23,9 @@ import {
   type MarketScan,
 } from "@/lib/market-listings";
 import { cleanLow, dayNumber } from "@/lib/market-trend";
+import { isModified, type AlertContext } from "@/lib/price-alert";
 import { getItemTrend, type ItemTrend } from "@/lib/queries/market-daily";
+import type { ServerId } from "@/lib/queries/market-prices";
 import {
   getItemListings,
   getMarketItemInfo,
@@ -33,10 +36,19 @@ import {
 /** 和頁面其他段落一致：標題加上分隔線，不自己包框，只有裡面的裝備卡有框。 */
 const SECTION = "space-y-3 border-t border-border/60 pt-5";
 
-function Header({ scan, children }: { scan: MarketScan; children?: React.ReactNode }) {
+function Header({
+  scan,
+  alert,
+  children,
+}: {
+  scan: MarketScan;
+  /** 到價通知的按鈕；展開的表單會換到整行 */
+  alert: React.ReactNode;
+  children?: React.ReactNode;
+}) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-      <div className="min-w-0">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="min-w-0 flex-1 basis-60">
         <h2 id="market-listings" className="text-lg font-medium">
           市集掛單
         </h2>
@@ -45,6 +57,7 @@ function Header({ scan, children }: { scan: MarketScan; children?: React.ReactNo
           {children}
         </p>
       </div>
+      {alert}
       <Link
         href={`/market?server=${scan.server}`}
         className="rounded-sm text-[13px] text-muted-foreground underline underline-offset-3 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
@@ -106,6 +119,7 @@ function ServerBody({
   item,
   stones,
   trend,
+  alertContext,
 }: {
   scan: MarketScan;
   listings: MarketListing[];
@@ -113,6 +127,7 @@ function ServerBody({
   stones: Map<number, StoneInfo>;
   /** 資料不夠畫走勢的道具是 null，版面和沒有走勢圖時一樣 */
   trend: ItemTrend | null;
+  alertContext: AlertContext | null;
 }) {
   const now = cleanLow(listings);
   const trendBlock = trend && (
@@ -127,10 +142,26 @@ function ServerBody({
     />
   );
 
+  const alert = alertContext && (
+    <PriceAlert
+      server={scan.server}
+      itemId={item.id}
+      equipment={isEquipmentType(item.type)}
+      offers={listings.map((l) => ({
+        owner: l.ownerHash,
+        price: l.price,
+        modified: isModified(l),
+      }))}
+      context={alertContext}
+    />
+  );
+
   if (listings.length === 0) {
     return (
       <div className="space-y-2">
-        <Header scan={scan}>，目前沒有人在賣「{item.name}」</Header>
+        <Header scan={scan} alert={alert}>
+          ，目前沒有人在賣「{item.name}」
+        </Header>
         <StaleNotice scan={scan} />
         {trendBlock}
       </div>
@@ -145,7 +176,9 @@ function ServerBody({
 
   return (
     <div className="space-y-3">
-      <Header scan={scan}>{trend && `，${countText(listings)}`}</Header>
+      <Header scan={scan} alert={alert}>
+        {trend && `，${countText(listings)}`}
+      </Header>
       <StaleNotice scan={scan} />
       {trendBlock}
       {samePrice || (trend && !cards) ? null : cards ? (
@@ -176,7 +209,16 @@ function ServerBody({
  * 道具頁的「市集掛單」：tthol-headless 最新一次掃描裡，誰在賣這件、開多少。
  * 掛單價是賣家開的價，和下面「玩家回報市價」（成交價）分開放。
  */
-export async function ItemMarketListings({ itemId }: { itemId: number }) {
+export async function ItemMarketListings({
+  itemId,
+  server,
+  alertContext = null,
+}: {
+  itemId: number;
+  /** 網址指定的伺服器（設通知時登入回來用）；沒有就自動挑 */
+  server?: ServerId;
+  alertContext?: AlertContext | null;
+}) {
   let data: ReturnType<typeof getItemListings>;
   let item: MarketItemInfo | undefined;
   let stones: Map<number, StoneInfo>;
@@ -211,6 +253,7 @@ export async function ItemMarketListings({ itemId }: { itemId: number }) {
         item={item}
         stones={stones}
         trend={trends[i]}
+        alertContext={alertContext}
       />,
     ]),
   );
@@ -221,13 +264,16 @@ export async function ItemMarketListings({ itemId }: { itemId: number }) {
         <ServerPanels
           servers={data.map((d) => d.scan.server)}
           panels={panels}
-          initial={pickDefaultServer(
-            // 兩台都沒人賣時，先看有走勢的那台。
-            data.map((d, i) => ({
-              server: d.scan.server,
-              listings: soldOut ? (trends[i]?.days ?? []) : d.listings,
-            })),
-          )}
+          initial={
+            data.find((d) => d.scan.server === server)?.scan.server ??
+            pickDefaultServer(
+              // 兩台都沒人賣時，先看有走勢的那台。
+              data.map((d, i) => ({
+                server: d.scan.server,
+                listings: soldOut ? (trends[i]?.days ?? []) : d.listings,
+              })),
+            )
+          }
         />
       ) : (
         panels[data[0].scan.server]

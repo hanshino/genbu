@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = "genbu@hanshino.dev";
-const LAST_UPDATED = "2026-10-24";
+const LAST_UPDATED = "2027-01-02";
 
 export default function LegalPage() {
   return (
@@ -74,7 +74,8 @@ export default function LegalPage() {
               email、頭像或好友資料；站內另外只保存您自訂的暱稱。
             </li>
             <li>
-              登入後保存的資料僅限您主動送出的內容：市集價格回報、投票與放置小遊戲進度，不會提供給第三方。
+              登入後保存的資料僅限您主動送出的內容：市集價格回報、投票、到價通知與放置小遊戲進度。到價通知符合時，會透過
+              LINE 官方帳號傳訊息給您；除此之外不會提供給第三方。
             </li>
             <li>流量統計使用自架的 Umami，不使用追蹤型 cookie，也不記錄可辨識個人身分的資訊。</li>
             <li>市集擺攤資料中的賣家角色名稱只以雜湊值保存，不保存原始名稱。</li>

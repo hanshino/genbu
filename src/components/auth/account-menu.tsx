@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { ChevronDownIcon, LogInIcon, LogOutIcon, UserIcon } from "lucide-react";
+import { BellIcon, ChevronDownIcon, LogInIcon, LogOutIcon, UserIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/analytics/track";
@@ -111,6 +111,15 @@ function UserMenu({ user, children }: { user: AccountUser; children: React.React
               <UserIcon className="text-muted-foreground size-4" aria-hidden />
               個人設定
             </MenuPrimitive.Item>
+            {user.alerts && (
+              <MenuPrimitive.Item
+                render={<Link href="/alerts" />}
+                className="data-highlighted:bg-muted flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-1.5 text-sm transition-colors outline-hidden"
+              >
+                <BellIcon className="text-muted-foreground size-4" aria-hidden />
+                到價通知
+              </MenuPrimitive.Item>
+            )}
             <MenuPrimitive.Separator className="bg-border my-1.5 h-px" />
             <LogoutItem nickname={user.nickname} />
           </MenuPrimitive.Popup>

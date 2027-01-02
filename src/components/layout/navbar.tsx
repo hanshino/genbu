@@ -202,6 +202,14 @@ function MobileAccount({ user, onNavigate }: { user: AccountUser | null; onNavig
       </div>
       <div className="flex flex-col gap-1">
         <MobileLink href="/me" label="個人設定" pathname={pathname} onNavigate={onNavigate} />
+        {user.alerts && (
+          <MobileLink
+            href="/alerts"
+            label="到價通知"
+            pathname={pathname}
+            onNavigate={onNavigate}
+          />
+        )}
         <button
           type="button"
           disabled={pending}

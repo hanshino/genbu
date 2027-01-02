@@ -1,7 +1,12 @@
 import { cn } from "@/lib/utils";
 
 /** navbar / 頁面只需要顯示用的欄位，sub 不送到 client。 */
-export type AccountUser = { nickname: string; tag: string };
+export type AccountUser = {
+  nickname: string;
+  tag: string;
+  /** 選單要不要列出到價通知（功能有開放才列） */
+  alerts?: boolean;
+};
 
 /** 後端首次登入時寫入的預設暱稱（callback route）。 */
 export const DEFAULT_NICKNAME = "英雄";
