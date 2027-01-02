@@ -39,7 +39,20 @@ export interface RowGroup {
 }
 
 function toRowGroups(result: SearchResult): RowGroup[] {
-  if (result.total === 0) return [];
+  if (result.total === 0) {
+    if (!result.suggestions?.length) return [];
+    return [
+      {
+        value: "__suggestions",
+        label: `找不到「${result.query}」，你是不是要找`,
+        items: result.suggestions.map((name) => ({
+          key: name,
+          name,
+          href: `/search?q=${encodeURIComponent(name)}`,
+        })),
+      },
+    ];
+  }
   const groups: RowGroup[] = result.groups.map((g) => ({
     value: g.type,
     label: g.label,

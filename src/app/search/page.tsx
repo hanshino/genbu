@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import { SearchBeacon } from "@/components/analytics/search-beacon";
 import { GlobalSearch } from "@/components/search/global-search";
 import { SearchGroupSection } from "@/components/search/search-group-section";
+import { SearchSuggestions } from "@/components/search/search-suggestions";
 import { SearchTypeNav } from "@/components/search/search-type-nav";
 import { searchAll } from "@/lib/queries/search";
+import { suggestNames } from "@/lib/queries/suggest";
 import { isSearchType } from "@/lib/search-types";
 import { NAV_SECTIONS, splitSubgroups } from "@/lib/site-nav";
 import { buttonVariants } from "@/components/ui/button";
@@ -58,6 +60,12 @@ export default async function SearchPage({ searchParams }: PageProps) {
           {all.total === 0 ? (
             <div className="rounded-lg border border-border/60 bg-card p-6 text-center">
               <p className="text-sm font-medium">找不到「{q}」相關結果</p>
+              <SearchSuggestions
+                scope="global"
+                query={q}
+                names={suggestNames(q)}
+                hrefPrefix="/search?q="
+              />
             </div>
           ) : (
             <div className="space-y-4">

@@ -11,6 +11,7 @@ import { ColumnPicker } from "@/components/common/column-picker";
 import { ItemFilters } from "@/components/items/item-filters";
 import { ItemTable } from "@/components/items/item-table";
 import { ItemPagination } from "@/components/items/item-pagination";
+import { suggestNames } from "@/lib/queries/suggest";
 import { SearchBeacon } from "@/components/analytics/search-beacon";
 
 export const dynamic = "force-dynamic";
@@ -77,6 +78,7 @@ export default async function ItemsPage({ searchParams }: PageProps) {
         iconMap={iconMap}
         search={search}
         unfilteredTotal={result.unfilteredTotal}
+        suggestions={result.total === 0 ? suggestNames(search, "item") : undefined}
         columns={columns}
       />
 

@@ -4,11 +4,32 @@ import path from "node:path";
 import { getDb } from "@/lib/db";
 import { getSearchablePages, NAV_SECTIONS } from "@/lib/site-nav";
 import { searchAll, snippetAround } from "../search";
+import { suggestNames } from "../suggest";
 
 type SearchType = NonNullable<NonNullable<Parameters<typeof searchAll>[1]>["type"]>;
 /** 不限類型搜尋時，某一類的結果。 */
 const groupOf = (query: string, type: SearchType) =>
   searchAll(query).groups.find((g) => g.type === type);
+
+// 左邊都是玩家實際搜過、查無結果的字。
+it.each([
+  ["小跟骨", "小根骨綠魂石"],
+  ["冷冷水晶", "冷伶水晶"],
+  ["赤焰動", "赤焰洞"],
+  ["中技橙", "中技巧橙魂石"],
+  ["白拂塵", "白染拂塵"],
+  ["歲 外", undefined],
+  ["珠寶箱", undefined], // 對到上百種寶箱，不猜
+  ["11", undefined],
+])("查無結果時猜名稱：%s → %s", (q, first) => {
+  const names = suggestNames(q);
+  expect(names[0]).toBe(first);
+  expect(names.length).toBeLessThanOrEqual(5);
+});
+
+it("限定類型時只猜該類型的名稱", () => {
+  expect(suggestNames("赤焰動", "monster")).not.toContain("赤焰洞");
+});
 
 describe("searchAll（真實資料庫）", () => {
   it("空白查詢回空結果，超過 50 字會截斷", () => {

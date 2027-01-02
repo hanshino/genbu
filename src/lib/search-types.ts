@@ -60,4 +60,6 @@ export interface SearchResult {
   total: number;
   /** 只含有命中的類型；依「組內最佳排名 → 類型權重」排序 */
   groups: SearchGroup[];
+  /** 查無結果時，使用者可能要找的名稱 */
+  suggestions?: string[];
 }

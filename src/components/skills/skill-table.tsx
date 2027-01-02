@@ -27,6 +27,7 @@ interface SkillTableProps {
   sort: SortContext;
   search?: string;
   unfilteredTotal?: number;
+  suggestions?: string[];
   iconMap: Map<number, Map<number, EntityImage>>;
   columns: readonly SkillColumnKey[];
 }
@@ -36,6 +37,7 @@ export function SkillTable({
   sort,
   search = "",
   unfilteredTotal,
+  suggestions,
   iconMap,
   columns,
 }: SkillTableProps) {
@@ -46,6 +48,7 @@ export function SkillTable({
         search={search}
         unfilteredTotal={unfilteredTotal}
         basePath="/skills"
+        suggestions={suggestions}
       />
     );
   }

@@ -16,6 +16,7 @@ import { ColumnPicker } from "@/components/common/column-picker";
 import { MonsterFilters } from "@/components/monsters/monster-filters";
 import { MonsterTable } from "@/components/monsters/monster-table";
 import { Pagination } from "@/components/common/pagination";
+import { suggestNames } from "@/lib/queries/suggest";
 import { SearchBeacon } from "@/components/analytics/search-beacon";
 
 export const dynamic = "force-dynamic";
@@ -127,6 +128,7 @@ export default async function MonstersPage({ searchParams }: PageProps) {
         portraitMap={portraitMap}
         search={search}
         unfilteredTotal={result.unfilteredTotal}
+        suggestions={result.total === 0 ? suggestNames(search, "monster") : undefined}
         columns={columns}
       />
 
