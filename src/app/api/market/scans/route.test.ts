@@ -1,7 +1,14 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import * as notify from "@/lib/line/notify";
 import * as scans from "@/lib/queries/market-scans";
 import { POST } from "./route";
+
+// after() 只能在 Next 的請求裡呼叫；測試直接執行。
+vi.mock("next/server", async (original) => ({
+  ...(await original<typeof import("next/server")>()),
+  after: (task: () => unknown) => task(),
+}));
 
 const item = { owner: "0123abcd", itemId: 100, count: 1, price: 500, strengthen: 0, data: null };
 const stall = { owner: "0123abcd", name: "某攤主", sign: "招牌", x: 1, y: 2 };
@@ -17,6 +24,7 @@ const send = (payload: string, authorization: string | null = "Bearer test-token
   );
 
 beforeEach(() => {
+  vi.spyOn(notify, "notifyPriceAlerts").mockResolvedValue();
   vi.stubEnv("GENBU_INGEST_TOKEN", "test-token");
   vi.spyOn(scans, "ingestScan").mockReturnValue({ scanId: 1, inserted: 1, duplicate: false });
 });
@@ -47,6 +55,20 @@ it("只要 Bearer token 就能匯入；stage、stalls 可以不給", async () =>
     expect(await response.json()).toEqual({ scanId: 1, inserted: 1, duplicate: false });
     expect(scans.ingestScan).toHaveBeenLastCalledWith(payload);
   }
+});
+
+it("新掃描才比對到價通知；重送的掃描不比對，推播失敗不影響入庫", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.mocked(notify.notifyPriceAlerts).mockRejectedValue(new Error("LINE 掛了"));
+  expect((await send(JSON.stringify(body))).status).toBe(200);
+  expect(notify.notifyPriceAlerts).toHaveBeenCalledWith({
+    scanId: 1,
+    server: "fish",
+    started: body.started,
+  });
+  vi.mocked(scans.ingestScan).mockReturnValue({ scanId: 1, inserted: 0, duplicate: true });
+  await send(JSON.stringify(body));
+  expect(notify.notifyPriceAlerts).toHaveBeenCalledTimes(1);
 });
 
 // 每個欄位的不合法值；undefined 會在 JSON 裡消失 = 少了這個欄位。

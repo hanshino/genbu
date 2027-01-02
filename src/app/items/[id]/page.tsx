@@ -78,10 +78,13 @@ import { PresetPercentile } from "@/components/items/preset-percentile";
 import { imageOfItem } from "@/lib/equipment-images";
 import { getItemIcon, getNpcImageMap } from "@/lib/queries/images";
 import { getCurrentUser } from "@/lib/auth/session";
+import { messagingEnabled } from "@/lib/line/messaging";
+import { SERVERS } from "@/lib/market-price";
+import { getAlertContext } from "@/lib/queries/price-alerts";
 
 interface PageProps {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ from?: string; page?: string }>;
+  searchParams: Promise<{ from?: string; page?: string; server?: string }>;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -105,7 +108,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ItemDetailPage({ params, searchParams }: PageProps) {
   const { id } = await params;
-  const { from, page } = await searchParams;
+  const { from, page, server } = await searchParams;
   const itemId = Number(id);
   if (!Number.isInteger(itemId) || itemId <= 0) notFound();
 
@@ -247,7 +250,13 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
       )}
 
       {/* 市集掛單是賣家開的價，和下面玩家回報的成交價分開兩塊。 */}
-      <ItemMarketListings itemId={item.id} />
+      <ItemMarketListings
+        itemId={item.id}
+        server={SERVERS.find((s) => s.id === server)?.id}
+        alertContext={
+          messagingEnabled() && !item.no_trade ? getAlertContext(user?.sub ?? null, item.id) : null
+        }
+      />
 
       {/* 「這是什麼 → 值多少 → 哪裡拿 → 拿來幹嘛」：市價接在道具本身的數值之後、
           入手途徑之前。資料由 client 自己打 API，不影響這頁的伺服器渲染。 */}

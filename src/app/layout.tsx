@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/footer";
 import { UmamiAnalytics } from "@/components/analytics/umami";
 import { NavigationTracker } from "@/lib/nav-history";
 import { getCurrentUser } from "@/lib/auth/session";
+import { messagingEnabled } from "@/lib/line/messaging";
 
 const notoSansTC = Noto_Sans_TC({
   subsets: ["latin"],
@@ -67,7 +68,11 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full flex flex-col">
-        <Navbar user={user && { nickname: user.nickname, tag: user.tag }} />
+        <Navbar
+          user={
+            user && { nickname: user.nickname, tag: user.tag, alerts: messagingEnabled() }
+          }
+        />
         <main className="flex-1">{children}</main>
         <Footer />
         <UmamiAnalytics />

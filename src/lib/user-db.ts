@@ -14,6 +14,7 @@ const PRICE_REPORT_COLUMNS: readonly [string, string][] = [
   ["enhance", "TEXT"],
 ];
 const MARKET_SCAN_COLUMNS: readonly [string, string][] = [["stage", "INTEGER"]];
+const USER_COLUMNS: readonly [string, string][] = [["alerts_paused", "INTEGER"]];
 
 function addMissingColumns(
   db: Database.Database,
@@ -40,6 +41,7 @@ export function getUserDb(): Database.Database {
         nickname TEXT NOT NULL,
         created_at INTEGER NOT NULL
       )`);
+      addMissingColumns(db, "users", USER_COLUMNS);
       db.exec(`CREATE TABLE IF NOT EXISTS price_reports (
         id         INTEGER PRIMARY KEY AUTOINCREMENT,
         item_id    INTEGER NOT NULL,
@@ -126,6 +128,31 @@ export function getUserDb(): Database.Database {
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
       )`);
+      // 到價通知：seen 記「這位玩家已經知道這攤主開這個價」，降價才再通知；seller 是攤主名稱的雜湊。
+      db.exec(`CREATE TABLE IF NOT EXISTS price_alerts (
+        sub TEXT NOT NULL,
+        server TEXT NOT NULL,
+        item_id INTEGER NOT NULL,
+        price INTEGER NOT NULL,
+        include_modified INTEGER NOT NULL,
+        created_at INTEGER NOT NULL,
+        notified_at INTEGER,
+        PRIMARY KEY (sub, server, item_id)
+      ) WITHOUT ROWID`);
+      db.exec(`CREATE TABLE IF NOT EXISTS price_alert_seen (
+        sub TEXT NOT NULL,
+        server TEXT NOT NULL,
+        item_id INTEGER NOT NULL,
+        seller TEXT NOT NULL,
+        price INTEGER NOT NULL,
+        seen_at INTEGER NOT NULL,
+        PRIMARY KEY (sub, server, item_id, seller)
+      ) WITHOUT ROWID`);
+      // LINE 官方帳號每月已用則數（月份以 GMT+9 計）。
+      db.exec(`CREATE TABLE IF NOT EXISTS line_usage (
+        month TEXT PRIMARY KEY,
+        used INTEGER NOT NULL
+      ) WITHOUT ROWID`);
       globalDb._userDb = db;
     } catch (error) {
       db.close();
