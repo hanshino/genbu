@@ -1,4 +1,7 @@
+"use client";
+
 import Script from "next/script";
+import { flushPendingEvents } from "@/lib/analytics/track";
 
 const UMAMI_SCRIPT_URL = "https://umami.hanshino.dev/script.js";
 const UMAMI_WEBSITE_ID = "99829e61-6032-408d-937f-71b8d421997a";
@@ -24,6 +27,7 @@ export function UmamiAnalytics() {
         data-website-id={UMAMI_WEBSITE_ID}
         data-before-send="__umamiBeforeSend"
         strategy="afterInteractive"
+        onLoad={flushPendingEvents}
       />
     </>
   );

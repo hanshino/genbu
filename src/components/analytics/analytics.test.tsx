@@ -3,11 +3,11 @@ import { StrictMode, type ComponentProps } from "react";
 import { act, render } from "@testing-library/react";
 import Script from "next/script";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { track } from "@/lib/analytics/track";
+import { flushPendingEvents, track } from "@/lib/analytics/track";
 import { SearchBeacon } from "./search-beacon";
 import { UmamiAnalytics } from "./umami";
 
-vi.mock("@/lib/analytics/track", () => ({ track: vi.fn() }));
+vi.mock("@/lib/analytics/track", { spy: true });
 vi.mock("next/script", () => ({ default: vi.fn(() => null) }));
 
 it("Umami before-send 只丟掉連續同路徑的 pageview，不丟自訂事件", () => {
@@ -32,6 +32,18 @@ it("Umami before-send 只丟掉連續同路徑的 pageview，不丟自訂事件"
   expect(sent("/tools/salon#other")).toBe(false); // 上面幾種都不算換頁
   expect(sent("/items?q=極")).toBe(true);
   expect(sent("/tools/salon")).toBe(true);
+});
+
+it("Umami 載入前的事件先存著，載入後補送一次", () => {
+  render(<UmamiAnalytics />);
+  const onLoad = vi.mocked(Script).mock.lastCall![0].onLoad as typeof flushPendingEvents;
+  track("login_success", { first_login: true });
+  const send = vi.fn();
+  vi.stubGlobal("umami", { track: send });
+  onLoad();
+  onLoad();
+  vi.unstubAllGlobals();
+  expect(send.mock.calls).toEqual([["login_success", { first_login: true }]]);
 });
 
 describe("SearchBeacon", () => {
